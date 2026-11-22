@@ -10,6 +10,7 @@
 | 2026-11-22 | b1_structured_abstain | 1.2.0 | Larangan field tambahan, sitasi ketat, aturan abstain data berubah | B1 menjawab tanpa bukti dan memakai field sitasi liar |
 | 2026-11-21 | b4_answer | 1.0.0 | Versi awal | Klaim atomik dan verifikasi |
 | 2026-11-22 | b4_answer | 1.1.0 | Tambah passage, pertanyaan, dan kontrak sitasi | Pipeline B4 butuh konteks dan sitasi |
+| 2026-11-22 | b4_answer | 1.2.0 | Hapus nilai contoh yang disalin model | Model menulis `passage_id` literal sebagai evidence |
 | 2026-11-21 | b6_tool_system | 1.0.0 | Versi awal | Aturan tool read-only |
 | 2026-11-21 | query_planner | 1.0.0 | Versi awal | Dekomposisi pertanyaan |
 | 2026-11-21 | evidence_check | 1.0.0 | Versi awal | Kecukupan bukti |

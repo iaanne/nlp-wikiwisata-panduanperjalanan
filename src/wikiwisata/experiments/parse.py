@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 from wikiwisata.experiments.schema import validate
+
+PASSAGE_ID_PATTERN = re.compile(
+    r'(?<!["\w])(\d+:\d+:(?:fixed|section|listing):\d+)(?!["\w])'
+)
 
 
 class ParseError(ValueError):
@@ -23,6 +28,8 @@ def extract_json(raw: str) -> dict[str, Any]:
     start = text.find("{")
     if start == -1:
         raise ParseError("Tidak ada objek JSON di output")
+
+    text = PASSAGE_ID_PATTERN.sub(r'"\1"', text)
 
     try:
         data, _ = json.JSONDecoder().raw_decode(text[start:])

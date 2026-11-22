@@ -129,8 +129,9 @@ def _verify_claims(
             status = STATUS_ALIASES.get(status, status)
             if status in {"supported", "unknown", "contradicted"}:
                 claim["status"] = status
-            if isinstance(update.get("evidence_ids"), list):
-                claim["evidence_ids"] = update["evidence_ids"]
+            new_evidence = update.get("evidence_ids")
+            if isinstance(new_evidence, list) and new_evidence:
+                claim["evidence_ids"] = new_evidence
 
     parsed["claims"] = claims
     return parsed, generation

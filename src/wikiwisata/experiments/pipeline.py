@@ -12,7 +12,7 @@ from typing import Any
 
 import torch
 
-from wikiwisata.experiments.config import SPLIT_FILES
+from wikiwisata.experiments.config import SPLIT_FILES, load_config
 from wikiwisata.experiments.generate import generate
 from wikiwisata.experiments.parse import parse_answer_with_normalization
 from wikiwisata.experiments.prompt_manager import get_entry, read_prompt
@@ -196,30 +196,52 @@ def summarize(
     }
 
 
+def _retriever_for_config(config: dict[str, Any]):
+    retrieval = config.get("retrieval", {})
+    if not retrieval.get("enabled"):
+        return None
+    return load_retriever(
+        str(retrieval.get("chunking", "fixed")),
+        reranker_model=(
+            reranker_from_config()
+            if retrieval.get("backend") == "hybrid_rerank"
+            else None
+        ),
+    )
+
+
 def run(
     config: dict[str, Any],
     split: str = "dev",
     seed: int | None = None,
 ) -> dict[str, Any]:
     items = load_split(split)
+    seed_value = int(seed if seed is not None else config.get("seed", 13))
+    retriever = _retriever_for_config(config)
+    return run_items(
+        config,
+        items,
+        seed_value,
+        retriever=retriever,
+        free_retriever=True,
+        split=split,
+    )
+
+
+def run_items(
+    config: dict[str, Any],
+    items: list[dict[str, Any]],
+    seed: int,
+    retriever: Any = None,
+    free_retriever: bool = True,
+    split: str = "predict",
+) -> dict[str, Any]:
     prompt_id = str(config["prompt"])
     template = read_prompt(PROMPTS_DIR, prompt_id)
     entry = get_entry(PROMPTS_DIR, prompt_id)
     repair_template = read_prompt(PROMPTS_DIR, "format_repair")
     config_id = str(config.get("id", "UNKNOWN"))
-    seed_value = int(seed if seed is not None else config.get("seed", 13))
-
-    retrieval = config.get("retrieval", {})
-    retriever = None
-    if retrieval.get("enabled"):
-        retriever = load_retriever(
-            str(retrieval.get("chunking", "fixed")),
-            reranker_model=(
-                reranker_from_config()
-                if retrieval.get("backend") == "hybrid_rerank"
-                else None
-            ),
-        )
+    seed_value = int(seed)
 
     if config.get("planner", {}).get("enabled"):
         if retriever is None:
@@ -247,11 +269,12 @@ def run(
     results: list[dict[str, Any]] = []
     if retriever is not None:
         retrieved = [search(retriever, config, item) for item in items]
-        retriever._reranker = None
-        retriever._encoder = None
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
+        if free_retriever:
+            retriever._reranker = None
+            retriever._encoder = None
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
     else:
         retrieved = [[] for _ in items]
 
@@ -369,3 +392,33 @@ def run(
         "items": results,
         "summary": summarize(results, config_id, split, seed_value),
     }
+
+
+def predict(
+    question: str,
+    travel_date: str = "",
+    config_path: str | Path = "configs/experiments/b4_planner_verifier.yaml",
+    seed: int = 13,
+) -> dict[str, Any]:
+    """Jalankan satu pertanyaan untuk API atau uji manual."""
+    path = Path(config_path)
+    if not path.is_absolute():
+        path = REPO_ROOT / path
+    config = load_config(path)
+    retriever = _retriever_for_config(config)
+    item = {
+        "id": "predict",
+        "slice": "ad_hoc",
+        "answerable": None,
+        "question": question,
+        "travel_date": travel_date,
+    }
+    result = run_items(
+        config,
+        [item],
+        seed,
+        retriever=retriever,
+        free_retriever=False,
+        split="predict",
+    )
+    return result["items"][0]

@@ -1,0 +1,5 @@
+id: B4-NOVERIFY
+name: adaptive_rag_no_verifier
+extends: b4_planner_verifier.yaml
+verification:
+  enabled: false

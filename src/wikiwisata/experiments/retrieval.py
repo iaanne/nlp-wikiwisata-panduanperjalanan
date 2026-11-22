@@ -16,10 +16,15 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 INDEX_DIR = REPO_ROOT / "data/indexes"
 CACHE_PATH = REPO_ROOT / "data/retrieval_cache.jsonl"
 PIPELINE_CONFIG = REPO_ROOT / "configs/pipeline.yaml"
+_RETRIEVER_CACHE: dict[tuple[str, str | None], Retriever] = {}
 
 
 def load_retriever(strategy: str, reranker_model: str | None = None) -> Retriever:
     """Muat indeks dari disk dan periksa hash-nya."""
+    cache_key = (strategy, reranker_model)
+    if cache_key in _RETRIEVER_CACHE:
+        return _RETRIEVER_CACHE[cache_key]
+
     metadata_path = INDEX_DIR / f"{strategy}_index.json"
     chunks_path = INDEX_DIR / f"{strategy}_chunks.jsonl"
     vectors_path = INDEX_DIR / f"{strategy}_dense.npy"
@@ -44,6 +49,7 @@ def load_retriever(strategy: str, reranker_model: str | None = None) -> Retrieve
     )
     if retriever.index_hash() != metadata["index_hash"]:
         raise ValueError(f"Hash indeks tidak cocok untuk strategi {strategy}")
+    _RETRIEVER_CACHE[cache_key] = retriever
     return retriever
 
 

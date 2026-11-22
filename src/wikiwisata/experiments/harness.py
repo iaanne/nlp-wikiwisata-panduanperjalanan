@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -28,6 +29,26 @@ def _read_hash(path: Path, key: str) -> str | None:
         return None
     value = data.get(key)
     return str(value) if value else None
+
+
+def _index_hash(path: Path, config: dict[str, Any]) -> str | None:
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+
+    if data.get("index_hash"):
+        return str(data["index_hash"])
+
+    hashes = data.get("index_hashes", {})
+    chunking = config.get("retrieval", {}).get("chunking")
+    if chunking and hashes.get(chunking):
+        return str(hashes[chunking])
+    if hashes.get("listing"):
+        return str(hashes["listing"])
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -75,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
         config=config,
         config_path=config_label,
         prompt_hashes=hashes,
-        index_hash=_read_hash(index_manifest, "index_hash"),
+        index_hash=_index_hash(index_manifest, config),
         split=args.split,
         split_hash=sha256_file(split_path),
         adapter_hash=_read_hash(adapter_manifest, "adapter_hash"),

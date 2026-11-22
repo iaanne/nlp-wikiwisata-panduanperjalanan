@@ -23,13 +23,13 @@
     },
     {
       "id": "b4_answer",
-      "version": "1.0.0",
-      "file": "system/b4_answer_v1.0.txt",
-      "created_at": "2026-11-21",
+      "version": "1.1.0",
+      "file": "system/b4_answer_v1.1.txt",
+      "created_at": "2026-11-22",
       "author": "ian",
-      "change_note": "versi awal",
+      "change_note": "tambah passage, pertanyaan, dan kontrak sitasi",
       "few_shot": null,
-      "sha256": "4dc18236034ea2a7cce6af943ff74602ea061528b9b8197cd1760a128bd9e01b"
+      "sha256": "81d47935789b8f5b402facc5328e54a60ebd026a95311af5f31bcd2eae46980e"
     },
     {
       "id": "b6_tool_system",

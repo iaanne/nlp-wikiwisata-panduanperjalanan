@@ -5,14 +5,26 @@ Stage dimatikan lewat config, bukan lewat file pipeline terpisah.
 
 from __future__ import annotations
 
+import gc
 import json
 from pathlib import Path
 from typing import Any
+
+import torch
 
 from wikiwisata.experiments.config import SPLIT_FILES
 from wikiwisata.experiments.generate import generate
 from wikiwisata.experiments.parse import parse_answer_with_normalization
 from wikiwisata.experiments.prompt_manager import get_entry, read_prompt
+from wikiwisata.experiments.retrieval import (
+    ensure_citations,
+    format_passages,
+    load_retriever,
+    normalize_citations,
+    normalize_evidence,
+    reranker_from_config,
+    search,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PROMPTS_DIR = REPO_ROOT / "prompts"
@@ -51,12 +63,6 @@ def load_split(split: str) -> list[dict[str, Any]]:
     if not items:
         raise ValueError(f"Dataset split kosong: {path}")
     return items
-
-
-def _passages_text(config: dict[str, Any]) -> str:
-    if not config.get("retrieval", {}).get("enabled"):
-        return "(tidak ada passage)"
-    return "(retrieval belum diimplementasikan pada pipeline ini)"
 
 
 def _p95(values: list[float]) -> float:
@@ -120,6 +126,51 @@ def summarize(
             if (result["output"] or {}).get("verdict") == "abstain"
         ),
         "supported_without_evidence": supported_without_evidence,
+        "retrieval_items": sum(
+            1 for result in results if result.get("retrieved_passage_ids")
+        ),
+        "mean_passages": (
+            round(
+                sum(
+                    len(result.get("retrieved_passage_ids", []))
+                    for result in results
+                )
+                / total,
+                2,
+            )
+            if total
+            else 0.0
+        ),
+        "citations_dropped": sum(
+            len(result.get("citations_dropped", [])) for result in results
+        ),
+        "claims_downgraded": sum(
+            result.get("claims_downgraded", 0) for result in results
+        ),
+        "forced_abstain": sum(
+            1 for result in results if result.get("forced_abstain")
+        ),
+        "abstain_no_passages": sum(
+            1 for result in results if result.get("abstain_cause") == "no_passages"
+        ),
+        "abstain_insufficient_evidence": sum(
+            1
+            for result in results
+            if result.get("abstain_cause") == "insufficient_evidence"
+        ),
+        "abstain_no_supported_claims": sum(
+            1
+            for result in results
+            if result.get("abstain_cause") == "no_supported_claims"
+        ),
+        "evidence_insufficient_items": sum(
+            1
+            for result in results
+            if result.get("evidence_sufficient") is False
+        ),
+        "retry_items": sum(
+            1 for result in results if result.get("retry_count", 0) > 0
+        ),
         "format_repairs": sum(
             1 for result in results if result.get("format_repair")
         ),
@@ -158,14 +209,60 @@ def run(
     config_id = str(config.get("id", "UNKNOWN"))
     seed_value = int(seed if seed is not None else config.get("seed", 13))
 
+    retrieval = config.get("retrieval", {})
+    retriever = None
+    if retrieval.get("enabled"):
+        retriever = load_retriever(
+            str(retrieval.get("chunking", "fixed")),
+            reranker_model=(
+                reranker_from_config()
+                if retrieval.get("backend") == "hybrid_rerank"
+                else None
+            ),
+        )
+
+    if config.get("planner", {}).get("enabled"):
+        if retriever is None:
+            raise ValueError("Konfigurasi planner membutuhkan retrieval")
+        from wikiwisata.experiments.adaptive import run_item as run_adaptive_item
+
+        results = [
+            run_adaptive_item(
+                item,
+                config,
+                retriever,
+                seed_value,
+                config_id,
+                prompt_id,
+                entry["version"],
+                repair_template,
+            )
+            for item in items
+        ]
+        return {
+            "items": results,
+            "summary": summarize(results, config_id, split, seed_value),
+        }
+
     results: list[dict[str, Any]] = []
-    for item in items:
+    if retriever is not None:
+        retrieved = [search(retriever, config, item) for item in items]
+        retriever._reranker = None
+        retriever._encoder = None
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    else:
+        retrieved = [[] for _ in items]
+
+    for item, passages in zip(items, retrieved):
+        passages_text = format_passages(passages)
         prompt = fill_template(
             template,
             {
                 "question": item.get("question", ""),
                 "travel_date": item.get("travel_date", ""),
-                "passages": _passages_text(config),
+                "passages": passages_text,
             },
         )
         generation = generate(prompt, config, seed=seed_value)
@@ -213,6 +310,29 @@ def run(
                     f"{parse_error} | repair: {type(exc).__name__}: {exc}"
                 )
 
+        citations_dropped: list[str] = []
+        claims_downgraded = 0
+        forced_abstain = False
+        if parsed is not None and passages:
+            parsed, citations_dropped = normalize_citations(parsed, passages)
+            parsed, claims_downgraded = normalize_evidence(parsed, passages)
+            parsed = ensure_citations(parsed, passages)
+        elif parsed is not None and retriever is not None and not passages:
+            parsed = {
+                "answer": "",
+                "claims": [],
+                "citations": [],
+                "verdict": "abstain",
+                "abstain_reason": "Tidak ada passage yang ditemukan.",
+                "tool_calls": [],
+                "meta": {
+                    "config_id": config_id,
+                    "prompt_id": prompt_id,
+                    "prompt_version": entry["version"],
+                },
+            }
+            forced_abstain = True
+
         results.append(
             {
                 "id": item.get("id"),
@@ -232,6 +352,12 @@ def run(
                 "repair_prompt_tokens": repair_prompt_tokens,
                 "repair_output_tokens": repair_output_tokens,
                 "repair_latency_ms": repair_latency_ms,
+                "retrieved_passage_ids": [
+                    str(passage["passage_id"]) for passage in passages
+                ],
+                "citations_dropped": citations_dropped,
+                "claims_downgraded": claims_downgraded,
+                "forced_abstain": forced_abstain,
                 "prompt_tokens": generation.prompt_tokens,
                 "output_tokens": generation.output_tokens,
                 "latency_ms": generation.latency_ms,

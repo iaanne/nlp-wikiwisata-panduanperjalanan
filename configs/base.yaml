@@ -16,8 +16,8 @@ model:
   dtype: bfloat16
 
 embedder:
-  id: null
-  revision: null
+  id: intfloat/multilingual-e5-small
+  revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
 
 decoding:
   temperature: 0.2

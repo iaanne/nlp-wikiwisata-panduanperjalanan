@@ -29,7 +29,7 @@ Cukup untuk target implementasi Ian minggu ini. Belum cukup untuk evaluasi final
 | Korpus 300+ dokumen | ✅ | 321 snapshot, 320 judul unik |
 | Indeks v1 dan hash | ✅ | Tiga strategi chunk, hash tersimpan |
 | 100 query retrieval | ✅ | Untuk A1/A2, bukan benchmark final |
-| 120 pertanyaan benchmark + qrels | ❌ | Baru 15 pertanyaan smoke |
+| 150 pertanyaan benchmark + qrels | ⚠️ | Draf 150 ada di mesin Nad, belum dipush dan belum dilabeli |
 | B5 dan B6 | ❌ | Masih stub |
 | A3 dengan label klaim | ❌ | Saklar verifier ada, label belum |
 | API, UI, red team | ❌ | Belum ada |
@@ -77,7 +77,7 @@ Smoke set: 15 pertanyaan, 5 mudah, 5 multi-hop, 3 temporal, 2 tanpa bukti.
 | B1 | `B1-smoke-13-20261122T062618Z` | 53,3% | 53,3% | 8 | 0 | 0 | 0 |
 | B2 | `B2-smoke-13-20261122T091509Z` | 80,0% | 80,0% | 12 | 0 | 7 | 5 |
 | B3 | `B3-smoke-13-20261122T091810Z` | 80,0% | 80,0% | 11 | 1 | 7 | 8 |
-| B4 | `B4-smoke-13-20261122T092637Z` | 86,7% | 73,3% | 3 | 10 | 5 | 12 |
+| B4 | `B4-smoke-13-20261122T111201Z` | 93,3% | 80,0% | 7 | 7 | 8 | 5 |
 
 Catatan:
 
@@ -87,6 +87,7 @@ Catatan:
 - B4 abstain 10 kali: 8 pada pertanyaan answerable dan 2 pada pertanyaan tanpa bukti.
 - B4 melakukan retry pada 14 dari 15 pertanyaan.
 - B4 memakai hybrid tanpa reranker karena VRAM 6 GB. B3 memakai reranker.
+- A3 smoke: B4 dengan verifier menjawab 7 dan 5 false refusal. Tanpa verifier menjawab 8 dan 4 false refusal. Verifier menurunkan 1 klaim supported dan menambah 1 false refusal, jadi efek grounding-nya kecil di model 1.5B.
 - Angka ini diagnostik, bukan hasil final. Smoke set tidak punya qrels.
 
 ## 3. Temuan penting
@@ -117,7 +118,7 @@ Catatan:
 |---|---|---|
 | A1 | Fixed vs section vs listing | ✅ 300 raw run, ❌ metrik |
 | A2 | Dense vs BM25 vs hybrid vs rerank | ✅ 400 raw run, ❌ metrik |
-| A3 | Verifier vs no verifier | ⚠️ saklar ada, belum dijalankan |
+| A3 | Verifier vs no verifier | ✅ smoke, efek grounding kecil |
 | A4 | Adapter vs no adapter | ❌ belum |
 | A5 | Tool vs no tool | ❌ belum |
 | A6 | Fixed vs adaptive retrieval | ✅ 200 raw run, ❌ metrik |
@@ -129,18 +130,21 @@ Raw run sudah ada. Metrik belum bisa dihitung karena qrels belum ada.
 
 ### Ian
 
-- A3: jalankan B4 verifier on/off dan bandingkan klaim tanpa bukti serta false refusal.
+- A3 sudah smoke. Evaluasi dengan label klaim belum.
 - B5: dataset latih, QLoRA, adapter, dan A4.
-- B6: tool, guardrail, dan A5.
+- B6: tool dasar dan tes sudah ada. Agent loop, guardrail panggilan, dan A5 belum.
 - 3 run per konfigurasi dan test lock.
-- Perbaiki B4: kurangi false refusal tanpa membuang pengaman.
+- Perbaiki B4: false refusal masih 5 dari 13 pertanyaan answerable.
 
 ### Nad
 
-- 120 pertanyaan dengan slice: 30 mudah, 35 multi-hop, 25 temporal, 30 tanpa bukti.
-- Panduan anotasi, anotasi blind, Cohen's kappa, adjudikasi.
-- Qrels dev dan qrels test yang disegel.
-- Harness metrik dan analisis kesalahan.
+Status: draf 150 pertanyaan, panduan anotasi, dan kandidat qrels sudah ada di mesin Nad. Belum dipush, belum final, dan belum dianotasi blind.
+
+- 150 pertanyaan draf dari 150 artikel berbeda. Komposisi masih 98 mudah, 21 multi-hop, 25 kandidat temporal, dan 6 kandidat tanpa bukti.
+- Panduan anotasi dan kandidat qrels masih berupa draf.
+- Kandidat qrels memakai chunk listing, sedangkan B2/B3 memakai chunk fixed. Granularitas ini harus disamakan sebelum metrik dihitung.
+- Qrels final, split dev/test, anotasi blind, Cohen's kappa, dan adjudikasi belum ada.
+- Harness metrik dan analisis kesalahan belum ada.
 
 ### Jimly
 
@@ -160,19 +164,18 @@ Raw run sudah ada. Metrik belum bisa dihitung karena qrels belum ada.
 
 Urutan 1 sampai 2 hari:
 
-1. Jalankan A3: B4 verifier on/off di 15 pertanyaan smoke.
-2. Kurangi false refusal B4. Kandidat: prompt verifier lebih longgar, bukti minimal, atau model 3B.
-3. Buat 20 pertanyaan dev dari 100 query retrieval. Ini bukan benchmark final Nad.
-4. Mulai dataset latih B5, minimal 150 contoh dengan provenance.
-5. Nad mulai panduan anotasi dan 120 pertanyaan.
+1. Sambungkan tool B6 ke B4: agent loop, validasi argumen, batas 4 panggilan.
+2. Kurangi false refusal B4. Sekarang 5 dari 13 pertanyaan answerable masih ditolak.
+3. Siapkan dataset latih B5 dari artikel di luar benchmark. Tunggu split Nad sebelum membekukan data.
+4. Nad membuat 20 sampai 30 pertanyaan dev dan qrels dev.
+5. Jimly memakai `predict()` untuk API dan UI.
 
 Minggu berikutnya:
 
 1. B5 QLoRA dan A4.
-2. B6 tool dan A5.
-3. Qrels dev dari Nad, lalu metrik A1/A2/A6/A7.
-4. Jimly menyiapkan API dan UI.
-5. Tiga run final dan test lock.
+2. B6 A5 dan guardrail.
+3. Qrels dev, lalu metrik A1/A2/A6/A7.
+4. Tiga run final dan test lock.
 
 ## 8. Risiko
 
@@ -182,6 +185,7 @@ Minggu berikutnya:
 | B2/B3 menjawab tanpa bukti | Jawaban tidak grounded | B4 verifier, qrels, dan red team |
 | Qrels terlambat | Tidak ada angka final | Nad prioritaskan 120 pertanyaan |
 | Konflik hanya 1 pasang | Slice temporal lemah | Tambah artikel dengan dua revisi |
+| Qrels listing, retrieval fixed | Evidence recall dan citation precision salah | Samakan granularitas chunk |
 | B4 tanpa reranker | Perbandingan B3 dan B4 tidak setara | Catat sebagai batasan smoke |
 | VRAM 6 GB | B4 dengan reranker OOM | Reranker lebih kecil atau GPU lebih besar |
 
@@ -193,11 +197,13 @@ B4 sudah implementasi dan smoke. Yang belum adalah evaluasi yang bisa dipertangg
 |---|---|---|
 | B4 implementasi | ✅ | Sudah jalan |
 | B4 smoke 15 pertanyaan | ✅ | Sudah jalan |
+| A3 smoke verifier | ✅ | Sudah jalan, efek grounding kecil |
+| B6 tools dasar | ✅ | 4 tool deterministik dan 8 tes |
 | B4 dengan metrik qrels | ❌ | Anotasi belum mulai |
 | A3 dengan klaim terlabel | ❌ | Butuh anotasi claim |
 | B5 QLoRA | ❌ | Butuh data latih dan GPU |
 
-Anotasi belum mulai. Yang ada baru `data/benchmark/smoke_yogyakarta.jsonl` berisi 15 pertanyaan dan `data/queries.json` berisi 100 query retrieval tanpa qrels. Nad belum punya branch atau file pertanyaan.
+Anotasi belum mulai. Nad sudah punya draf 150 pertanyaan dan panduan anotasi di mesin lokal, tetapi belum dipush. Belum ada qrels final, split dev/test, anotasi blind, atau kappa. Yang ada di repo ini baru `data/benchmark/smoke_yogyakarta.jsonl` berisi 15 pertanyaan dan `data/queries.json` berisi 100 query retrieval tanpa qrels.
 
 ## 10. Bahan slide
 

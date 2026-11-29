@@ -5,7 +5,7 @@ Branch: `main`
 Commit terakhir: `669bc0e` di `main`, sebelum pembaruan dokumen ini.
 Catatan: seluruh perubahan kode sudah di-commit dan di-push.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 dan B6 belum tersambung. Anotasi dev sudah dikerjakan dua orang, tetapi qrels final belum ada.
+Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 dan B6 belum tersambung. Anotasi dev sudah dikerjakan tiga orang dan qrels dev sudah dibentuk dari voting mayoritas, dengan tiga item menunggu adjudikasi.
 
 ## Ringkasan satu menit
 
@@ -14,6 +14,7 @@ Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API da
 - B4 memakai planner, evidence check, retry, verifier klaim, dan abstain.
 - 321 snapshot, 320 judul unik, 100 query retrieval, tiga strategi chunk.
 - 57 tes lulus. `uv.lock` terkunci pada 90 package.
+- qrels dev sudah dibentuk dari voting mayoritas: 117 dari 120 chunk final, 3 item menunggu adjudikasi.
 - Temuan utama: normalisasi output menaikkan parse rate ke 100 persen dan false refusal B4 turun dari 5 menjadi 3 dari 13 pertanyaan answerable. Model 1,5B masih salah fakta, dan satu pertanyaan tanpa bukti ikut dijawab.
 
 ## Apakah cukup untuk minggu ini?
@@ -30,13 +31,13 @@ Qrels adalah daftar penilaian relevansi bukti per pertanyaan, dipakai untuk meng
 | Korpus 300+ dokumen | ✅ | 321 snapshot, 320 judul unik |
 | Indeks v1 dan hash | ✅ | Tiga strategi chunk, hash tersimpan |
 | 100 query retrieval | ✅ | Untuk A1/A2, bukan benchmark final |
-| 150 pertanyaan benchmark + qrels | 🟡 | Dev 25 dianotasi dua orang, qrels final belum. Test 125 masih draf |
+| 150 pertanyaan benchmark + qrels | 🟡 | Qrels dev 117 chunk final, 3 menunggu adjudikasi. Test 125 masih draf |
 | B5 dan B6 | ❌ | B5 adapter belum ada, B6 tool belum tersambung |
 | A3 dengan label klaim | ❌ | Saklar verifier ada, label belum |
 | API, UI, red team | ✅ | PR #2 sudah merged |
 | 3 run per konfigurasi | ❌ | Belum dijalankan |
 
-Kesimpulan: bagian Ian, Elias, dan Jimly sudah kuat untuk demo. Untuk jawaban yang bisa dipertanggungjawabkan, qrels dev dan perbaikan B4 masih kurang.
+Kesimpulan: bagian Ian, Elias, dan Jimly sudah kuat untuk demo. Untuk jawaban yang bisa dipertanggungjawabkan, tiga adjudikasi qrels dev dan perbaikan B4 masih kurang.
 
 ## 1. Yang sudah selesai
 
@@ -150,17 +151,19 @@ Raw run sudah ada. Metrik belum bisa dihitung karena qrels belum ada.
 
 ### Nad
 
-Status: dev 25 sudah dianotasi blind oleh Ian dan Nad, 120 chunk. Qrels final belum ada.
+Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels dev sudah dibentuk dengan voting mayoritas di `data/benchmark/qrels_dev.jsonl`.
 
-- Ada 28 perbedaan label dari 120 pasangan. Kappa per slice: easy 0,455 (93 pasangan), multi_hop 0,778 (8), no_evidence 0,558 (19). Kappa adalah ukuran kesepakatan dua anotator setelah koreksi kebetulan.
-- Antrean adjudikasi bisa dibuat dengan `scripts/merge_annotations.py`, tetapi belum diselesaikan dan `qrels_dev.jsonl` belum ada.
-- Distribusi label berbeda: Ian memberi 83 nol, 12 satu, 25 dua. Nad memberi 84 nol, 24 satu, 12 dua.
-- `nad_dev_redo.jsonl` baru 72 dari 120 baris terisi, perlu dipastikan apakah menggantikan file sebelumnya.
+- Dari 120 chunk, 117 sudah final dan 3 menunggu adjudikasi: q056, q070, dan q093.
+- Kesepakatan tiga arah: 82 item bulat, 35 mayoritas 2 lawan 1, 3 item ketiganya berbeda.
+- Fleiss kappa 0,533. Per slice: easy 0,515 (93 item), multi_hop 0,536 (8), no_evidence 0,440 (19). Fleiss kappa adalah ukuran kesepakatan untuk lebih dari dua penilai.
+- Distribusi label final: 85 nol, 11 satu, 21 dua.
+- Tujuh pertanyaan belum punya label 2: q031, q038, q048, q088, q092, q093, dan q097. q097 semua chunk bernilai 0. Perlu dicek apakah paket kandidat kurang atau pertanyaannya memang tidak bisa dijawab.
+- Nad memberi 12 label 2, sedangkan Ian dan Jim masing-masing 25. Batas antara label 1 dan label 2 perlu disamakan.
 - Test 125 masih draf: hanya `draft_answer`, belum ada jawaban acuan, paket anotasi, atau qrels.
 - Hash `questions_150.draft.jsonl` (6d9c8c) tidak cocok dengan `question_sha256` di `split.json` (2a8e56). Hash dev dan packet sudah cocok.
 - Dev tidak punya slice temporal: 20 mudah, 2 multi-hop, 0 temporal, 3 tanpa bukti.
 - Kandidat qrels memakai chunk listing, sedangkan B2/B3 memakai chunk fixed. Granularitas harus disamakan.
-- Label blind ada di `data/annotations/blind/` yang masuk `.gitignore`, jadi belum diarsipkan.
+- Label blind ada di `data/annotations/blind/` yang masuk `.gitignore`, dan salinan di root juga belum diarsipkan di Git.
 
 ### Jimly
 
@@ -178,7 +181,7 @@ Status: dev 25 sudah dianotasi blind oleh Ian dan Nad, 120 chunk. Qrels final be
 
 Urutan 1 sampai 2 hari:
 
-1. Nad menyelesaikan adjudikasi 28 perbedaan dan membuat `qrels_dev.jsonl`.
+1. Nad menyelesaikan adjudikasi tiga item sisa di `qrels_dev.jsonl` dan memeriksa tujuh pertanyaan tanpa label 2.
 2. Ian menyambungkan `stages/tools.py` ke pipeline B6: agent loop, validasi argumen, batas 4 panggilan.
 3. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
 4. Ian memperbaiki false refusal B4 dan menguji pada dev 25 setelah qrels ada.
@@ -196,7 +199,7 @@ Minggu berikutnya:
 |---|---|---|
 | B4 false refusal 3 dari 13 | Pertanyaan yang bisa dijawab ikut ditolak | Perbaiki evidence checker atau pakai model lebih besar |
 | Satu jawaban tanpa bukti | Sistem menjawab hal yang tidak ada di korpus | Tambah uji abstain pada dev |
-| Qrels terlambat | Tidak ada angka final | Nad prioritaskan adjudikasi dev |
+| Qrels dev belum tuntas | Metrik dev belum final | Selesaikan tiga adjudikasi dan cek tujuh pertanyaan tanpa label 2 |
 | Retry tidak efektif | Token dan latensi terbuang | Hapus atau rancang ulang |
 | Konflik hanya 1 pasang | Slice temporal lemah | Tambah artikel dengan dua revisi |
 | Qrels listing, retrieval fixed | Metrik evidence dan sitasi salah | Samakan granularitas chunk |
@@ -211,11 +214,11 @@ Minggu berikutnya:
 | B4 smoke 15 pertanyaan | ✅ | 11 dijawab, 3 false refusal |
 | A3 smoke verifier | ✅ | Sudah jalan, efek grounding kecil |
 | B6 tools dasar | ✅ | 4 tool deterministik dan 8 tes |
-| B4 dengan metrik qrels | ❌ | Anotasi dev ada, qrels belum |
+| B4 dengan metrik qrels | ⚠️ | Qrels dev ada, menunggu tiga adjudikasi |
 | A3 dengan klaim terlabel | ❌ | Butuh anotasi claim |
 | B5 QLoRA | ❌ | Butuh data latih dan GPU |
 
-Anotasi dev sudah dikerjakan, tetapi belum menjadi qrels. Dev 25 belum punya qrels, test 125 masih draf, dan hash file 150 tidak cocok dengan `split.json`. Dev juga tidak punya pertanyaan temporal.
+Qrels dev sudah dibentuk (117 dari 120 chunk final), tetapi tiga item belum sepakat dan test 125 masih draf. Hash file 150 juga tidak cocok dengan `split.json`, dan dev tidak punya pertanyaan temporal.
 
 ## 10. Bahan slide
 

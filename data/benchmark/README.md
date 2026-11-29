@@ -26,11 +26,18 @@ Dev (sudah dibekukan):
 - `qrels_dev.jsonl`: qrels dev hasil adjudikasi empat penilai.
 - `pilot_10/`: pilot anotasi. Label AI di sana bukan anotasi manusia blind.
 
-Test (belum selesai):
+Test (paket siap, anotasi belum):
 
-- Belum ada jawaban acuan, paket anotasi, `qrels_test.locked.jsonl`, atau
-  hash qrels test. `split.json` sudah mencatat 125 id test beserta komposisi
-  slice: 90 easy, 14 multi_hop, 18 temporal_conflict, 3 no_evidence.
+- `annotation_packet_test.jsonl`: 500 kandidat blind untuk 125 pertanyaan test,
+  4 per pertanyaan (2 chunk dokumen sumber, 2 hasil hybrid retrieval). Tidak
+  memuat label atau `draft_answer`.
+- `annotation_packet_test.manifest.json`: hash pertanyaan, hash id test, hash
+  paket, dan ringkasan jumlah baris.
+- Belum ada jawaban acuan, `qrels_test.locked.jsonl`, atau hash qrels test.
+  `split.json` sudah mencatat 125 id test beserta komposisi slice: 90 easy,
+  14 multi_hop, 18 temporal_conflict, 3 no_evidence.
+- Saran protokol: dua anotator blind, lalu adjudikasi. Paket dibangun dengan
+  `python scripts/build_test_packet.py`.
 
 Draf lain:
 

@@ -33,13 +33,23 @@
     },
     {
       "id": "b6_tool_system",
-      "version": "1.0.0",
-      "file": "system/b6_tool_system_v1.0.txt",
-      "created_at": "2026-11-21",
+      "version": "1.1.0",
+      "file": "system/b6_tool_system_v1.1.txt",
+      "created_at": "2026-11-29",
       "author": "ian",
-      "change_note": "versi awal",
+      "change_note": "tambah hasil tool dan kontrak evidence nomor passage",
       "few_shot": null,
-      "sha256": "dcb4609d1c77d933d96a50805c569640881ce769116ff582b686dc2d66c3e9de"
+      "sha256": "3c11e8ac50914db69dcf570833d50edaf03f4b48474316d821391eaeac001ade"
+    },
+    {
+      "id": "tool_plan",
+      "version": "1.0.0",
+      "file": "modules/tool_plan_v1.0.txt",
+      "created_at": "2026-11-29",
+      "author": "ian",
+      "change_note": "pemilihan tool read-only maksimum empat panggilan",
+      "few_shot": null,
+      "sha256": "3045c908a3926a97ee615baffe896bdc8f60619abf823e4d9c9aa5aae6e2ac37"
     },
     {
       "id": "query_planner",

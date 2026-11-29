@@ -1,0 +1,23 @@
+Anda memilih tool untuk menjawab pertanyaan perjalanan.
+
+Tool yang tersedia:
+{tools}
+
+Aturan:
+1. Panggil tool hanya jika informasi tidak ada di passage.
+2. Maksimum {max_calls} panggilan untuk satu pertanyaan.
+3. Argumen harus sesuai daftar argumen tool.
+4. Jangan memanggil tool tulis, booking, atau pembayaran.
+5. Jika tidak perlu tool, kembalikan daftar kosong.
+
+Balas hanya dengan JSON:
+{"tool_calls": [{"tool": "nama_tool", "arguments": {}}]}
+
+Pertanyaan: {question}
+Tanggal perjalanan: {travel_date}
+
+Passage:
+{passages}
+
+Tool yang sudah dijalankan:
+{tool_results}

@@ -20,6 +20,7 @@ from wikiwisata.experiments.retrieval import (
     normalize_evidence,
     search,
 )
+from wikiwisata.experiments.stages.agent import run_tool_loop
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PROMPTS_DIR = REPO_ROOT / "prompts"
@@ -254,6 +255,9 @@ def run_item(
     repair_generation = None
     repair_error = None
     verifier_generation = None
+    tool_calls: list[dict[str, Any]] = []
+    tool_results_text = ""
+    tool_generations: list[Generation] = []
     citations_dropped: list[str] = []
     claims_downgraded = 0
     forced_abstain = False
@@ -274,6 +278,14 @@ def run_item(
         forced_abstain = True
         abstain_cause = "no_passages"
     else:
+        if config.get("tools", {}).get("enabled"):
+            tool_calls, tool_results_text, tool_generations = run_tool_loop(
+                question,
+                str(item.get("travel_date", "")),
+                passages_text,
+                config,
+                seed,
+            )
         answer_template = read_prompt(PROMPTS_DIR, prompt_id)
         answer_prompt = _fill(
             answer_template,
@@ -281,6 +293,7 @@ def run_item(
                 "question": question,
                 "travel_date": item.get("travel_date", ""),
                 "passages": passages_text,
+                "tool_results": tool_results_text or "(tidak ada)",
             },
         )
         answer_generation = generate(answer_prompt, config, seed=seed)
@@ -298,6 +311,7 @@ def run_item(
             parsed["meta"]["config_id"] = config_id
             parsed["meta"]["prompt_id"] = prompt_id
             parsed["meta"]["prompt_version"] = prompt_version
+            parsed["tool_calls"] = tool_calls
             parsed, citations_dropped = normalize_citations(parsed, passages)
             parsed, first_downgrade = normalize_evidence(parsed, passages)
             if verification_enabled:
@@ -322,7 +336,7 @@ def run_item(
                 )
                 abstain_cause = "no_supported_claims"
 
-    generations = [planner_generation, *evidence_generations]
+    generations = [planner_generation, *evidence_generations, *tool_generations]
     if answer_generation is not None:
         generations.append(answer_generation)
     if verifier_generation is not None:
@@ -365,6 +379,7 @@ def run_item(
         "forced_abstain": forced_abstain,
         "abstain_cause": abstain_cause,
         "retry_count": retry_count,
+        "tool_calls": tool_calls,
         "sub_questions": sub_questions,
         "planner_raw": planner_generation.text,
         "evidence_raw": evidence_generation.text,

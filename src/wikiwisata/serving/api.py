@@ -59,12 +59,6 @@ def load_api_config(path: str | Path = API_CONFIG_PATH) -> dict[str, Any]:
 
 def _stage_unready_reason(config: dict[str, Any], config_id: str) -> str | None:
     """Periksa apakah stage pada config sudah siap dijalankan tanpa mocking."""
-    if config.get("tools", {}).get("enabled"):
-        return (
-            f"tool calling untuk konfigurasi {config_id} "
-            "belum tersambung ke pipeline eksperimen"
-        )
-
     if config.get("planner", {}).get("enabled"):
         try:
             from wikiwisata.experiments.stages.planner import plan  # noqa: F401

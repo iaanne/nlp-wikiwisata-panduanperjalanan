@@ -8,6 +8,7 @@ from wikiwisata.experiments.parse import (
     ParseError,
     normalize_answer,
     parse_answer,
+    parse_answer_with_normalization,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,3 +75,84 @@ def test_normalize_fills_missing_empty_fields():
     assert data["citations"] == []
     assert data["tool_calls"] == []
     assert "citations" in normalized
+
+
+def test_normalize_answers_alias():
+    data, normalized = normalize_answer(
+        {"verdict": "answered", "answers": {"text": "Nasi campur."}}
+    )
+    assert data["answer"] == "Nasi campur."
+    assert "answers" not in data
+    assert "answer<-answers" in normalized
+
+
+def test_normalize_answer_clauses():
+    data, _ = normalize_answer(
+        {
+            "verdict": "answered",
+            "answer": {
+                "clauses": [
+                    {"claim_id": "c1", "text": "Hotel murah di Malioboro."},
+                    {"claim_id": "c2", "text": "Tarif sekitar Rp300.000."},
+                ]
+            },
+        }
+    )
+    assert data["answer"] == "Hotel murah di Malioboro. Tarif sekitar Rp300.000."
+
+
+def test_normalize_answer_from_claims():
+    data, normalized = normalize_answer(
+        {
+            "verdict": "answered",
+            "claims": [
+                {"claim_id": "c1", "text": "Keraton buka 08.00.", "status": "supported", "evidence_ids": []}
+            ],
+        }
+    )
+    assert data["answer"] == "Keraton buka 08.00."
+    assert "answer<-claims" in normalized
+
+
+def test_normalize_verdict_alias():
+    data, _ = normalize_answer({"verdict": "abstained", "answer": "Tidak tahu."})
+    assert data["verdict"] == "abstain"
+
+
+def test_normalize_coerces_evidence_ids_to_string():
+    data, _ = normalize_answer(
+        {
+            "verdict": "answered",
+            "answer": "x",
+            "claims": [
+                {"claim_id": "c1", "text": "x", "status": "supported", "evidence_ids": [1055]}
+            ],
+        }
+    )
+    assert data["claims"][0]["evidence_ids"] == ["1055"]
+
+
+def test_normalize_drops_unknown_fields():
+    data, normalized = normalize_answer(
+        {"verdict": "answered", "answer": "x", "status_klaim": "supported"}
+    )
+    assert "status_klaim" not in data
+    assert "dropped:status_klaim" in normalized
+
+
+def test_normalize_abstain_reason_default():
+    data, normalized = normalize_answer({"verdict": "abstain"})
+    assert data["abstain_reason"]
+    assert "abstain_reason" in normalized
+
+
+def test_normalized_output_passes_schema():
+    raw = json.dumps(
+        {
+            "verdict": "abstained",
+            "answers": {"text": "Tidak ada data harga tiket."},
+        }
+    )
+    data, _ = parse_answer_with_normalization(raw, SCHEMA)
+    assert data["verdict"] == "abstain"
+    assert data["abstain_reason"]

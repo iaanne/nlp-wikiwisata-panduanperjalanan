@@ -127,11 +127,13 @@ def _verify_claims(
                 continue
             status = str(update.get("status", "")).strip().lower()
             status = STATUS_ALIASES.get(status, status)
-            if status in {"supported", "unknown", "contradicted"}:
-                claim["status"] = status
             new_evidence = update.get("evidence_ids")
             if isinstance(new_evidence, list) and new_evidence:
                 claim["evidence_ids"] = new_evidence
+            if status == "contradicted" and not claim.get("evidence_ids"):
+                status = "unknown"
+            if status in {"supported", "unknown", "contradicted"}:
+                claim["status"] = status
 
     parsed["claims"] = claims
     return parsed, generation

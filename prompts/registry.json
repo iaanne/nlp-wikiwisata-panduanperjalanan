@@ -43,13 +43,13 @@
     },
     {
       "id": "tool_plan",
-      "version": "1.0.0",
-      "file": "modules/tool_plan_v1.0.txt",
+      "version": "1.1.0",
+      "file": "modules/tool_plan_v1.1.txt",
       "created_at": "2026-11-29",
       "author": "ian",
-      "change_note": "pemilihan tool read-only maksimum empat panggilan",
+      "change_note": "satu tool per langkah dan larangan tool di luar daftar",
       "few_shot": null,
-      "sha256": "3045c908a3926a97ee615baffe896bdc8f60619abf823e4d9c9aa5aae6e2ac37"
+      "sha256": "3aa77cf1e51e7c4461732c6f8f6fb639683db6f4badda02e14f786c491bfadd3"
     },
     {
       "id": "query_planner",

@@ -98,7 +98,7 @@ def test_b6_run_item_executes_tool_and_records_it(monkeypatch) -> None:
     result = adaptive.run_item(
         {
             "id": "q1",
-            "question": "Keraton buka jam berapa?",
+            "question": "Berapa biaya hotel ini dalam dolar?",
             "travel_date": "2026-12-01",
         },
         config,

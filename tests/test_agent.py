@@ -50,7 +50,11 @@ def test_run_tool_loop_executes_then_stops(monkeypatch) -> None:
     )
 
     calls, results, generations = agent.run_tool_loop(
-        "q", "2026-12-01", "passage", {"tools": {"max_calls": 4}}, 13
+        "Berapa harga tiket dalam dolar?",
+        "2026-12-01",
+        "passage",
+        {"tools": {"max_calls": 4}},
+        13,
     )
 
     assert len(calls) == 1
@@ -76,7 +80,11 @@ def test_run_tool_loop_stops_at_max_calls(monkeypatch) -> None:
     )
 
     calls, _, generations = agent.run_tool_loop(
-        "q", "2026-12-01", "passage", {"tools": {"max_calls": 2}}, 13
+        "Cari hotel murah di Yogyakarta",
+        "2026-12-01",
+        "passage",
+        {"tools": {"max_calls": 2}},
+        13,
     )
 
     assert len(calls) == 2
@@ -103,8 +111,37 @@ def test_run_tool_loop_maps_invalid_args(monkeypatch) -> None:
     )
 
     calls, _, _ = agent.run_tool_loop(
-        "q", "2026-12-01", "passage", {"tools": {"max_calls": 4}}, 13
+        "Berapa harga tiket dalam dolar?",
+        "2026-12-01",
+        "passage",
+        {"tools": {"max_calls": 4}},
+        13,
     )
 
     assert calls[0]["status"] == "invalid_args"
     assert calls[0]["result"]["error"] == "invalid_args"
+
+
+def test_allowed_tools_gates_by_intent() -> None:
+    assert agent.allowed_tools("Berapa harga tiket dalam dolar?") == [
+        "convert_currency"
+    ]
+    assert agent.allowed_tools("Cari hotel murah di Yogyakarta") == ["search_places"]
+    assert agent.allowed_tools("Apa ibu kota Indonesia?") == []
+
+
+def test_run_tool_loop_skips_without_signal(monkeypatch) -> None:
+    def fail(*args, **kwargs):
+        raise AssertionError("generate tidak boleh dipanggil")
+
+    monkeypatch.setattr(agent, "generate", fail)
+    calls, results, generations = agent.run_tool_loop(
+        "Apa ibu kota Indonesia?",
+        "2026-12-01",
+        "passage",
+        {"tools": {"max_calls": 4}},
+        13,
+    )
+    assert calls == []
+    assert results == ""
+    assert generations == []

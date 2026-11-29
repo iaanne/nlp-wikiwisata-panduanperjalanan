@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,30 @@ TOOL_HINTS = {
     "search_places": "city, category, keyword (opsional)",
 }
 
+TOOL_PATTERNS = {
+    "convert_currency": r"\b(dolar|usd|euro|eur|rupiah|idr|kurs|konversi|convert)\b",
+    "haversine_distance": r"\bkoordinat\b|\b-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+\b",
+    "check_freshness": (
+        r"\b(masih berlaku|jadwal|kedaluwarsa|terbaru|diperbarui|revisi|lastedit)\b"
+    ),
+    "search_places": (
+        r"\b(hotel|penginapan|hostel|asrama|losmen|homestay|"
+        r"restoran|kafe|tempat makan|pemandu)\b"
+    ),
+}
+
 STATUS_BY_ERROR = {"invalid_args": "invalid_args", "timeout": "timeout"}
+
+
+def allowed_tools(question: str) -> list[str]:
+    """Tool yang relevan dengan maksud pertanyaan."""
+    text = question.casefold()
+    return [
+        name
+        for name in list_tools()
+        if name in TOOL_PATTERNS and re.search(TOOL_PATTERNS[name], text)
+    ]
+
 
 
 def _fill(template: str, values: dict[str, Any]) -> str:
@@ -36,11 +60,11 @@ def _fill(template: str, values: dict[str, Any]) -> str:
     return result
 
 
-def tool_catalog() -> str:
+def tool_catalog(names: list[str] | None = None) -> str:
     """Daftar tool beserta argumen wajibnya untuk prompt."""
+    selected = names if names is not None else list_tools()
     return "\n".join(
-        f"- {name}: {TOOL_HINTS.get(name, 'lihat schema')}"
-        for name in list_tools()
+        f"- {name}: {TOOL_HINTS.get(name, 'lihat schema')}" for name in selected
     )
 
 
@@ -73,6 +97,10 @@ def run_tool_loop(
 ) -> tuple[list[dict[str, Any]], str, list[Generation]]:
     """Jalankan siklus pilih tool, eksekusi, lalu ulangi sampai batas."""
     max_calls = int(config.get("tools", {}).get("max_calls", 4))
+    available = allowed_tools(question)
+    if not available:
+        return [], "", []
+
     template = read_prompt(PROMPTS_DIR, "tool_plan")
     executed: list[dict[str, Any]] = []
     generations: list[Generation] = []
@@ -82,7 +110,7 @@ def run_tool_loop(
         prompt = _fill(
             template,
             {
-                "tools": tool_catalog(),
+                "tools": tool_catalog(available),
                 "max_calls": max_calls,
                 "question": question,
                 "travel_date": travel_date,
@@ -93,7 +121,11 @@ def run_tool_loop(
         generation = generate(prompt, config, seed=seed)
         generations.append(generation)
 
-        calls = parse_tool_calls(generation.text)
+        calls = [
+            call
+            for call in parse_tool_calls(generation.text)
+            if call["tool"] in available
+        ]
         if not calls:
             break
 

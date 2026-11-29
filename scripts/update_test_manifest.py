@@ -28,7 +28,8 @@ def main() -> int:
     files = {
         "test_question": BENCH / "test.jsonl",
         "test_reference_answers": BENCH / "test_reference_answers.locked.jsonl",
-        "test_packet": BENCH / "annotation_packet_test.draft.jsonl",
+        "test_packet": BENCH / "annotation_packet_test.jsonl",
+        "test_evidence_packet": BENCH / "annotation_packet_test.evidence.jsonl",
     }
     for key, path in files.items():
         if not path.exists():

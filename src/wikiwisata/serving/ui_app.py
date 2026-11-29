@@ -11,7 +11,9 @@ def render_ui_html(default_config: str = "B4") -> str:
         ("B2", "Konfigurasi B2"),
         ("B3", "Konfigurasi B3"),
         ("B4", "Konfigurasi B4"),
+        ("B4-NOVERIFY", "B4 tanpa verifier"),
         ("B5", "Konfigurasi B5"),
+        ("B5-NOVERIFY", "B5 tanpa verifier"),
         ("B6", "Konfigurasi B6"),
     ]
     options = "\n".join(

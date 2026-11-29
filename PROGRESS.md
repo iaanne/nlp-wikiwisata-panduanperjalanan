@@ -5,7 +5,7 @@ Branch: `main`
 Commit terakhir: `669bc0e` di `main`, sebelum pembaruan dokumen ini.
 Catatan: seluruh perubahan kode sudah di-commit dan di-push.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan tiga orang dan qrels dev sudah dibentuk dari voting mayoritas, dengan tiga item menunggu adjudikasi.
+Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan tiga orang dan qrels dev sudah dibentuk dari voting mayoritas, dengan tiga item menunggu adjudikasi. Default serving sekarang B4 tanpa verifier.
 
 ## Ringkasan satu menit
 
@@ -204,6 +204,24 @@ Catatan:
 - Citation precision B5 justru lebih rendah, 0,814 berbanding 0,900.
 - Fine-tuning pada 174 contoh silver belum memberi keunggulan. Kemungkinan penyebabnya dataset kecil, jawaban sintetis pendek, dan hanya satu epoch.
 
+## 2g. A2: strategi retrieval pada chunk fixed
+
+Diukur pada 23 pertanyaan dev yang punya passage relevan, chunk fixed, qrels dev.
+
+| Metode | MRR | Recall@5 | nDCG@5 | Recall@10 | nDCG@10 |
+|---|---|---|---|---|---|
+| BM25 | 0,957 | 0,986 | 0,951 | 0,986 | 0,951 |
+| Dense | 0,942 | 0,928 | 0,915 | 0,971 | 0,931 |
+| Hybrid | 0,978 | 1,000 | 0,976 | 1,000 | 0,976 |
+| Hybrid + rerank | 0,946 | 0,978 | 0,947 | 1,000 | 0,956 |
+
+Catatan:
+
+- Hybrid terbaik pada semua metrik.
+- Dense lebih lemah dari BM25 di dev ini.
+- Rerank menurunkan MRR dan nDCG@5 dibanding hybrid tanpa rerank. Kemungkinan karena qrels bersifat pooled dan reranker mengubah urutan passage yang tidak dinilai.
+- A1, A6, dan A7 belum bisa dihitung. Raw run 1.100 baris memakai 100 query retrieval yang tidak punya qrels. A1 juga butuh qrels per strategi chunk, sedangkan qrels dev hanya untuk chunk fixed. A7 butuh run dengan budget konteks berbeda.
+
 ## 3. Temuan penting
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.
@@ -216,6 +234,7 @@ Catatan:
 8. Variasi antar seed besar pada B0, yang menjawab 6 sampai 13 dari 25 pertanyaan. B1, B2, dan B3 stabil di verdict, sedangkan B4 berfluktuasi pada false answer. Perbandingan konfigurasi sebaiknya memakai rata-rata tiga seed, bukan satu run.
 9. A3 menunjukkan verifier merugikan. B4 tanpa verifier menjawab lebih banyak, tidak punya false refusal, dan claim support lebih tinggi, dengan false answer yang sama.
 10. A4 menunjukkan fine-tuning belum membantu. B5 tanpa verifier setara dengan B4 tanpa verifier, dengan citation precision lebih rendah. Dataset 174 contoh silver terlalu kecil dan jawabannya terlalu pendek.
+11. A2 menunjukkan hybrid terbaik, dense lebih lemah dari BM25, dan rerank menurunkan MRR serta nDCG@5 pada qrels pooled. Reranker tidak otomatis menaikkan kualitas.
 
 ## 4. Status B0-B6
 
@@ -265,7 +284,7 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 - Distribusi label final: 85 nol, 11 satu, 21 dua.
 - Tujuh pertanyaan belum punya label 2: q031, q038, q048, q088, q092, q093, dan q097. q097 semua chunk bernilai 0. Perlu dicek apakah paket kandidat kurang atau pertanyaannya memang tidak bisa dijawab.
 - Nad memberi 12 label 2, sedangkan Ian dan Jim masing-masing 25. Batas antara label 1 dan label 2 perlu disamakan.
-- Test 125 masih draf: hanya `draft_answer`, belum ada jawaban acuan, paket anotasi, atau qrels.
+- Test 125 sudah punya paket anotasi blind `annotation_packet_test.jsonl` berisi 500 baris, 4 kandidat per pertanyaan. Belum ada jawaban acuan, anotasi, atau qrels test.
 - Hash `questions_150.draft.jsonl` (6d9c8c) tidak cocok dengan `question_sha256` di `split.json` (2a8e56). Hash dev dan packet sudah cocok.
 - Dev tidak punya slice temporal: 20 mudah, 2 multi-hop, 0 temporal, 3 tanpa bukti.
 - Kandidat qrels memakai chunk listing, sedangkan B2/B3 memakai chunk fixed. Granularitas harus disamakan.
@@ -287,7 +306,7 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 
 Urutan 1 sampai 2 hari:
 
-1. Nad menyelesaikan adjudikasi tiga item sisa di `qrels_dev.jsonl` dan memeriksa tujuh pertanyaan tanpa label 2.
+1. Nad menyelesaikan adjudikasi tiga item sisa di `qrels_dev.jsonl`, lalu memulai anotasi blind test 125 pertanyaan dengan dua anotator.
 2. Ian memutuskan arah B6 setelah A5: lanjut tuning tool atau hentikan.
 3. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
 4. Ian memperbaiki false refusal B4 dan menguji pada dev 25 setelah qrels ada.
@@ -324,7 +343,7 @@ Minggu berikutnya:
 | A3 dengan klaim terlabel | ❌ | Butuh anotasi claim |
 | B5 QLoRA | ✅ | Adapter dilatih, hasil setara B4 tanpa verifier |
 
-Qrels dev sudah dibentuk (117 dari 120 chunk final), tetapi tiga item belum sepakat dan test 125 masih draf. Hash file 150 juga tidak cocok dengan `split.json`, dan dev tidak punya pertanyaan temporal.
+Qrels dev sudah dibentuk (117 dari 120 chunk final) dan paket anotasi test sudah ada, tetapi tiga item dev belum sepakat dan test belum dianotasi. Dev juga tidak punya pertanyaan temporal.
 
 ## 10. Bahan slide
 

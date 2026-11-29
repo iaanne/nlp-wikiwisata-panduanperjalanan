@@ -36,6 +36,8 @@ def main() -> None:
     parser.add_argument("--chunks", default="data/chunks_fixed.jsonl")
     parser.add_argument("--dense-vectors", help="file .npy vektor dense")
     parser.add_argument("--top", type=int, default=10, help="kedalaman retrieval")
+    parser.add_argument("--rerank", action="store_true", help="pakai cross-encoder")
+    parser.add_argument("--reranker-model", default=None)
     parser.add_argument("--k", type=int, nargs="+", default=[5, 10])
     parser.add_argument("--cache", default="data/retrieval_cache.jsonl")
     parser.add_argument("--out-dir", default="artifacts/nad")
@@ -62,6 +64,11 @@ def main() -> None:
 
             vectors = np.load(args.dense_vectors)
         try:
+            reranker = args.reranker_model
+            if args.rerank and reranker is None:
+                from wikiwisata.experiments.retrieval import reranker_from_config
+
+                reranker = reranker_from_config()
             rankings = retrieval_eval.retrieve_rankings(
                 chunks,
                 questions.values(),
@@ -69,10 +76,12 @@ def main() -> None:
                 k=top,
                 cache_path=args.cache,
                 dense_vectors=vectors,
+                rerank=args.rerank,
+                reranker_model=reranker,
             )
         except RuntimeError as error:
             raise SystemExit(f"Retrieval gagal: {error}") from error
-        source = f"{args.method} on {args.chunks}"
+        source = f"{args.method} on {args.chunks}" + (" + rerank" if args.rerank else "")
 
     rows = retrieval_eval.evaluate_rankings(rankings, qrels, questions, ks)
     summary = retrieval_eval.summarize(rows, ks)

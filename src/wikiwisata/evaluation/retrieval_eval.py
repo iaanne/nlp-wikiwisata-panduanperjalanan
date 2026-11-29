@@ -86,16 +86,23 @@ def retrieve_rankings(
     k: int = 10,
     cache_path: str | Path = "data/retrieval_cache.jsonl",
     dense_vectors: Any = None,
+    rerank: bool = False,
+    reranker_model: str | None = None,
 ) -> dict[str, list[str]]:
     """Jalankan retriever in-process dan kembalikan peringkat chunk per soal."""
     from wikiwisata.retrieval.retriever import Retriever
 
     retriever = Retriever(
-        list(chunks), dense_vectors=dense_vectors, cache_path=cache_path
+        list(chunks),
+        dense_vectors=dense_vectors,
+        cache_path=cache_path,
+        reranker_model=reranker_model,
     )
     rankings: dict[str, list[str]] = {}
     for question in questions:
-        results = retriever.search(str(question["question"]), method=method, k=k)
+        results = retriever.search(
+            str(question["question"]), method=method, k=k, rerank=rerank
+        )
         rankings[str(question["id"])] = [
             str(passage["chunk_id"]) for passage in results
         ]

@@ -18,7 +18,7 @@ def test_load_api_config_defaults() -> None:
     cfg = load_api_config()
     assert cfg["host"] == "127.0.0.1"
     assert int(cfg["port"]) == 8000
-    assert cfg["default_config"] == "B4"
+    assert cfg["default_config"] == "B4-NOVERIFY"
 
 
 def test_fallback_response_matches_answer_schema() -> None:

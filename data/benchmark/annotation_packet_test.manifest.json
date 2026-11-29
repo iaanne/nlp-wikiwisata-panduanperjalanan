@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-11-29T17:51:33.173763+00:00",
+  "blind": true,
+  "method": "hybrid fixed",
+  "per_question": 4,
+  "source_chunks": 2,
+  "questions_file": "/home/archian/Kuliah/Semester5/NLP/Projek/nlp-wikiwisata-panduanperjalanan/data/benchmark/questions_150.draft.jsonl",
+  "question_sha256": "6d9c8c22e0152e92f8fbb744a9b69d7342a6f60a55a5542472811313c11566af",
+  "test_ids_sha256": "8add3d67879a4f4bb39cc6a80b9e106683c964a0e168ad41cb8bceb86713e499",
+  "packet_sha256": "0fc6fb4c5f57f67f14950bb588d58261c05f2e21357f4f69c71ab0236c4119f1",
+  "summary": {
+    "questions": 125,
+    "rows": 500,
+    "per_question_min": 4,
+    "per_question_max": 4,
+    "source_doc_missing": []
+  }
+}

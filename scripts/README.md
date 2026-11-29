@@ -11,7 +11,9 @@
   per slice, uji bootstrap, dan laporan analisis kesalahan.
 - `prepare_nad_dev.py`: menyiapkan split dev sementara dan paket anotasi blind.
 - `build_test_set.py`: menulis `test.jsonl` dan jawaban acuan test dari snapshot.
-- `build_test_packet.py`: membentuk paket anotasi blind test (lima chunk per soal).
+- `build_test_packet.py`: paket anotasi blind resmi test (empat kandidat per soal).
+- `build_test_packet_evidence.py`: paket alternatif yang menyertakan chunk bukti
+  (lima kandidat per soal), untuk rencana indeks gabungan.
 - `audit_test_set.py`: menghitung kecocokan bukti test dengan indeks `fixed`.
 - `update_test_manifest.py`: mencatat hash pertanyaan, jawaban, dan paket test.
 - `seal_test_qrels.py`: memvalidasi, menulis, dan mempublikasikan hash qrels test.

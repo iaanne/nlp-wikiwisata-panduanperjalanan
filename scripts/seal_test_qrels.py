@@ -117,7 +117,7 @@ def main() -> int:
     parser.add_argument("--qrels", required=True, type=Path)
     parser.add_argument("--questions", type=Path, default=BENCH / "test.jsonl")
     parser.add_argument(
-        "--packet", type=Path, default=BENCH / "annotation_packet_test.draft.jsonl"
+        "--packet", type=Path, default=BENCH / "annotation_packet_test.jsonl"
     )
     parser.add_argument(
         "--out", type=Path, default=BENCH / "qrels_test.locked.jsonl"
@@ -184,8 +184,12 @@ def main() -> int:
         split["test_question_sha256"] = file_hash(args.questions)
         split["qrels_test_file"] = args.out.name
         split["qrels_test_sha256"] = digest
-        split["test_packet_file"] = args.packet.name
-        split["test_packet_sha256"] = file_hash(args.packet)
+        packet_key = (
+            "test_evidence_packet" if "evidence" in args.packet.stem else "test_packet"
+        )
+        split[f"{packet_key}_file"] = args.packet.name
+        split[f"{packet_key}_sha256"] = file_hash(args.packet)
+        split["qrels_test_packet"] = packet_key
         if args.answers.exists():
             split["test_reference_answers_file"] = args.answers.name
             split["test_reference_answers_sha256"] = file_hash(args.answers)

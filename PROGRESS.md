@@ -284,7 +284,7 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 - Distribusi label final: 85 nol, 11 satu, 21 dua.
 - Tujuh pertanyaan belum punya label 2: q031, q038, q048, q088, q092, q093, dan q097. q097 semua chunk bernilai 0. Perlu dicek apakah paket kandidat kurang atau pertanyaannya memang tidak bisa dijawab.
 - Nad memberi 12 label 2, sedangkan Ian dan Jim masing-masing 25. Batas antara label 1 dan label 2 perlu disamakan.
-- Test 125 masih draf: hanya `draft_answer`, belum ada jawaban acuan, paket anotasi, atau qrels.
+- Test 125 sudah punya paket anotasi blind `annotation_packet_test.jsonl` berisi 500 baris, 4 kandidat per pertanyaan. Belum ada jawaban acuan, anotasi, atau qrels test.
 - Hash `questions_150.draft.jsonl` (6d9c8c) tidak cocok dengan `question_sha256` di `split.json` (2a8e56). Hash dev dan packet sudah cocok.
 - Dev tidak punya slice temporal: 20 mudah, 2 multi-hop, 0 temporal, 3 tanpa bukti.
 - Kandidat qrels memakai chunk listing, sedangkan B2/B3 memakai chunk fixed. Granularitas harus disamakan.
@@ -306,7 +306,7 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 
 Urutan 1 sampai 2 hari:
 
-1. Nad menyelesaikan adjudikasi tiga item sisa di `qrels_dev.jsonl` dan memeriksa tujuh pertanyaan tanpa label 2.
+1. Nad menyelesaikan adjudikasi tiga item sisa di `qrels_dev.jsonl`, lalu memulai anotasi blind test 125 pertanyaan dengan dua anotator.
 2. Ian memutuskan arah B6 setelah A5: lanjut tuning tool atau hentikan.
 3. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
 4. Ian memperbaiki false refusal B4 dan menguji pada dev 25 setelah qrels ada.
@@ -343,7 +343,7 @@ Minggu berikutnya:
 | A3 dengan klaim terlabel | ❌ | Butuh anotasi claim |
 | B5 QLoRA | ✅ | Adapter dilatih, hasil setara B4 tanpa verifier |
 
-Qrels dev sudah dibentuk (117 dari 120 chunk final), tetapi tiga item belum sepakat dan test 125 masih draf. Hash file 150 juga tidak cocok dengan `split.json`, dan dev tidak punya pertanyaan temporal.
+Qrels dev sudah dibentuk (117 dari 120 chunk final) dan paket anotasi test sudah ada, tetapi tiga item dev belum sepakat dan test belum dianotasi. Dev juga tidak punya pertanyaan temporal.
 
 ## 10. Bahan slide
 

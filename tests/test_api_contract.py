@@ -67,6 +67,8 @@ def test_predict_rejects_empty_question_and_bad_date(tmp_path: Path) -> None:
 def test_ui_html_contains_required_elements() -> None:
     html_doc = render_ui_html(default_config="B4")
     assert "Wikiwisata" in html_doc
-    assert 'id="abstain-indicator"' in html_doc
-    assert 'id="citations-list"' in html_doc
+    assert "Asisten rencana perjalanan" in html_doc
+    assert 'id="travel_date_select"' in html_doc
+    assert 'id="config_id"' in html_doc
+    assert 'id="chat-thread"' in html_doc
     assert 'value="B4" selected' in html_doc

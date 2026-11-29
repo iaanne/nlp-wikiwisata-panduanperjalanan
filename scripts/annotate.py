@@ -20,7 +20,7 @@ def save(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packet", required=True, type=Path)
-    parser.add_argument("--annotator", required=True, choices=["nad", "elias"])
+    parser.add_argument("--annotator", required=True, choices=["nad", "elias", "jim"])
     args = parser.parse_args()
     packet = read(args.packet)
     path = Path("data/annotations/blind") / f"{args.annotator}_dev.jsonl"

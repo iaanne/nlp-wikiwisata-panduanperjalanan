@@ -26,11 +26,22 @@ Dev (sudah dibekukan):
 - `qrels_dev.jsonl`: qrels dev hasil adjudikasi empat penilai.
 - `pilot_10/`: pilot anotasi. Label AI di sana bukan anotasi manusia blind.
 
-Test (belum selesai):
+Test (pertanyaan dan paket siap; qrels belum disegel):
 
-- Belum ada jawaban acuan, paket anotasi, `qrels_test.locked.jsonl`, atau
-  hash qrels test. `split.json` sudah mencatat 125 id test beserta komposisi
-  slice: 90 easy, 14 multi_hop, 18 temporal_conflict, 3 no_evidence.
+- `test.jsonl`: 125 pertanyaan test dengan skema yang sama seperti dev.
+- `test_reference_answers.locked.jsonl`: jawaban acuan dan chunk bukti;
+  tidak dilacak git, hash-nya dicatat di `split.json`.
+- `annotation_packet_test.draft.jsonl`: 625 baris, lima chunk per pertanyaan,
+  seluruh label masih `null`.
+- `qrels_test.locked.jsonl`: belum ada. Harus dihasilkan dari adjudikasi
+  empat penilai, lalu disegel dengan `scripts/seal_test_qrels.py --publish`.
+- `split.json` mencatat hash pertanyaan, jawaban, dan paket test, serta
+  komposisi slice: 90 easy, 14 multi_hop, 18 temporal_conflict, 3 no_evidence.
+
+Catatan kelayakan: 64 pertanyaan test memakai fakta listing yang tidak ada di
+chunk `fixed`. Selama B2/B3 memakai `retrieval.chunking: fixed`, pertanyaan itu
+tidak bisa dijawab dari passage yang diambil. Lihat
+`artifacts/nad/test_set_audit.md` untuk pilihan perbaikannya.
 
 Draf lain:
 

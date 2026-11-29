@@ -172,5 +172,12 @@
   "dev_question_file": "questions_dev.jsonl",
   "dev_sha256": "ea483caeec62ac36b1ffd406a3fcc44634e668049dc9b8267fe823ab51123cb3",
   "packet_sha256": "eb157eb9de78121b792ad06ff514469dad8accb352172a43eac411fc3d284420",
-  "index_hash": "f8746ab771d295976e3406d0fe3d4146e1c90457d6e6a8442d1425415e93956d"
+  "index_hash": "f8746ab771d295976e3406d0fe3d4146e1c90457d6e6a8442d1425415e93956d",
+  "test_question_file": "test.jsonl",
+  "test_question_sha256": "ddc33292da22826dfd463508e4015bc56b68a395bddf7c2bf76012a5764594a7",
+  "test_reference_answers_file": "test_reference_answers.locked.jsonl",
+  "test_reference_answers_sha256": "b9d924ed3252b49295576e37b6c846e8edff735d347ab0121b4d50f967d32a8b",
+  "test_packet_file": "annotation_packet_test.draft.jsonl",
+  "test_packet_sha256": "19acd4610dbec6d401e405ebb0851f20198879918bfc728fefd28cfcb33b042f",
+  "test_status": "questions_packet_ready_pending_annotation"
 }

@@ -15,6 +15,8 @@
 - `review_partial_relevance.md` — keputusan suara terbanyak untuk enam
   pertanyaan dev tanpa label 2; tidak ada label yang berubah.
 - `error_analysis_report.md` — kesalahan spesifik B0-B4 dan batasan metrik.
+- `test_set_audit.md` — kelayakan test 125: 64 soal listing tidak cocok
+  dengan indeks `fixed`, 14 multi_hop satu chunk, 17 temporal bukan konflik.
 
 Semua angka harus bisa dihitung ulang dari qrels dan output mentah.
 Perintah retrieval: `PYTHONPATH=src python scripts/eval_retrieval.py --method bm25 --chunks data/chunks_fixed.jsonl`.

@@ -1,4 +1,4 @@
-﻿"""Isi satu paket dev dari terminal. Jalankan dari root repo."""
+﻿"""Isi satu paket anotasi (dev atau test) dari terminal. Jalankan dari root repo."""
 import argparse
 import json
 import os
@@ -20,10 +20,11 @@ def save(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packet", required=True, type=Path)
-    parser.add_argument("--annotator", required=True, choices=["nad", "elias", "jim"])
+    parser.add_argument("--annotator", required=True, choices=["nad", "elias", "ian", "jim"])
+    parser.add_argument("--split", default="dev", choices=["dev", "test"])
     args = parser.parse_args()
     packet = read(args.packet)
-    path = Path("data/annotations/blind") / f"{args.annotator}_dev.jsonl"
+    path = Path("data/annotations/blind") / f"{args.annotator}_{args.split}.jsonl"
     rows = read(path) if path.exists() else [dict(r) for r in packet]
     fields = ("question_id", "chunk_id", "corpus_hash", "question", "text")
     def identity(records):

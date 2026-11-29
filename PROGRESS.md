@@ -145,6 +145,34 @@ Catatan:
 - Tool belum memberi keunggulan pada model 1,5B. A5 belum menunjukkan manfaat.
 - Sebelum perbaikan verifier, B6 tanpa gating hanya menjawab 18 dengan 4 false refusal. Perbaikan verifier yang menaikkan hasil, bukan tool.
 
+## 2d. Variasi antar seed
+
+B0 sampai B4 dijalankan pada seed 13, 14, dan 15. Angka di bawah adalah rata-rata ± simpangan baku.
+
+| Config | Dijawab | False refusal | False answer | Citation precision | Claim support |
+|---|---|---|---|---|---|
+| B0 | 9,3 ± 3,5 | 12,7 ± 3,5 | 0,0 ± 0,0 | - | 0,917 ± 0,144 |
+| B1 | 21,0 ± 0,0 | 1,0 ± 0,0 | 0,0 ± 0,0 | - | 0,000 ± 0,000 |
+| B2 | 22,0 ± 0,0 | 0,0 ± 0,0 | 0,0 ± 0,0 | 0,856 ± 0,068 | 0,517 ± 0,076 |
+| B3 | 22,0 ± 0,0 | 0,0 ± 0,0 | 0,0 ± 0,0 | 0,837 ± 0,061 | 0,525 ± 0,067 |
+| B4 | 22,3 ± 1,2 | 1,0 ± 1,0 | 1,3 ± 0,6 | 0,900 ± 0,022 | 0,882 ± 0,037 |
+
+Metrik retrieval identik di ketiga seed karena retrieval dan reranker deterministik:
+
+| Config | MRR | Recall@5 | nDCG@5 |
+|---|---|---|---|
+| B2 | 0,935 | 0,927 | 0,915 |
+| B3 | 0,946 | 0,978 | 0,947 |
+| B4 | 0,978 | 1,000 | 0,976 |
+
+Catatan:
+
+- B0 paling tidak stabil. Jumlah yang dijawab berkisar 6 sampai 13, jadi angka B0 dari satu seed tidak bisa dipakai.
+- B1, B2, dan B3 stabil pada verdict. Ketiganya selalu menjawab 21 atau 22 dan tidak pernah salah abstain.
+- B4 paling bagus pada retrieval, tetapi paling banyak false answer, rata-rata 1,3, dan false refusal 1,0. B2 dan B3 nol pada keduanya.
+- Selisih false answer B4 terhadap B2 lebih besar daripada simpangan baku B4, jadi bukan sekadar noise.
+- Artinya keunggulan retrieval B4 belum diterjemahkan menjadi keputusan yang lebih baik. Ini konsisten dengan temuan sebelumnya bahwa verifier 1,5B tidak bisa dipegang.
+
 ## 3. Temuan penting
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.
@@ -154,6 +182,7 @@ Catatan:
 5. Evidence checker masih menilai bukti kurang pada 14 dari 15 pertanyaan. Retry juga tidak menambah passage baru karena query-nya sama. Akibatnya retry hanya memanggil model dua kali pada konteks yang identik.
 6. Model 1,5B masih salah fakta. Contoh: B0 menempatkan Malioboro di Surabaya, dan B4 menjawab "tidak" untuk ketersediaan kamar yang tidak ada di korpus.
 7. B4 dengan reranker tidak muat di VRAM 6 GB bersama model jawaban. Solusi sementara: hybrid tanpa reranker untuk beberapa run.
+8. Variasi antar seed besar pada B0, yang menjawab 6 sampai 13 dari 25 pertanyaan. B1, B2, dan B3 stabil di verdict, sedangkan B4 berfluktuasi pada false answer. Perbandingan konfigurasi sebaiknya memakai rata-rata tiga seed, bukan satu run.
 
 ## 4. Status B0-B6
 

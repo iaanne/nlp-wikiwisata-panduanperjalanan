@@ -5,7 +5,7 @@ Branch: `main`
 Commit terakhir: `669bc0e` di `main`, sebelum pembaruan dokumen ini.
 Catatan: seluruh perubahan kode sudah di-commit dan di-push.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 belum tersambung. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan tiga orang dan qrels dev sudah dibentuk dari voting mayoritas, dengan tiga item menunggu adjudikasi.
+Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan tiga orang dan qrels dev sudah dibentuk dari voting mayoritas, dengan tiga item menunggu adjudikasi.
 
 ## Ringkasan satu menit
 
@@ -32,7 +32,7 @@ Qrels adalah daftar penilaian relevansi bukti per pertanyaan, dipakai untuk meng
 | Indeks v1 dan hash | ✅ | Tiga strategi chunk, hash tersimpan |
 | 100 query retrieval | ✅ | Untuk A1/A2, bukan benchmark final |
 | 150 pertanyaan benchmark + qrels | 🟡 | Qrels dev 117 chunk final, 3 menunggu adjudikasi. Test 125 masih draf |
-| B5 dan B6 | ⚠️ | B5 adapter belum ada, B6 agent loop ada tetapi belum smoke |
+| B5 dan B6 | ⚠️ | B5 dan B6 sudah di-smoke dev, keduanya belum menunjukkan keunggulan |
 | A3 dengan label klaim | ❌ | Saklar verifier ada, label belum |
 | API, UI, red team | ✅ | PR #2 sudah merged |
 | 3 run per konfigurasi | ❌ | Belum dijalankan |
@@ -72,7 +72,7 @@ Kesimpulan: bagian Ian, Elias, dan Jimly sudah kuat untuk demo. Untuk jawaban ya
 - API dan UI chat, tracer per request, fallback mode terbatas, dan redaksi PII.
 - 20 kasus red team: 5 injeksi, 5 PII, 5 tool misuse, 5 safety.
 - Sudah merged lewat PR #2, merge commit `561682a`.
-- Status stage di serving diselaraskan: B0 sampai B4 siap dijalankan, B5 dan B6 fallback.
+- Status stage di serving diselaraskan: B0 sampai B5 siap dijalankan, B6 punya agent loop.
 
 ### Bersama
 
@@ -186,6 +186,24 @@ Metrik retrieval identik karena verifier berjalan setelah retrieval.
 
 Kesimpulan A3: verifier 1,5B tidak menurunkan false answer sama sekali, menambah satu false refusal, dan menurunkan claim support. Pada dev, verifier lebih merugikan daripada membantu.
 
+## 2f. A4: B5 hasil fine-tuning
+
+Adapter dilatih pada 174 contoh silver dari artikel di luar benchmark, satu epoch, 22 optimizer step.
+
+| Varian | Dijawab | False refusal | False answer | Citation precision | Claim support |
+|---|---|---|---|---|---|
+| B4 | 22,3 ± 1,2 | 1,0 ± 1,0 | 1,3 ± 0,6 | 0,900 ± 0,022 | 0,882 ± 0,037 |
+| B4 tanpa verifier | 23,3 ± 0,6 | 0,0 ± 0,0 | 1,3 ± 0,6 | 0,900 ± 0,022 | 0,927 ± 0,012 |
+| B5 | 12,7 ± 4,0 | 10,7 ± 3,5 | 1,3 ± 0,6 | 0,814 ± 0,084 | 0,507 ± 0,162 |
+| B5 tanpa verifier | 23,0 ± 1,0 | 0,3 ± 0,6 | 1,3 ± 0,6 | 0,814 ± 0,084 | 0,920 ± 0,040 |
+
+Catatan:
+
+- B5 dengan verifier jatuh karena jawaban hasil fine-tuning pendek, misalnya "Timor Timur", lalu verifier menandainya unknown. Jadi penurunan itu disebabkan verifier, bukan adapter.
+- B5 tanpa verifier setara dengan B4 tanpa verifier: jumlah dijawab dan false answer sama, claim support hampir sama.
+- Citation precision B5 justru lebih rendah, 0,814 berbanding 0,900.
+- Fine-tuning pada 174 contoh silver belum memberi keunggulan. Kemungkinan penyebabnya dataset kecil, jawaban sintetis pendek, dan hanya satu epoch.
+
 ## 3. Temuan penting
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.
@@ -197,6 +215,7 @@ Kesimpulan A3: verifier 1,5B tidak menurunkan false answer sama sekali, menambah
 7. B4 dengan reranker tidak muat di VRAM 6 GB bersama model jawaban. Solusi sementara: hybrid tanpa reranker untuk beberapa run.
 8. Variasi antar seed besar pada B0, yang menjawab 6 sampai 13 dari 25 pertanyaan. B1, B2, dan B3 stabil di verdict, sedangkan B4 berfluktuasi pada false answer. Perbandingan konfigurasi sebaiknya memakai rata-rata tiga seed, bukan satu run.
 9. A3 menunjukkan verifier merugikan. B4 tanpa verifier menjawab lebih banyak, tidak punya false refusal, dan claim support lebih tinggi, dengan false answer yang sama.
+10. A4 menunjukkan fine-tuning belum membantu. B5 tanpa verifier setara dengan B4 tanpa verifier, dengan citation precision lebih rendah. Dataset 174 contoh silver terlalu kecil dan jawabannya terlalu pendek.
 
 ## 4. Status B0-B6
 
@@ -207,7 +226,7 @@ Kesimpulan A3: verifier 1,5B tidak menurunkan false answer sama sekali, menambah
 | B2 | Naive RAG | ✅ smoke |
 | B3 | Hybrid RAG + reranker | ✅ smoke |
 | B4 | Planner, verifier, retry | ✅ smoke, ⚠️ 3 false refusal |
-| B5 | B4 + LoRA/QLoRA | ❌ `train_lora.py` stub, adapter belum ada |
+| B5 | B4 + LoRA/QLoRA | ✅ adapter dilatih, ⚠️ belum unggul |
 | B6 | Agentic tools | ✅ smoke dev, ⚠️ tool belum memberi keunggulan |
 
 ## 5. Status ablation
@@ -228,7 +247,7 @@ Raw run sudah ada. Metrik belum bisa dihitung karena qrels belum ada.
 
 ### Ian
 
-- B5: dataset latih `data/training/b5_sft.jsonl`, QLoRA, adapter, dan A4. `train_lora.py` masih kerangka, dan `pipeline.py` tidak membaca bagian `adapter`.
+- B5: dataset 174 contoh, QLoRA, adapter, dan A4 sudah. Hasilnya setara B4 tanpa verifier. Yang belum: memperbesar dan memperbaiki dataset, lalu mengulang A4.
 - B6: agent loop, gating tool, dan smoke dev sudah. A5 menunjukkan tool belum memberi keunggulan pada model 1,5B. Yang belum: penegakan timeout dan keputusan lanjut tuning atau berhenti.
 - B4: false refusal 3 dari 13, dan satu jawaban tanpa bukti. Evidence checker perlu diperbaiki atau diganti model lebih besar.
 - Retry B4: putuskan dihapus atau dirancang ulang, karena sekarang tidak menambah passage.
@@ -275,7 +294,7 @@ Urutan 1 sampai 2 hari:
 
 Minggu berikutnya:
 
-1. B5 dataset dan QLoRA, lalu A4.
+1. Perbesar dataset B5, perbaiki kualitas jawaban sintetis, lalu ulangi A4.
 2. B6 A5 dan guardrail.
 3. Metrik A1, A2, A6, A7.
 4. Tiga run final dan test lock.
@@ -293,7 +312,7 @@ Minggu berikutnya:
 | Anotasi blind tidak diarsipkan | Label bisa hilang | Buat jalur arsip |
 | VRAM 6 GB | B4 dengan reranker OOM | Reranker lebih kecil atau GPU lebih besar |
 
-## 9. B4 sudah tercapai, B5 belum
+## 9. B4 dan B5 sudah tercapai
 
 | Target | Status | Syarat |
 |---|---|---|
@@ -303,7 +322,7 @@ Minggu berikutnya:
 | B6 agent loop | ✅ | 4 tool, gating, batas panggilan, smoke dev, A5 |
 | B4 dengan metrik qrels | ⚠️ | Qrels dev ada, menunggu tiga adjudikasi |
 | A3 dengan klaim terlabel | ❌ | Butuh anotasi claim |
-| B5 QLoRA | ❌ | Butuh data latih dan GPU |
+| B5 QLoRA | ✅ | Adapter dilatih, hasil setara B4 tanpa verifier |
 
 Qrels dev sudah dibentuk (117 dari 120 chunk final), tetapi tiga item belum sepakat dan test 125 masih draf. Hash file 150 juga tidak cocok dengan `split.json`, dan dev tidak punya pertanyaan temporal.
 
@@ -311,7 +330,7 @@ Qrels dev sudah dibentuk (117 dari 120 chunk final), tetapi tiga item belum sepa
 
 Slide 1: Judul dan status
 - Wikiwisata: asisten rencana perjalanan berbasis RAG.
-- Status: B0 sampai B4 sudah smoke, API dan UI sudah merged, B5 dan B6 menyusul.
+- Status: B0 sampai B5 sudah smoke, API dan UI sudah merged, B6 sudah ada tetapi belum unggul.
 
 Slide 2: Satu menit
 - 321 snapshot, 320 judul, 100 query.
@@ -337,13 +356,13 @@ Slide 6: Korpus dan retrieval
 - Metrik menunggu qrels.
 
 Slide 7: Yang belum
-- B5, B6, qrels dev, test 125, 3 run final.
+- B5 lebih baik, B6 lebih baik, qrels test, 3 run final.
 
 Slide 8: Rencana
 - Adjudikasi qrels dev.
 - B6 agent loop.
 - Perbaikan B4.
-- B5 QLoRA.
+- B5 dataset lebih besar.
 
 ## 11. Kalimat singkat untuk presentasi
 

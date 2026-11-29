@@ -7,6 +7,8 @@
   (hash dihitung dari isi LF, jadi stabil di Windows maupun Linux).
 - `eval_retrieval.py`: menilai hasil retrieval terhadap qrels dev dan menulis
   metrik per slice ke `artifacts/nad/`.
+- `report_dev_runs.py`: menggabungkan `answer_metrics.json` B0-B4 menjadi tabel
+  per slice, uji bootstrap, dan laporan analisis kesalahan.
 - `prepare_nad_dev.py`: menyiapkan split dev sementara dan paket anotasi blind.
 - `annotate.py`: mengisi paket anotasi.
 - `draft_nad_benchmark.py`, `draft_nad_150.py`: menyusun draf pertanyaan benchmark.

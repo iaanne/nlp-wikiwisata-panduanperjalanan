@@ -1,7 +1,32 @@
 # Tinjauan enam pertanyaan dev tanpa label 2
 
-Dokumen ini bahan keputusan, bukan keputusan. Label final hanya boleh
-diubah lewat adjudikasi tim; file ini tidak mengubah qrels.
+Keputusan diambil dengan suara terbanyak empat penilai. Hasilnya tidak
+mengubah qrels: tidak ada passage yang mencapai label 2, dan dua baris
+seri 2-2 mempertahankan label lebih tinggi. Rincian di bawah.
+
+## Keputusan: suara terbanyak empat penilai
+
+Aturan: label dengan suara terbanyak dipakai apa adanya. Pada seri 2-2, label
+yang lebih tinggi dipertahankan agar bukti tidak hilang, dan barisnya ditandai.
+
+| Pertanyaan | Chunk | Suara | Hasil | Qrels |
+|---|---|---|---|---|
+| q038 | `3506:34580:fixed:0` | nad=1, elias=0, ian=2, jim=1 | 1 (2/4) | 1 |
+| q038 | `3506:34580:fixed:150` | nad=1, elias=0, ian=1, jim=1 | 1 (3/4) | 1 |
+| q038 | `3511:28216:fixed:0` | nad=0, elias=1, ian=0, jim=1 | 1 (seri, label tinggi) | 1 |
+| q048 | `3969:35361:fixed:0` | nad=0, elias=1, ian=0, jim=0 | 0 (3/4) | 0 |
+| q048 | `4392:37295:fixed:0` | nad=1, elias=0, ian=1, jim=0 | 1 (seri, label tinggi) | 1 |
+| q048 | `4394:37383:fixed:0` | nad=0, elias=0, ian=1, jim=0 | 0 (3/4) | 0 |
+| q088 | `1129:37011:fixed:0` | nad=1, elias=2, ian=1, jim=1 | 1 (3/4) | 1 |
+| q088 | `1129:37011:fixed:150` | nad=1, elias=0, ian=1, jim=0 | 1 (seri, label tinggi) | 1 |
+| q092 | `3831:32809:fixed:0` | nad=1, elias=0, ian=1, jim=1 | 1 (3/4) | 1 |
+| q093 | `1035:38713:fixed:150` | nad=1, elias=0, ian=2, jim=0 | 0 (2/4) | 0 |
+| q093 | `1160:35388:fixed:0` | nad=0, elias=0, ian=0, jim=1 | 0 (3/4) | 0 |
+| q097 | `4026:32608:fixed:0` | nad=1, elias=0, ian=0, jim=0 | 0 (3/4) | 0 |
+
+Label yang berubah dari qrels sekarang: **0**.
+
+
 
 ## q038 (multi_hop, answerable=True)
 

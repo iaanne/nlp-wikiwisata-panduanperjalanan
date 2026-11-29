@@ -34,6 +34,8 @@ def _read_hash(path: Path, key: str) -> str | None:
 def _index_hash(path: Path, config: dict[str, Any]) -> str | None:
     if not path.exists():
         return None
+    if not config.get("retrieval", {}).get("enabled"):
+        return None
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
@@ -80,8 +82,18 @@ def main(argv: list[str] | None = None) -> int:
     if split_file is None:
         parser.error(f"Split tidak dikenal: {args.split}")
     split_path = REPO_ROOT / "data/benchmark" / split_file
-    if not split_path.exists():
-        parser.error(f"Dataset split tidak ada: {split_path}")
+    split_hash = None
+    if split_path.exists():
+        split_hash = sha256_file(split_path)
+    elif not args.dry_run:
+        parser.error(
+            f"Dataset split tidak ada: {split_path}. "
+            "Untuk uji cepat, pakai --split smoke."
+        )
+    else:
+        print(
+            f"Peringatan: {split_path} belum ada; split_hash null.",
+        )
     adapter_path = Path(
         config.get("adapter", {}).get("path", "artifacts/ian/adapters/b5")
     )
@@ -98,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         prompt_hashes=hashes,
         index_hash=_index_hash(index_manifest, config),
         split=args.split,
-        split_hash=sha256_file(split_path),
+        split_hash=split_hash,
         adapter_hash=_read_hash(adapter_manifest, "adapter_hash"),
         seed=seed,
         dry_run=args.dry_run,

@@ -15,7 +15,11 @@ import torch
 from wikiwisata.experiments.config import SPLIT_FILES, load_config
 from wikiwisata.experiments.generate import generate
 from wikiwisata.experiments.parse import parse_answer_with_normalization
-from wikiwisata.experiments.prompt_manager import get_entry, read_prompt
+from wikiwisata.experiments.prompt_manager import (
+    get_entry,
+    read_prompt,
+    render_few_shot,
+)
 from wikiwisata.experiments.retrieval import (
     ensure_citations,
     format_passages,
@@ -242,6 +246,14 @@ def run_items(
     repair_template = read_prompt(PROMPTS_DIR, "format_repair")
     config_id = str(config.get("id", "UNKNOWN"))
     seed_value = int(seed)
+    examples_text = ""
+    if entry.get("few_shot"):
+        examples_text = render_few_shot(
+            PROMPTS_DIR / entry["few_shot"],
+            prompt_id=prompt_id,
+            prompt_version=entry["version"],
+            config_id=config_id,
+        )
 
     if config.get("planner", {}).get("enabled"):
         if retriever is None:
@@ -286,6 +298,7 @@ def run_items(
                 "question": item.get("question", ""),
                 "travel_date": item.get("travel_date", ""),
                 "passages": passages_text,
+                "examples": examples_text,
             },
         )
         generation = generate(prompt, config, seed=seed_value)
@@ -355,6 +368,15 @@ def run_items(
                 },
             }
             forced_abstain = True
+        elif (
+            parsed is not None
+            and retriever is None
+            and config.get("abstain", {}).get("enabled")
+        ):
+            parsed, claims_downgraded = normalize_evidence(parsed, [])
+            if parsed.get("citations"):
+                parsed["citations"] = []
+                normalized.append("citations:cleared")
 
         results.append(
             {

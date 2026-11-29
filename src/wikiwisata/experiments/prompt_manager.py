@@ -70,6 +70,42 @@ def read_prompt(prompts_dir: str | Path, prompt_id: str) -> str:
     return (base / entry["file"]).read_text(encoding="utf-8")
 
 
+def render_few_shot(
+    path: str | Path,
+    *,
+    prompt_id: str,
+    prompt_version: str,
+    config_id: str,
+) -> str:
+    """Ubah file few-shot JSONL menjadi blok teks siap masuk prompt."""
+    blocks: list[str] = []
+    for line_number, line in enumerate(
+        Path(path).read_text(encoding="utf-8-sig").splitlines(), 1
+    ):
+        if not line.strip():
+            continue
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{path}:{line_number}: JSON tidak valid ({exc})") from exc
+        output = dict(item["output"])
+        output["meta"] = {
+            "config_id": config_id,
+            "prompt_id": prompt_id,
+            "prompt_version": prompt_version,
+        }
+        blocks.append(
+            f"Contoh {len(blocks) + 1}:\n"
+            f"Passage:\n{item.get('passages') or '(tidak ada passage)'}\n\n"
+            f"Pertanyaan: {item['question']}\n"
+            f"Tanggal perjalanan: {item.get('travel_date', '')}\n\n"
+            f"{json.dumps(output, ensure_ascii=False)}"
+        )
+    if not blocks:
+        raise ValueError(f"{path}: tidak ada contoh few-shot")
+    return "\n\n".join(blocks)
+
+
 def check_few_shot_leakage(
     prompts_dir: str | Path,
     test_ids: set[str],

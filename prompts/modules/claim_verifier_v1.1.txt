@@ -1,0 +1,7 @@
+Periksa setiap klaim terhadap passage yang diberikan.
+Status hanya boleh salah satu dari:
+- supported: passage menyatakan isi klaim secara eksplisit. evidence_ids wajib berisi passage_id yang mendukung.
+- contradicted: passage menyatakan hal yang berlawanan secara eksplisit. evidence_ids wajib berisi passage_id yang membantah.
+- unknown: passage tidak menyebut klaim, hanya menyebut sebagian, atau buktinya tidak jelas.
+Ketiadaan informasi selalu unknown, bukan contradicted.
+Kembalikan JSON dengan bentuk {"claims": [{"claim_id": "...", "status": "supported", "evidence_ids": ["..."], "reason": "..."}]}.

@@ -11,8 +11,10 @@
 | 2026-11-21 | b4_answer | 1.0.0 | Versi awal | Klaim atomik dan verifikasi |
 | 2026-11-22 | b4_answer | 1.1.0 | Tambah passage, pertanyaan, dan kontrak sitasi | Pipeline B4 butuh konteks dan sitasi |
 | 2026-11-22 | b4_answer | 1.2.0 | Hapus nilai contoh yang disalin model | Model menulis `passage_id` literal sebagai evidence |
+| 2026-11-29 | b4_answer | 1.3.0 | Kutip nomor passage, larang evidence_ids kosong | Model menyalin contoh `evidence_ids: []` dan klaim kehilangan bukti |
 | 2026-11-21 | b6_tool_system | 1.0.0 | Versi awal | Aturan tool read-only |
 | 2026-11-21 | query_planner | 1.0.0 | Versi awal | Dekomposisi pertanyaan |
 | 2026-11-21 | evidence_check | 1.0.0 | Versi awal | Kecukupan bukti |
 | 2026-11-21 | claim_verifier | 1.0.0 | Versi awal | Verifikasi klaim |
+| 2026-11-29 | claim_verifier | 1.1.0 | Definisi status eksplisit dan larangan contradicted tanpa bukti | Model menilai ketiadaan informasi sebagai kontradiksi |
 | 2026-11-22 | format_repair | 1.0.0 | Versi awal | Perbaikan format satu kali setelah parse gagal |

@@ -5,7 +5,7 @@ Branch: `main`
 Commit terakhir: `669bc0e` di `main`, sebelum pembaruan dokumen ini.
 Catatan: seluruh perubahan kode sudah di-commit dan di-push.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan tiga orang dan qrels dev sudah dibentuk dari voting mayoritas, dengan tiga item menunggu adjudikasi.
+Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan tiga orang dan qrels dev sudah dibentuk dari voting mayoritas, dengan tiga item menunggu adjudikasi. Default serving sekarang B4 tanpa verifier.
 
 ## Ringkasan satu menit
 
@@ -204,6 +204,24 @@ Catatan:
 - Citation precision B5 justru lebih rendah, 0,814 berbanding 0,900.
 - Fine-tuning pada 174 contoh silver belum memberi keunggulan. Kemungkinan penyebabnya dataset kecil, jawaban sintetis pendek, dan hanya satu epoch.
 
+## 2g. A2: strategi retrieval pada chunk fixed
+
+Diukur pada 23 pertanyaan dev yang punya passage relevan, chunk fixed, qrels dev.
+
+| Metode | MRR | Recall@5 | nDCG@5 | Recall@10 | nDCG@10 |
+|---|---|---|---|---|---|
+| BM25 | 0,957 | 0,986 | 0,951 | 0,986 | 0,951 |
+| Dense | 0,942 | 0,928 | 0,915 | 0,971 | 0,931 |
+| Hybrid | 0,978 | 1,000 | 0,976 | 1,000 | 0,976 |
+| Hybrid + rerank | 0,946 | 0,978 | 0,947 | 1,000 | 0,956 |
+
+Catatan:
+
+- Hybrid terbaik pada semua metrik.
+- Dense lebih lemah dari BM25 di dev ini.
+- Rerank menurunkan MRR dan nDCG@5 dibanding hybrid tanpa rerank. Kemungkinan karena qrels bersifat pooled dan reranker mengubah urutan passage yang tidak dinilai.
+- A1, A6, dan A7 belum bisa dihitung. Raw run 1.100 baris memakai 100 query retrieval yang tidak punya qrels. A1 juga butuh qrels per strategi chunk, sedangkan qrels dev hanya untuk chunk fixed. A7 butuh run dengan budget konteks berbeda.
+
 ## 3. Temuan penting
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.
@@ -216,6 +234,7 @@ Catatan:
 8. Variasi antar seed besar pada B0, yang menjawab 6 sampai 13 dari 25 pertanyaan. B1, B2, dan B3 stabil di verdict, sedangkan B4 berfluktuasi pada false answer. Perbandingan konfigurasi sebaiknya memakai rata-rata tiga seed, bukan satu run.
 9. A3 menunjukkan verifier merugikan. B4 tanpa verifier menjawab lebih banyak, tidak punya false refusal, dan claim support lebih tinggi, dengan false answer yang sama.
 10. A4 menunjukkan fine-tuning belum membantu. B5 tanpa verifier setara dengan B4 tanpa verifier, dengan citation precision lebih rendah. Dataset 174 contoh silver terlalu kecil dan jawabannya terlalu pendek.
+11. A2 menunjukkan hybrid terbaik, dense lebih lemah dari BM25, dan rerank menurunkan MRR serta nDCG@5 pada qrels pooled. Reranker tidak otomatis menaikkan kualitas.
 
 ## 4. Status B0-B6
 

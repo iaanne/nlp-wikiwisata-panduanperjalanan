@@ -2,10 +2,8 @@
 
 Pemilik: Nad.
 
-File yang direncanakan:
-- `metrics.py`: accuracy, citation precision, evidence recall, temporal accuracy, abstain precision dan recall.
-- `kappa.py`: Cohen's kappa per slice.
-- `stats_tests.py`: rata-rata, simpangan baku, paired bootstrap.
-- `error_analysis.py`: kategori kesalahan.
+File:
+- `metrics.py`: evidence recall, must-recall, citation precision dan recall, claim support, serta verdict per slice. Sudah ada.
+- `kappa.py`, `stats_tests.py`, `error_analysis.py`: belum.
 
 Semua metrik harus bisa dihitung ulang dari qrels dan `artifacts/ian/runs/<run_id>/outputs.jsonl`.

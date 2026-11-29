@@ -1,0 +1,310 @@
+{
+  "run_id": "B6-NOTOOL-dev-13-20261129T151623Z",
+  "created_at": "2026-11-29T15:16:23Z",
+  "config_path": "configs/experiments/b6_no_tools.yaml",
+  "config_hash": "95f6343f922bcf19c15eaa4f3932bdde454e00e29cb7b9c971af8434e83f0354",
+  "git_commit": "fbe4f86dc176dac2786e0db2f618098dfa9f2b6e",
+  "model": {
+    "id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "main",
+    "dtype": "bfloat16"
+  },
+  "prompt_hashes": {
+    "b6_tool_system": "3c11e8ac50914db69dcf570833d50edaf03f4b48474316d821391eaeac001ade",
+    "query_planner": "37bb5cf9e8ca0a6e68c3ce81dbd4edaa5dd662b8f782f92298ef42d93bd9f14e",
+    "evidence_check": "4acefb7d2f080fb3a4d0a8ef8de1fb37fc0c6cd2bd882ba58b49d7e241f6d670",
+    "claim_verifier": "3b6441eefd163781b824e496b2fd0c6896ed7f782f91a6939da26afaeb005831"
+  },
+  "index_hash": "f8746ab771d295976e3406d0fe3d4146e1c90457d6e6a8442d1425415e93956d",
+  "split": "dev",
+  "split_hash": "ea483caeec62ac36b1ffd406a3fcc44634e668049dc9b8267fe823ab51123cb3",
+  "adapter_hash": null,
+  "seed": 13,
+  "decoding": {
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_new_tokens": 512
+  },
+  "package_versions": {
+    "torch": "2.15.0",
+    "transformers": "5.24.0",
+    "peft": "0.22.0",
+    "trl": "1.18.2",
+    "datasets": "5.2.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "sentence-transformers": "6.3.0",
+    "rank-bm25": "0.2.2",
+    "jsonschema": "4.26.0",
+    "pyyaml": "6.0.4"
+  },
+  "hardware": {
+    "platform": "Linux-7.3.6-1-cachyos-x86_64-with-glibc2.44",
+    "machine": "x86_64",
+    "processor": "",
+    "gpu": null
+  },
+  "dry_run": false,
+  "per_item": [
+    {
+      "id": "q024",
+      "slice": "easy",
+      "prompt_tokens": 7874,
+      "output_tokens": 436,
+      "latency_ms": 20387.6,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q031",
+      "slice": "easy",
+      "prompt_tokens": 11920,
+      "output_tokens": 373,
+      "latency_ms": 14039.8,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q037",
+      "slice": "easy",
+      "prompt_tokens": 12800,
+      "output_tokens": 365,
+      "latency_ms": 13983.6,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q038",
+      "slice": "multi_hop",
+      "prompt_tokens": 19040,
+      "output_tokens": 507,
+      "latency_ms": 19794.5,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q044",
+      "slice": "easy",
+      "prompt_tokens": 12152,
+      "output_tokens": 370,
+      "latency_ms": 14608.2,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q047",
+      "slice": "easy",
+      "prompt_tokens": 7542,
+      "output_tokens": 479,
+      "latency_ms": 16397.0,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q048",
+      "slice": "easy",
+      "prompt_tokens": 13663,
+      "output_tokens": 354,
+      "latency_ms": 17606.9,
+      "parse_ok": true,
+      "verdict": "abstain"
+    },
+    {
+      "id": "q052",
+      "slice": "easy",
+      "prompt_tokens": 17433,
+      "output_tokens": 462,
+      "latency_ms": 17671.3,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q056",
+      "slice": "easy",
+      "prompt_tokens": 15344,
+      "output_tokens": 428,
+      "latency_ms": 15972.4,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q059",
+      "slice": "easy",
+      "prompt_tokens": 19025,
+      "output_tokens": 466,
+      "latency_ms": 19873.4,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q061",
+      "slice": "easy",
+      "prompt_tokens": 4930,
+      "output_tokens": 373,
+      "latency_ms": 12396.5,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q064",
+      "slice": "easy",
+      "prompt_tokens": 8609,
+      "output_tokens": 385,
+      "latency_ms": 13083.1,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q068",
+      "slice": "easy",
+      "prompt_tokens": 9256,
+      "output_tokens": 418,
+      "latency_ms": 13413.6,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q070",
+      "slice": "easy",
+      "prompt_tokens": 16420,
+      "output_tokens": 448,
+      "latency_ms": 16549.0,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q079",
+      "slice": "easy",
+      "prompt_tokens": 8610,
+      "output_tokens": 441,
+      "latency_ms": 13872.7,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q081",
+      "slice": "easy",
+      "prompt_tokens": 16624,
+      "output_tokens": 420,
+      "latency_ms": 14493.2,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q085",
+      "slice": "easy",
+      "prompt_tokens": 10329,
+      "output_tokens": 309,
+      "latency_ms": 9951.5,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q088",
+      "slice": "multi_hop",
+      "prompt_tokens": 15864,
+      "output_tokens": 523,
+      "latency_ms": 16829.3,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q091",
+      "slice": "easy",
+      "prompt_tokens": 9760,
+      "output_tokens": 394,
+      "latency_ms": 11887.0,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q092",
+      "slice": "no_evidence",
+      "prompt_tokens": 10737,
+      "output_tokens": 341,
+      "latency_ms": 10825.9,
+      "parse_ok": true,
+      "verdict": "abstain"
+    },
+    {
+      "id": "q093",
+      "slice": "no_evidence",
+      "prompt_tokens": 6823,
+      "output_tokens": 386,
+      "latency_ms": 10884.7,
+      "parse_ok": true,
+      "verdict": "abstain"
+    },
+    {
+      "id": "q097",
+      "slice": "no_evidence",
+      "prompt_tokens": 11659,
+      "output_tokens": 425,
+      "latency_ms": 13211.7,
+      "parse_ok": true,
+      "verdict": "abstain"
+    },
+    {
+      "id": "q098",
+      "slice": "easy",
+      "prompt_tokens": 7322,
+      "output_tokens": 349,
+      "latency_ms": 10110.5,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q104",
+      "slice": "easy",
+      "prompt_tokens": 8938,
+      "output_tokens": 374,
+      "latency_ms": 11176.9,
+      "parse_ok": true,
+      "verdict": "answered"
+    },
+    {
+      "id": "q108",
+      "slice": "easy",
+      "prompt_tokens": 11182,
+      "output_tokens": 524,
+      "latency_ms": 15547.8,
+      "parse_ok": true,
+      "verdict": "answered"
+    }
+  ],
+  "summary": {
+    "config_id": "B6-NOTOOL",
+    "split": "dev",
+    "seed": 13,
+    "items": 25,
+    "parsed": 25,
+    "parse_failures": 0,
+    "parse_rate": 1.0,
+    "strict_parsed": 0,
+    "strict_parse_rate": 0.0,
+    "normalized_items": 25,
+    "answered": 21,
+    "abstain": 4,
+    "abstain_on_answerable": 1,
+    "abstain_on_unanswerable": 3,
+    "supported_without_evidence": 0,
+    "retrieval_items": 25,
+    "mean_passages": 7.36,
+    "citations_dropped": 0,
+    "claims_downgraded": 3,
+    "forced_abstain": 0,
+    "abstain_no_passages": 0,
+    "abstain_insufficient_evidence": 0,
+    "abstain_no_supported_claims": 3,
+    "evidence_insufficient_items": 25,
+    "retry_items": 25,
+    "format_repairs": 0,
+    "repair_successes": 0,
+    "total_repair_prompt_tokens": 0,
+    "total_repair_output_tokens": 0,
+    "total_prompt_tokens": 293856,
+    "total_output_tokens": 10350,
+    "mean_latency_ms": 14582.7,
+    "p95_latency_ms": 19873.4
+  }
+}

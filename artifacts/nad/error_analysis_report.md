@@ -20,7 +20,9 @@ pertanyaan test beserta jawaban acuannya.
 - **B1**: dijawab 21/22 soal berjawab, menolak 1 soal berjawab, menjawab 0/3 soal tanpa bukti, abstain benar 3/3.
 - **B2**: dijawab 22/22 soal berjawab, menolak 0 soal berjawab, menjawab 0/3 soal tanpa bukti, abstain benar 3/3.
 - **B3**: dijawab 22/22 soal berjawab, menolak 0 soal berjawab, menjawab 0/3 soal tanpa bukti, abstain benar 3/3.
-- **B4**: dijawab 20/22 soal berjawab, menolak 2 soal berjawab, menjawab 1/3 soal tanpa bukti, abstain benar 2/3.
+- **B4**: dijawab 22/22 soal berjawab, menolak 0 soal berjawab, menjawab 1/3 soal tanpa bukti, abstain benar 2/3.
+- **B6**: dijawab 21/22 soal berjawab, menolak 1 soal berjawab, menjawab 0/3 soal tanpa bukti, abstain benar 3/3.
+- **B6-NOTOOL**: dijawab 21/22 soal berjawab, menolak 1 soal berjawab, menjawab 0/3 soal tanpa bukti, abstain benar 3/3.
 
 ## 3. Claim support
 
@@ -31,7 +33,9 @@ dengan B2-B4 dan tidak dipakai untuk menyimpulkan kualitas.
 - **B1**: 0 soal semua klaim `supported`, 21 soal tanpa klaim `supported` (q024, q031, q037, q038, q044, q047, q048, q056, q059, q061, q064, q068, q070, q079, q081, q085, q088, q091, q098, q104, q108).
 - **B2**: 10 soal semua klaim `supported`, 10 soal tanpa klaim `supported` (q024, q031, q044, q047, q048, q081, q091, q098, q104, q108).
 - **B3**: 10 soal semua klaim `supported`, 10 soal tanpa klaim `supported` (q024, q031, q044, q048, q059, q061, q081, q091, q098, q108).
-- **B4**: 20 soal semua klaim `supported`, 4 soal tanpa klaim `supported` (q037, q068, q092, q093).
+- **B4**: 22 soal semua klaim `supported`, 2 soal tanpa klaim `supported` (q092, q093).
+- **B6**: 20 soal semua klaim `supported`, 4 soal tanpa klaim `supported` (q048, q092, q093, q097).
+- **B6-NOTOOL**: 20 soal semua klaim `supported`, 4 soal tanpa klaim `supported` (q048, q092, q093, q097).
 
 B2 dan B3 sama-sama 0,5: separuh jawaban punya klaim tanpa bukti.
 B4 naik ke 0,83 karena verifier memaksa klaim punya sitasi, tetapi
@@ -46,7 +50,7 @@ cakupan.
 
 ## 5. Kegagalan spesifik
 
-- B4 menolak soal berjawab q037, q068 padahal evidence recall 1,0; verifier terlalu ketat.
+- B4 menolak soal berjawab - padahal evidence recall 1,0; verifier terlalu ketat.
 - B4 menjawab soal tanpa bukti q097; verifier lolos pada soal yang seharusnya abstain.
 
 ## 6. Uji bootstrap
@@ -58,9 +62,9 @@ sebanding (tanpa retrieval), dan metrik evidence B0 tidak bermakna.
 - B1 -> B2 pada `evidence_recall`: B2 lebih tinggi, selisih -0,928 (CI 95% [-1,000, -0,812], p<0,001, n=23).
 - B1 -> B2 pada `citation_recall`: B2 lebih tinggi, selisih -0,319 (CI 95% [-0,493, -0,152], p<0,001, n=23).
 - B3 -> B4 pada `citation_recall`: B4 lebih tinggi, selisih -0,442 (CI 95% [-0,623, -0,254], p<0,001, n=23).
-- B3 -> B4 pada `claim_support_rate`: B4 lebih tinggi, selisih -0,400 (CI 95% [-0,650, -0,100], p=0,014, n=20).
+- B3 -> B4 pada `claim_support_rate`: B4 lebih tinggi, selisih -0,500 (CI 95% [-0,700, -0,300], p<0,001, n=20).
 - B2 -> B4 pada `citation_recall`: B4 lebih tinggi, selisih -0,442 (CI 95% [-0,638, -0,254], p<0,001, n=23).
-- B2 -> B4 pada `claim_support_rate`: B4 lebih tinggi, selisih -0,383 (CI 95% [-0,650, -0,083], p=0,014, n=20).
+- B2 -> B4 pada `claim_support_rate`: B4 lebih tinggi, selisih -0,483 (CI 95% [-0,683, -0,267], p<0,001, n=20).
 
 B2 -> B3 tidak berbeda signifikan pada metrik mana pun: metadata filter
 tidak menambah bukti yang terambil, hanya menaikkan recall sedikit

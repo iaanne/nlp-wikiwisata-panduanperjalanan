@@ -40,5 +40,8 @@ def test_verifier_contradicted_requires_evidence(monkeypatch) -> None:
     }
     verified, _ = adaptive._verify_claims("q", parsed, "passage", {}, 13)
 
-    assert verified["claims"][0]["status"] == "unknown"
+    # Kontradiksi tanpa bukti dari verifier diabaikan, status lama dipertahankan.
+    assert verified["claims"][0]["status"] == "supported"
     assert verified["claims"][1]["status"] == "contradicted"
+    assert verified["claims"][1]["evidence_ids"] == ["p1"]
+

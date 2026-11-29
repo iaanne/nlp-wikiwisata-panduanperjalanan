@@ -1,0 +1,20 @@
+{
+  "tag": "B5-dev-20261129T163230Z",
+  "source": "artifacts/ian/runs/B5-dev-14-20261129T163230Z/outputs.jsonl",
+  "method": "precomputed",
+  "top_k": 10,
+  "ks": [
+    5,
+    10
+  ],
+  "qrels": "data/benchmark/qrels_dev.jsonl",
+  "questions": "data/benchmark/questions_dev.jsonl",
+  "evaluated_questions": 23,
+  "questions_without_relevant_passage": 2,
+  "failures_at_k": {
+    "5": 0
+  },
+  "partial_misses_at_k": {
+    "5": 0
+  }
+}

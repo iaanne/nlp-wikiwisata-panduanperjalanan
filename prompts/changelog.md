@@ -20,3 +20,4 @@
 | 2026-11-22 | format_repair | 1.0.0 | Versi awal | Perbaikan format satu kali setelah parse gagal |
 | 2026-11-29 | b6_tool_system | 1.1.0 | Tambah hasil tool dan kontrak evidence | B6 butuh hasil tool di prompt jawaban |
 | 2026-11-29 | tool_plan | 1.0.0 | Versi awal | Model memilih tool read-only maksimum empat panggilan |
+| 2026-11-29 | tool_plan | 1.1.0 | Satu tool per langkah dan larangan tool di luar daftar | Model memanggil empat tool sekaligus dan tidak relevan |

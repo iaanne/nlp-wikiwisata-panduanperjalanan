@@ -26,22 +26,31 @@ Dev (sudah dibekukan):
 - `qrels_dev.jsonl`: qrels dev hasil adjudikasi empat penilai.
 - `pilot_10/`: pilot anotasi. Label AI di sana bukan anotasi manusia blind.
 
-Test (pertanyaan dan paket siap; qrels belum disegel):
+Test (pertanyaan, jawaban, dan paket kandidat siap; qrels belum disegel):
 
 - `test.jsonl`: 125 pertanyaan test dengan skema yang sama seperti dev.
 - `test_reference_answers.locked.jsonl`: jawaban acuan dan chunk bukti;
   tidak dilacak git, hash-nya dicatat di `split.json`.
-- `annotation_packet_test.draft.jsonl`: 625 baris, lima chunk per pertanyaan,
-  seluruh label masih `null`.
-- `qrels_test.locked.jsonl`: belum ada. Harus dihasilkan dari adjudikasi
-  empat penilai, lalu disegel dengan `scripts/seal_test_qrels.py --publish`.
-- `split.json` mencatat hash pertanyaan, jawaban, dan paket test, serta
+- `annotation_packet_test.jsonl`: paket kandidat resmi, 500 baris untuk 125
+  pertanyaan (2 chunk dokumen sumber + 2 hasil hybrid retrieval), tanpa label.
+  Dibangun dengan `python scripts/build_test_packet.py`.
+- `annotation_packet_test.manifest.json`: hash pertanyaan, hash id test, hash
+  paket, dan ringkasan jumlah baris.
+- `annotation_packet_test.evidence.jsonl`: paket alternatif, 625 baris
+  (chunk bukti + 3 chunk dokumen + 1 pengalih). Dipakai bila indeks final
+  menggabungkan `fixed`, `listing`, dan `section`. Dibangun dengan
+  `python scripts/build_test_packet_evidence.py`.
+- `qrels_test.locked.jsonl`: belum ada. Harus dihasilkan dari adjudikasi,
+  lalu disegel dengan `scripts/seal_test_qrels.py --publish`.
+- `split.json` mencatat hash pertanyaan, jawaban, dan kedua paket test, serta
   komposisi slice: 90 easy, 14 multi_hop, 18 temporal_conflict, 3 no_evidence.
 
 Catatan kelayakan: 64 pertanyaan test memakai fakta listing yang tidak ada di
 chunk `fixed`. Selama B2/B3 memakai `retrieval.chunking: fixed`, pertanyaan itu
 tidak bisa dijawab dari passage yang diambil. Lihat
-`artifacts/nad/test_set_audit.md` untuk pilihan perbaikannya.
+`artifacts/nad/test_set_audit.md` untuk pilihan perbaikannya. Paket resmi
+`annotation_packet_test.jsonl` juga hanya memuat chunk `fixed`, sehingga
+pertanyaan listing tersebut tidak akan punya kandidat berlabel 2.
 
 Draf lain:
 

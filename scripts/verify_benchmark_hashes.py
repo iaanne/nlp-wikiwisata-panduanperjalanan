@@ -62,7 +62,14 @@ def main(argv: list[str] | None = None) -> int:
         )
     if split.get("test_packet_sha256"):
         expected["test_packet_sha256"] = Path(
-            split.get("test_packet_file", "annotation_packet_test.draft.jsonl")
+            split.get("test_packet_file", "annotation_packet_test.jsonl")
+        )
+    if split.get("test_evidence_packet_sha256"):
+        expected["test_evidence_packet_sha256"] = Path(
+            split.get(
+                "test_evidence_packet_file",
+                "annotation_packet_test.evidence.jsonl",
+            )
         )
     if args.custody:
         if split.get("test_reference_answers_sha256"):

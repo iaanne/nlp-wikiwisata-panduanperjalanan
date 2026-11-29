@@ -5,7 +5,7 @@ Branch: `main`
 Commit terakhir: `669bc0e` di `main`, sebelum pembaruan dokumen ini.
 Catatan: seluruh perubahan kode sudah di-commit dan di-push.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 dan B6 belum tersambung. Anotasi dev sudah dikerjakan tiga orang dan qrels dev sudah dibentuk dari voting mayoritas, dengan tiga item menunggu adjudikasi.
+Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 belum tersambung. B6 sudah punya agent loop, tetapi belum di-smoke. Anotasi dev sudah dikerjakan tiga orang dan qrels dev sudah dibentuk dari voting mayoritas, dengan tiga item menunggu adjudikasi.
 
 ## Ringkasan satu menit
 
@@ -13,7 +13,7 @@ Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API da
 - B2 dan B3 memakai retriever Elias. B3 memakai hybrid dan reranker.
 - B4 memakai planner, evidence check, retry, verifier klaim, dan abstain.
 - 321 snapshot, 320 judul unik, 100 query retrieval, tiga strategi chunk.
-- 57 tes lulus. `uv.lock` terkunci pada 90 package.
+- 64 tes lulus. `uv.lock` terkunci pada 90 package.
 - qrels dev sudah dibentuk dari voting mayoritas: 117 dari 120 chunk final, 3 item menunggu adjudikasi.
 - Temuan utama: normalisasi output menaikkan parse rate ke 100 persen dan false refusal B4 turun dari 5 menjadi 3 dari 13 pertanyaan answerable. Model 1,5B masih salah fakta, dan satu pertanyaan tanpa bukti ikut dijawab.
 
@@ -32,7 +32,7 @@ Qrels adalah daftar penilaian relevansi bukti per pertanyaan, dipakai untuk meng
 | Indeks v1 dan hash | ✅ | Tiga strategi chunk, hash tersimpan |
 | 100 query retrieval | ✅ | Untuk A1/A2, bukan benchmark final |
 | 150 pertanyaan benchmark + qrels | 🟡 | Qrels dev 117 chunk final, 3 menunggu adjudikasi. Test 125 masih draf |
-| B5 dan B6 | ❌ | B5 adapter belum ada, B6 tool belum tersambung |
+| B5 dan B6 | ⚠️ | B5 adapter belum ada, B6 agent loop ada tetapi belum smoke |
 | A3 dengan label klaim | ❌ | Saklar verifier ada, label belum |
 | API, UI, red team | ✅ | PR #2 sudah merged |
 | 3 run per konfigurasi | ❌ | Belum dijalankan |
@@ -52,7 +52,9 @@ Kesimpulan: bagian Ian, Elias, dan Jimly sudah kuat untuk demo. Untuk jawaban ya
 - Prompt B0 v1.1.0, B1 v1.3.0, B4 v1.3.0, claim verifier v1.1.0, repair v1.0.0.
 - Output JSON divalidasi schema. Field kosong dinormalisasi. Satu kali repair format dicatat.
 - Ringkasan per run: parse rate, strict parse, abstain, klaim tanpa bukti, sitasi, retry, token, latensi.
-- 57 tes lulus di seluruh repo, termasuk 13 tes serving milik Jimly.
+- 64 tes lulus di seluruh repo, termasuk 13 tes serving milik Jimly.
+- Modul evaluasi di `src/wikiwisata/evaluation/metrics.py`: evidence recall, must-recall, citation precision dan recall, claim support, serta empat kotak verdict per slice.
+- Agent loop B6 di `stages/agent.py`: pemilihan tool, validasi argumen, batas panggilan, dan penyisipan hasil tool ke prompt jawaban.
 
 ### Elias
 
@@ -75,7 +77,7 @@ Kesimpulan: bagian Ian, Elias, dan Jimly sudah kuat untuk demo. Untuk jawaban ya
 ### Bersama
 
 - Merge `elias` ke `main` selesai.
-- 57 tes lulus setelah pembersihan parser dan integrasi serving.
+- 64 tes lulus setelah pembersihan parser dan integrasi serving.
 - `uv.lock` berisi 90 package dan lolos `uv lock --check`.
 
 ## 2. Angka smoke B0 sampai B4
@@ -121,7 +123,7 @@ Catatan:
 | B3 | Hybrid RAG + reranker | ✅ smoke |
 | B4 | Planner, verifier, retry | ✅ smoke, ⚠️ 3 false refusal |
 | B5 | B4 + LoRA/QLoRA | ❌ `train_lora.py` stub, adapter belum ada |
-| B6 | Agentic tools | ⚠️ 4 tool dan tes ada, belum tersambung ke pipeline |
+| B6 | Agentic tools | ⚠️ agent loop dan 4 tool ada, belum smoke |
 
 ## 5. Status ablation
 
@@ -142,7 +144,7 @@ Raw run sudah ada. Metrik belum bisa dihitung karena qrels belum ada.
 ### Ian
 
 - B5: dataset latih `data/training/b5_sft.jsonl`, QLoRA, adapter, dan A4. `train_lora.py` masih kerangka, dan `pipeline.py` tidak membaca bagian `adapter`.
-- B6: agent loop, batas 4 panggilan, timeout, dan A5. `stages/tools.py` sudah berisi 4 tool, tetapi `pipeline.py` tidak mengimpornya.
+- B6: agent loop sudah tersambung di `stages/agent.py` dengan validasi argumen dan batas panggilan. Yang belum: smoke pada data, penegakan timeout, tuning prompt, dan A5.
 - B4: false refusal 3 dari 13, dan satu jawaban tanpa bukti. Evidence checker perlu diperbaiki atau diganti model lebih besar.
 - Retry B4: putuskan dihapus atau dirancang ulang, karena sekarang tidak menambah passage.
 - `stages/planner.py` dan `stages/verifier.py` masih kerangka, sedangkan logikanya ada di `adaptive.py`.
@@ -168,7 +170,7 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 ### Jimly
 
 - Rekaman demo belum ada.
-- Tool B6 belum tersambung, jadi config B6 masih fallback.
+- Config B6 sekarang bisa dipanggil, tetapi belum di-smoke.
 - UI sekarang memuat Google Fonts dari internet, padahal sebelumnya tanpa dependensi eksternal.
 
 ### Elias
@@ -182,7 +184,7 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 Urutan 1 sampai 2 hari:
 
 1. Nad menyelesaikan adjudikasi tiga item sisa di `qrels_dev.jsonl` dan memeriksa tujuh pertanyaan tanpa label 2.
-2. Ian menyambungkan `stages/tools.py` ke pipeline B6: agent loop, validasi argumen, batas 4 panggilan.
+2. Ian menjalankan smoke B6, menegakkan timeout, dan menyiapkan A5.
 3. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
 4. Ian memperbaiki false refusal B4 dan menguji pada dev 25 setelah qrels ada.
 
@@ -213,7 +215,7 @@ Minggu berikutnya:
 | B4 implementasi | ✅ | Sudah jalan |
 | B4 smoke 15 pertanyaan | ✅ | 11 dijawab, 3 false refusal |
 | A3 smoke verifier | ✅ | Sudah jalan, efek grounding kecil |
-| B6 tools dasar | ✅ | 4 tool deterministik dan 8 tes |
+| B6 agent loop | ✅ | 4 tool, validasi argumen, batas panggilan, dan tes |
 | B4 dengan metrik qrels | ⚠️ | Qrels dev ada, menunggu tiga adjudikasi |
 | A3 dengan klaim terlabel | ❌ | Butuh anotasi claim |
 | B5 QLoRA | ❌ | Butuh data latih dan GPU |
@@ -228,7 +230,7 @@ Slide 1: Judul dan status
 
 Slide 2: Satu menit
 - 321 snapshot, 320 judul, 100 query.
-- B0 sampai B4 end-to-end, 57 tes lulus, parse 100 persen.
+- B0 sampai B4 end-to-end, 64 tes lulus, parse 100 persen.
 - Temuan: false refusal B4 turun ke 3 dari 13, model 1,5B masih salah fakta.
 
 Slide 3: Arsitektur

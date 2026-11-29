@@ -1,21 +1,21 @@
-"""Bangun paket anotasi blind untuk set test dari pertanyaan dan chunk fixed.
+"""Bentuk paket anotasi blind untuk 125 pertanyaan test.
 
-Kandidat tiap pertanyaan terdiri dari chunk dokumen sumber dan chunk teratas
-hasil hybrid retrieval. Label dan draft answer tidak ikut supaya anotasi tetap
-blind.
+Setiap pertanyaan mendapat chunk bukti (bila ada), tiga chunk lain dari dokumen
+yang sama, dan satu chunk pengalih dari halaman lain. Label selalu null.
+Paket tidak memuat jawaban acuan maupun label.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-from collections import defaultdict
-from datetime import datetime, timezone
+import random
+import re
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+BENCH = ROOT / "data" / "benchmark"
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -26,186 +26,170 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     ]
 
 
-def write_jsonl(rows: Iterable[dict[str, Any]], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as handle:
-        for row in rows:
-            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+def words(value: str) -> set[str]:
+    return set(re.findall(r"\w+", value.casefold()))
 
 
-def sha256_text(path: Path) -> str:
-    data = path.read_bytes().replace(b"\r\n", b"\n")
-    return hashlib.sha256(data).hexdigest()
+def load_chunks() -> tuple[dict[str, dict[str, list[dict]]], dict[str, dict]]:
+    by_doc: dict[str, dict[str, list[dict]]] = {}
+    by_id: dict[str, dict] = {}
+    for strategy in ("fixed", "listing", "section"):
+        for line in (ROOT / "data" / f"chunks_{strategy}.jsonl").read_text(
+            encoding="utf-8"
+        ).splitlines():
+            row = json.loads(line)
+            by_doc.setdefault(str(row["doc_id"]), {}).setdefault(strategy, []).append(row)
+            by_id[str(row["chunk_id"])] = row
+    return by_doc, by_id
 
 
-def chunk_order(chunk_id: str) -> tuple[int, str]:
-    tail = chunk_id.rsplit(":", 1)[-1]
-    return (int(tail) if tail.isdigit() else 10**9, chunk_id)
+def choose(pool: list[dict], exclude: set[str], query: str, count: int) -> list[dict]:
+    ranked = sorted(
+        (row for row in pool if row["chunk_id"] not in exclude),
+        key=lambda row: (
+            -len(words(row["text"]) & words(query)),
+            row["chunk_id"],
+        ),
+    )
+    return ranked[:count]
 
 
-def build_candidates(
-    source_ids: list[str],
-    ranked_ids: list[str],
-    per_question: int,
-    source_limit: int,
-) -> list[str]:
-    """Ambil chunk sumber lebih dulu, lalu hasil retrieval tanpa duplikat."""
-    chosen: list[str] = []
-    seen: set[str] = set()
-    for chunk_id in source_ids[:source_limit] + ranked_ids:
-        if chunk_id in seen:
+def distractor(
+    by_doc: dict[str, dict[str, list[dict]]],
+    strategy: str,
+    page_id: str,
+    exclude: set[str],
+    offset: int = 0,
+) -> dict:
+    candidates = []
+    for doc_id in sorted(by_doc, key=lambda value: (value.split(":")[0], value)):
+        if doc_id.split(":")[0] == page_id:
             continue
-        chosen.append(chunk_id)
-        seen.add(chunk_id)
-        if len(chosen) >= per_question:
-            break
-    return chosen
+        pool = by_doc[doc_id].get(strategy) or by_doc[doc_id].get("fixed") or []
+        candidates.extend(row for row in pool if row["chunk_id"] not in exclude)
+    if not candidates:
+        raise SystemExit("Tidak ada chunk pengalih")
+    return candidates[offset % len(candidates)]
 
 
-def validate(rows: list[dict[str, Any]], test_ids: list[str], dev_ids: set[str]) -> None:
-    seen_questions = {row["question_id"] for row in rows}
-    missing = sorted(set(test_ids) - seen_questions)
-    extra = sorted(seen_questions - set(test_ids))
-    if missing or extra:
-        raise ValueError(f"Pertanyaan tidak cocok: kurang {len(missing)}, lebih {len(extra)}")
-    if set(test_ids) & dev_ids:
-        raise ValueError("Ada id dev yang masuk ke test")
-    keys = [(row["question_id"], row["chunk_id"]) for row in rows]
-    if len(keys) != len(set(keys)):
-        raise ValueError("Ada pasangan pertanyaan dan chunk ganda")
-    if any(row.get("relevance") is not None for row in rows):
-        raise ValueError("Paket blind tidak boleh memuat label")
+def build(questions_path: Path, answers_path: Path, seed: int) -> list[dict]:
+    questions = load_jsonl(questions_path)
+    answers = {row["id"]: row for row in load_jsonl(answers_path)}
+    by_doc, by_id = load_chunks()
+
+    rows: list[dict] = []
+    for question in questions:
+        qid = question["id"]
+        answer = answers[qid]
+        doc_id = str(question["source_doc_id"])
+        page_id = doc_id.split(":")[0]
+        gold_ids = [value for value in answer["evidence_chunk_ids"] if value in by_id]
+        query = question["question"] + " " + " ".join(
+            str(value) for value in ([answer["answer"]] if not isinstance(answer["answer"], dict) else answer["answer"].values())
+        )
+        chosen: list[dict] = [by_id[value] for value in gold_ids]
+
+        if gold_ids:
+            strategy = by_id[gold_ids[0]]["strategy"]
+            pool = by_doc[doc_id].get(strategy, [])
+            chosen += choose(pool, {row["chunk_id"] for row in chosen}, query, 3)
+            if len(chosen) < 4:
+                for other in ("fixed", "listing", "section"):
+                    if other == strategy:
+                        continue
+                    chosen += choose(
+                        by_doc[doc_id].get(other, []),
+                        {row["chunk_id"] for row in chosen},
+                        query,
+                        4 - len(chosen),
+                    )
+        else:
+            # no_evidence: tampilkan chunk yang menyebut entitas, lalu lead dokumen.
+            entity = re.sub(r"^(Berapa harga masuk|Berapa harga tiket)\s+", "", question["question"])
+            entity = entity.split(" di ")[0]
+            entity_words = words(entity)
+            mentions = [
+                row
+                for strategy in ("listing", "fixed", "section")
+                for row in by_doc[doc_id].get(strategy, [])
+                if entity_words and len(words(row["text"]) & entity_words) >= min(2, len(entity_words))
+            ]
+            chosen += mentions[:3]
+            if len(chosen) < 4:
+                chosen += choose(
+                    by_doc[doc_id].get("fixed", []),
+                    {row["chunk_id"] for row in chosen},
+                    query,
+                    4 - len(chosen),
+                )
+
+        if len(chosen) < 4:
+            chosen += choose(
+                [row for pool in by_doc[doc_id].values() for row in pool],
+                {row["chunk_id"] for row in chosen},
+                query,
+                4 - len(chosen),
+            )
+        chosen = chosen[:4]
+        used = {row["chunk_id"] for row in chosen}
+        offset = int(qid[1:]) if qid[1:].isdigit() else 0
+        while len(chosen) < 5:
+            extra = distractor(
+                by_doc,
+                chosen[0]["strategy"] if chosen else "fixed",
+                page_id,
+                used,
+                offset,
+            )
+            chosen.append(extra)
+            used.add(extra["chunk_id"])
+            offset += 1
+        for chunk in chosen:
+            rows.append(
+                {
+                    "question_id": qid,
+                    "question": question["question"],
+                    "slice": question["slice"],
+                    "chunk_id": chunk["chunk_id"],
+                    "doc_id": chunk["doc_id"],
+                    "revision_id": chunk["revision_id"],
+                    "chunking": chunk["strategy"],
+                    "text": chunk["text"],
+                    "relevance": None,
+                    "reason": "",
+                    "corpus_hash": question["corpus_hash"],
+                    "annotation_status": "unlabeled",
+                }
+            )
+
+    random.Random(seed).shuffle(rows)
+    return rows
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--questions", type=Path, default=BENCH / "test.jsonl")
     parser.add_argument(
-        "--questions", type=Path, default=ROOT / "data/benchmark/questions_150.draft.jsonl"
-    )
-    parser.add_argument("--test-ids", type=Path, default=ROOT / "data/benchmark/test_ids.txt")
-    parser.add_argument("--split", type=Path, default=ROOT / "data/benchmark/split.json")
-    parser.add_argument("--chunks", type=Path, default=ROOT / "data/indexes/fixed_chunks.jsonl")
-    parser.add_argument(
-        "--dense-vectors", type=Path, default=ROOT / "data/indexes/fixed_dense.npy"
-    )
-    parser.add_argument("--per-question", type=int, default=4)
-    parser.add_argument("--source-chunks", type=int, default=2)
-    parser.add_argument(
-        "--output", type=Path, default=ROOT / "data/benchmark/annotation_packet_test.jsonl"
-    )
-    parser.add_argument(
-        "--manifest",
+        "--answers",
         type=Path,
-        default=ROOT / "data/benchmark/annotation_packet_test.manifest.json",
+        default=BENCH / "test_reference_answers.locked.jsonl",
     )
-    parser.add_argument("--limit", type=int)
-    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--out", type=Path, default=BENCH / "annotation_packet_test.draft.jsonl"
+    )
+    parser.add_argument("--seed", type=int, default=20261130)
     args = parser.parse_args()
 
-    questions = {str(row["id"]): row for row in load_jsonl(args.questions)}
-    test_ids = [
-        line.strip()
-        for line in args.test_ids.read_text(encoding="utf-8-sig").splitlines()
-        if line.strip()
-    ]
-    if args.limit:
-        test_ids = test_ids[: args.limit]
+    rows = build(args.questions, args.answers, args.seed)
+    with args.out.open("w", encoding="utf-8", newline="\n") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-    split = json.loads(args.split.read_text(encoding="utf-8-sig"))
-    dev_ids = {str(value) for value in split.get("dev_ids", [])}
-
-    chunks = load_jsonl(args.chunks)
-    by_chunk = {str(chunk["chunk_id"]): chunk for chunk in chunks}
-    by_doc: dict[str, list[str]] = defaultdict(list)
-    for chunk in chunks:
-        by_doc[str(chunk.get("doc_id", ""))].append(str(chunk["chunk_id"]))
-    for values in by_doc.values():
-        values.sort(key=chunk_order)
-
-    if not args.dry_run:
-        import numpy as np
-
-        from wikiwisata.retrieval.retriever import Retriever
-
-        retriever = Retriever(
-            chunks,
-            dense_vectors=np.load(args.dense_vectors),
-            cache_path=ROOT / "data/retrieval_cache.jsonl",
-        )
-    else:
-        retriever = None
-
-    rows: list[dict[str, Any]] = []
-    missing_source: list[str] = []
-    for question_id in test_ids:
-        question = questions.get(question_id)
-        if question is None:
-            raise ValueError(f"Pertanyaan tidak ditemukan: {question_id}")
-        source_doc = str(question.get("source_doc_id", ""))
-        source_ids = by_doc.get(source_doc, [])
-        if not source_ids:
-            missing_source.append(question_id)
-        if args.dry_run:
-            ranked_ids: list[str] = []
-        else:
-            results = retriever.search(
-                str(question["question"]), method="hybrid", k=args.per_question * 2
-            )
-            ranked_ids = [str(result["chunk_id"]) for result in results]
-        chosen = build_candidates(
-            source_ids, ranked_ids, args.per_question, args.source_chunks
-        )
-        for chunk_id in chosen:
-            chunk = by_chunk.get(chunk_id)
-            if chunk is None:
-                continue
-            rows.append(
-                {
-                    "question_id": question_id,
-                    "question": question["question"],
-                    "chunk_id": chunk_id,
-                    "text": chunk.get("text", ""),
-                    "corpus_hash": question.get("corpus_hash"),
-                    "relevance": None,
-                    "reason": None,
-                }
-            )
-
-    validate(rows, test_ids, dev_ids)
-
-    counts = defaultdict(int)
+    per_question: dict[str, int] = {}
     for row in rows:
-        counts[row["question_id"]] += 1
-    summary = {
-        "questions": len(test_ids),
-        "rows": len(rows),
-        "per_question_min": min(counts.values()) if counts else 0,
-        "per_question_max": max(counts.values()) if counts else 0,
-        "source_doc_missing": missing_source,
-    }
-    print(json.dumps(summary, ensure_ascii=False))
-
-    if args.dry_run:
-        return 0
-
-    write_jsonl(rows, args.output)
-    manifest = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "blind": True,
-        "method": "hybrid fixed",
-        "per_question": args.per_question,
-        "source_chunks": args.source_chunks,
-        "questions_file": str(args.questions),
-        "question_sha256": sha256_text(args.questions),
-        "test_ids_sha256": sha256_text(args.test_ids),
-        "packet_sha256": sha256_text(args.output),
-        "summary": summary,
-    }
-    args.manifest.write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"Ditulis {len(rows)} baris ke {args.output}")
-    print(f"Manifest: {args.manifest}")
+        per_question[row["question_id"]] = per_question.get(row["question_id"], 0) + 1
+    print(f"paket: {len(rows)} baris untuk {len(per_question)} pertanyaan -> {args.out}")
+    print("baris per pertanyaan:", sorted(set(per_question.values())))
     return 0
 
 

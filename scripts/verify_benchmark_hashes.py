@@ -8,6 +8,7 @@ sama di Windows (checkout CRLF) maupun Linux. Jalankan dari folder proyek:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -34,7 +35,15 @@ def _check(results: list[tuple[bool, str]], ok: bool, message: str) -> None:
     results.append((ok, message))
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--custody",
+        action="store_true",
+        help="Ikut periksa qrels test dan jawaban acuan yang dipegang Nad.",
+    )
+    args = parser.parse_args(argv)
+
     split_path = BENCH / "split.json"
     if not split_path.exists():
         print("split.json tidak ditemukan")
@@ -47,6 +56,26 @@ def main() -> int:
         "dev_sha256": Path(split.get("dev_question_file", "questions_dev.jsonl")),
         "packet_sha256": Path(split.get("packet_file", "annotation_packet_dev.jsonl")),
     }
+    if split.get("test_question_sha256"):
+        expected["test_question_sha256"] = Path(
+            split.get("test_question_file", "test.jsonl")
+        )
+    if split.get("test_packet_sha256"):
+        expected["test_packet_sha256"] = Path(
+            split.get("test_packet_file", "annotation_packet_test.draft.jsonl")
+        )
+    if args.custody:
+        if split.get("test_reference_answers_sha256"):
+            expected["test_reference_answers_sha256"] = Path(
+                split.get(
+                    "test_reference_answers_file",
+                    "test_reference_answers.locked.jsonl",
+                )
+            )
+        if split.get("qrels_test_sha256"):
+            expected["qrels_test_sha256"] = Path(
+                split.get("qrels_test_file", "qrels_test.locked.jsonl")
+            )
     for key, relative in expected.items():
         recorded = split.get(key)
         path = BENCH / relative

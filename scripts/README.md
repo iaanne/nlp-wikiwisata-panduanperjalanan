@@ -10,7 +10,12 @@
 - `report_dev_runs.py`: menggabungkan `answer_metrics.json` B0-B4 menjadi tabel
   per slice, uji bootstrap, dan laporan analisis kesalahan.
 - `prepare_nad_dev.py`: menyiapkan split dev sementara dan paket anotasi blind.
-- `annotate.py`: mengisi paket anotasi.
+- `build_test_set.py`: menulis `test.jsonl` dan jawaban acuan test dari snapshot.
+- `build_test_packet.py`: membentuk paket anotasi blind test (lima chunk per soal).
+- `audit_test_set.py`: menghitung kecocokan bukti test dengan indeks `fixed`.
+- `update_test_manifest.py`: mencatat hash pertanyaan, jawaban, dan paket test.
+- `seal_test_qrels.py`: memvalidasi, menulis, dan mempublikasikan hash qrels test.
+- `annotate.py`: mengisi paket anotasi dev atau test.
 - `draft_nad_benchmark.py`, `draft_nad_150.py`: menyusun draf pertanyaan benchmark.
 - `fetch_destinations.py`: mengambil daftar halaman kandidat dari Wikivoyage.
 - `run_red_team.py`, `verify_trace_log.py`: red team dan pemeriksaan trace Jimly.

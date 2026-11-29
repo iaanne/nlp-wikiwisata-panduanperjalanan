@@ -15,6 +15,7 @@ data/indexes/*
 !data/indexes/index_manifest.json
 data/annotations/blind/*
 data/benchmark/qrels_test.locked.jsonl
+data/benchmark/test_reference_answers.locked.jsonl
 data/retrieval_cache.jsonl
 data/retrieval_runs.jsonl
 

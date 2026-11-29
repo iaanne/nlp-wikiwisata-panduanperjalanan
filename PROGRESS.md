@@ -31,7 +31,7 @@ Qrels adalah daftar penilaian relevansi bukti per pertanyaan, dipakai untuk meng
 | Korpus 300+ dokumen | ✅ | 321 snapshot, 320 judul unik |
 | Indeks v1 dan hash | ✅ | Tiga strategi chunk, hash tersimpan |
 | 100 query retrieval | ✅ | Untuk A1/A2, bukan benchmark final |
-| 150 pertanyaan benchmark + qrels | 🟡 | Qrels dev 117 chunk final, 3 menunggu adjudikasi. Test 125 masih draf |
+| 150 pertanyaan benchmark + qrels | 🟡 | Qrels dev 117 chunk final, 3 menunggu adjudikasi. Test 125 final, paket 625 baris, qrels test belum |
 | B5 dan B6 | ⚠️ | B5 dan B6 sudah di-smoke dev, keduanya belum menunjukkan keunggulan |
 | A3 dengan label klaim | ❌ | Saklar verifier ada, label belum |
 | API, UI, red team | ✅ | PR #2 sudah merged |
@@ -235,6 +235,7 @@ Catatan:
 9. A3 menunjukkan verifier merugikan. B4 tanpa verifier menjawab lebih banyak, tidak punya false refusal, dan claim support lebih tinggi, dengan false answer yang sama.
 10. A4 menunjukkan fine-tuning belum membantu. B5 tanpa verifier setara dengan B4 tanpa verifier, dengan citation precision lebih rendah. Dataset 174 contoh silver terlalu kecil dan jawabannya terlalu pendek.
 11. A2 menunjukkan hybrid terbaik, dense lebih lemah dari BM25, dan rerank menurunkan MRR serta nDCG@5 pada qrels pooled. Reranker tidak otomatis menaikkan kualitas.
+12. Test set tidak cocok dengan indeks `fixed`: 64 dari 125 pertanyaan memakai fakta listing. Slice juga bermasalah, 14 multi_hop sebenarnya pertanyaan listing, dan hanya 1 dari 18 temporal yang merupakan konflik revisi nyata.
 
 ## 4. Status B0-B6
 
@@ -284,7 +285,8 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 - Distribusi label final: 85 nol, 11 satu, 21 dua.
 - Tujuh pertanyaan belum punya label 2: q031, q038, q048, q088, q092, q093, dan q097. q097 semua chunk bernilai 0. Perlu dicek apakah paket kandidat kurang atau pertanyaannya memang tidak bisa dijawab.
 - Nad memberi 12 label 2, sedangkan Ian dan Jim masing-masing 25. Batas antara label 1 dan label 2 perlu disamakan.
-- Test 125 sudah punya paket anotasi blind `annotation_packet_test.jsonl` berisi 500 baris, 4 kandidat per pertanyaan. Belum ada jawaban acuan, anotasi, atau qrels test.
+- Test 125 sudah final di `test.jsonl`, dengan jawaban acuan terkunci dan paket anotasi `annotation_packet_test.draft.jsonl` berisi 625 baris, 5 kandidat per pertanyaan. Qrels test belum ada dan anotasi belum dimulai.
+- 64 dari 125 pertanyaan test memakai fakta listing yang tidak ada di chunk `fixed`. Kalau B2/B3 tetap memakai `fixed`, pertanyaan itu tidak akan pernah menemukan bukti. Sebelum anotasi, unit indeks harus diputuskan.
 - Hash `questions_150.draft.jsonl` (6d9c8c) tidak cocok dengan `question_sha256` di `split.json` (2a8e56). Hash dev dan packet sudah cocok.
 - Dev tidak punya slice temporal: 20 mudah, 2 multi-hop, 0 temporal, 3 tanpa bukti.
 - Kandidat qrels memakai chunk listing, sedangkan B2/B3 memakai chunk fixed. Granularitas harus disamakan.
@@ -306,7 +308,7 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 
 Urutan 1 sampai 2 hari:
 
-1. Nad menyelesaikan adjudikasi tiga item sisa di `qrels_dev.jsonl`, lalu memulai anotasi blind test 125 pertanyaan dengan dua anotator.
+1. Putuskan unit indeks test: perkaya chunk fixed dengan listing, atau indeks gabungan. Setelah itu Nad menyelesaikan adjudikasi dev dan anotasi blind test dimulai.
 2. Ian memutuskan arah B6 setelah A5: lanjut tuning tool atau hentikan.
 3. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
 4. Ian memperbaiki false refusal B4 dan menguji pada dev 25 setelah qrels ada.
@@ -325,6 +327,7 @@ Minggu berikutnya:
 | B4 false refusal 3 dari 13 | Pertanyaan yang bisa dijawab ikut ditolak | Perbaiki evidence checker atau pakai model lebih besar |
 | Satu jawaban tanpa bukti | Sistem menjawab hal yang tidak ada di korpus | Tambah uji abstain pada dev |
 | Qrels dev belum tuntas | Metrik dev belum final | Selesaikan tiga adjudikasi dan cek tujuh pertanyaan tanpa label 2 |
+| Test fixed lawan listing | 64 pertanyaan tidak bisa dijawab dengan indeks fixed | Perkaya chunk fixed dengan isi listing, atau ubah unit indeks |
 | Retry tidak efektif | Token dan latensi terbuang | Hapus atau rancang ulang |
 | Konflik hanya 1 pasang | Slice temporal lemah | Tambah artikel dengan dua revisi |
 | Qrels listing, retrieval fixed | Metrik evidence dan sitasi salah | Samakan granularitas chunk |
@@ -343,7 +346,7 @@ Minggu berikutnya:
 | A3 dengan klaim terlabel | ❌ | Butuh anotasi claim |
 | B5 QLoRA | ✅ | Adapter dilatih, hasil setara B4 tanpa verifier |
 
-Qrels dev sudah dibentuk (117 dari 120 chunk final) dan paket anotasi test sudah ada, tetapi tiga item dev belum sepakat dan test belum dianotasi. Dev juga tidak punya pertanyaan temporal.
+Qrels dev sudah dibentuk (117 dari 120 chunk final). Test 125 sudah final dengan paket 625 baris, tetapi qrels test belum ada dan 64 pertanyaan tidak cocok dengan indeks `fixed`. Dev juga tidak punya pertanyaan temporal.
 
 ## 10. Bahan slide
 

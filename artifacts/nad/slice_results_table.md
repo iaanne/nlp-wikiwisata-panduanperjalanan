@@ -1,33 +1,56 @@
-# Hasil per slice (dev)
+# Hasil dev B0-B4
 
-Status: **baseline retrieval BM25 saja**. Dense, hybrid, dan B2/B3 belum
-dijalankan karena indeks dense belum dibangun dan retrieval belum tersambung
-ke pipeline eksperimen.
+Sumber: `answer_metrics.json` tiap run dev di `artifacts/ian/runs/`.
+Angka dihitung ulang oleh `scripts/report_dev_runs.py`.
 
-- Tag run: `bm25-fixed`
-- Metode: BM25 pada chunk `fixed` (1.021 chunk), kedalaman 10
-- Qrels: `data/benchmark/qrels_dev.jsonl` (120 pasangan, pooled)
-- Pertanyaan dinilai: 23 dari 25. Dua pertanyaan `no_evidence` tanpa passage
-  relevan tidak masuk metrik retrieval.
-- Sumber angka: `metrics_bm25-fixed.csv`, dihitung ulang dengan
-  `python scripts/eval_retrieval.py --method bm25 --chunks data/chunks_fixed.jsonl`.
+**Penting:** kolom `correct_answer` di artefak run berarti *dijawab*, bukan
+*benar*. Tidak ada pembanding jawaban acuan, jadi akurasi jawaban belum
+terukur. Lihat `error_analysis_report.md`.
 
-| Slice | n | MRR | Recall@5 | nDCG@5 | Recall@10 | nDCG@10 |
-|---|---:|---:|---:|---:|---:|---:|
-| easy | 20 | 0,9500 | 1,0000 | 0,9556 | 1,0000 | 0,9556 |
-| multi_hop | 2 | 1,0000 | 0,8333 | 0,8827 | 0,8333 | 0,8827 |
-| no_evidence | 1 | 1,0000 | 1,0000 | 1,0000 | 1,0000 | 1,0000 |
-| all | 23 | 0,9565 | 0,9855 | 0,9512 | 0,9855 | 0,9512 |
+## Semua slice
 
-## Catatan pembacaan
+| Config | Dijawab | Salah jawab (unanswerable) | Menolak (answerable) | Abstain benar | Evidence recall | Citation precision | Citation recall | Claim support |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| B0 | 6/22 | 0 | 16 | 3 | 0,00 | - | 0,00 | 1,00 |
+| B1 | 21/22 | 0 | 1 | 3 | 0,00 | - | 0,00 | 0,00 |
+| B2 | 22/22 | 0 | 0 | 3 | 0,93 | 0,90 | 0,32 | 0,50 |
+| B3 | 22/22 | 0 | 0 | 3 | 0,98 | 0,90 | 0,32 | 0,50 |
+| B4 | 20/22 | 1 | 2 | 2 | 1,00 | 0,91 | 0,76 | 0,83 |
 
-- Qrels bersifat pooled: hanya 120 pasangan yang dinilai. Chunk relevan di luar
-  pool dihitung tidak relevan, jadi recall@k di sini **optimistis** dan tidak
-  boleh dipakai untuk mengklaim kualitas absolut.
-- `precision@k` rendah karena definisinya dibagi `k` tetap, sedangkan sebagian
-  besar pertanyaan hanya punya satu passage relevan.
-- Slice `no_evidence` hanya berisi satu pertanyaan yang kebetulan punya passage
-  relevansi 1; dua lainnya tanpa passage relevan. Jumlah ini terlalu kecil untuk
-  dibaca sebagai metrik slice.
-- Satu-satunya kekurangan retrieval: `q038` (multi_hop) kehilangan satu dari
-  tiga passage relevan di top-5, lihat `error_analysis_bm25-fixed.md`.
+## Slice `easy`
+
+| Config | Dijawab | Salah jawab (unanswerable) | Menolak (answerable) | Abstain benar | Evidence recall | Citation precision | Citation recall | Claim support |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| B0 | 6/20 | 0 | 14 | 0 | 0,00 | - | 0,00 | 1,00 |
+| B1 | 19/20 | 0 | 1 | 0 | 0,00 | - | 0,00 | 0,00 |
+| B2 | 20/20 | 0 | 0 | 0 | 1,00 | 0,89 | 0,34 | 0,47 |
+| B3 | 20/20 | 0 | 0 | 0 | 0,97 | 0,89 | 0,34 | 0,47 |
+| B4 | 18/20 | 0 | 2 | 0 | 1,00 | 0,95 | 0,83 | 0,88 |
+
+## Slice `multi_hop`
+
+| Config | Dijawab | Salah jawab (unanswerable) | Menolak (answerable) | Abstain benar | Evidence recall | Citation precision | Citation recall | Claim support |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| B0 | 0/2 | 0 | 2 | 0 | 0,00 | - | 0,00 | - |
+| B1 | 2/2 | 0 | 0 | 0 | 0,00 | - | 0,00 | 0,00 |
+| B2 | 2/2 | 0 | 0 | 0 | 0,67 | 1,00 | 0,25 | 1,00 |
+| B3 | 2/2 | 0 | 0 | 0 | 1,00 | 1,00 | 0,25 | 1,00 |
+| B4 | 2/2 | 0 | 0 | 0 | 1,00 | 1,00 | 0,42 | 1,00 |
+
+## Slice `no_evidence`
+
+| Config | Dijawab | Salah jawab (unanswerable) | Menolak (answerable) | Abstain benar | Evidence recall | Citation precision | Citation recall | Claim support |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| B0 | 0/0 | 0 | 0 | 3 | 0,00 | - | 0,00 | - |
+| B1 | 0/0 | 0 | 0 | 3 | 0,00 | - | 0,00 | - |
+| B2 | 0/0 | 0 | 0 | 3 | 0,00 | - | 0,00 | - |
+| B3 | 0/0 | 0 | 0 | 3 | 1,00 | - | 0,00 | - |
+| B4 | 0/0 | 1 | 0 | 2 | 1,00 | 0,00 | 0,00 | 0,33 |
+
+## Catatan
+
+- B0 dan B1 tidak memakai retrieval, jadi evidence recall 0 dan sitasi kosong.
+- Claim support B0 dan B1 tidak sebanding: B1 menandai klaim tanpa sitasi
+  sebagai tidak didukung, sedangkan B0 tidak memakai verifier.
+- Satu run per config (satu seed), jadi belum ada variasi antar run.
+- Dev hanya 25 soal dan tanpa slice temporal; jangan menarik kesimpulan umum.

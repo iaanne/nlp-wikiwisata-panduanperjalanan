@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-_MODEL_CACHE: dict[tuple[str, str], tuple[Any, Any]] = {}
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+_MODEL_CACHE: dict[tuple[str, str, str], tuple[Any, Any]] = {}
 
 
 @dataclass(frozen=True)
@@ -20,11 +23,22 @@ class Generation:
     latency_ms: float
 
 
+def _adapter_path(config: dict[str, Any]) -> Path | None:
+    adapter = config.get("adapter", {})
+    if not adapter.get("enabled"):
+        return None
+    path = REPO_ROOT / str(adapter.get("path", "artifacts/ian/adapters/b5"))
+    if not (path / "adapter_config.json").exists():
+        return None
+    return path
+
+
 def load_model(config: dict[str, Any]):
     """Muat tokenizer dan model sekali per proses."""
     model_id = str(config["model"]["id"])
     revision = str(config["model"].get("revision") or "main")
-    key = (model_id, revision)
+    adapter = _adapter_path(config)
+    key = (model_id, revision, str(adapter) if adapter else "")
 
     if key not in _MODEL_CACHE:
         tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
@@ -34,6 +48,10 @@ def load_model(config: dict[str, Any]):
             dtype=torch.bfloat16,
             device_map="auto",
         )
+        if adapter is not None:
+            from peft import PeftModel
+
+            model = PeftModel.from_pretrained(model, adapter)
         model.eval()
         if tokenizer.pad_token_id is None:
             tokenizer.pad_token_id = tokenizer.eos_token_id

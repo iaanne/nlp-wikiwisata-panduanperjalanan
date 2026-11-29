@@ -24,5 +24,14 @@ tools:
 adapter:
   enabled: true
   path: artifacts/ian/adapters/b5
+training:
+  data: data/training/b5_sft.jsonl
+  epochs: 1
+  lr: 0.0002
+  max_length: 1024
+  grad_accum: 8
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
 abstain:
   enabled: true

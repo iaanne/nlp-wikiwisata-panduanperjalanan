@@ -10,8 +10,8 @@
 - `error_analysis_bm25-fixed.md` — kegagalan dan passage yang terlewat.
 - `meta_bm25-fixed.json` — sumber, kedalaman retrieval, dan jumlah pertanyaan.
 - `slice_results_table.md` — tabel hasil per slice untuk laporan.
-- `review_partial_relevance.md` — kutipan passage untuk enam pertanyaan dev
-  tanpa label 2, bahan keputusan tim. Tidak mengubah qrels.
+- `review_partial_relevance.md` — keputusan suara terbanyak untuk enam
+  pertanyaan dev tanpa label 2; tidak ada label yang berubah.
 - `error_analysis_report.md` — belum ditulis; menunggu output B2/B3.
 
 Semua angka harus bisa dihitung ulang dari qrels dan output mentah.

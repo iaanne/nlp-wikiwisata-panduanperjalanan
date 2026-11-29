@@ -53,7 +53,7 @@ Kesimpulan: bagian Ian, Elias, dan Jimly sudah kuat untuk demo. Untuk jawaban ya
 - Output JSON divalidasi schema. Field kosong dinormalisasi. Satu kali repair format dicatat.
 - Ringkasan per run: parse rate, strict parse, abstain, klaim tanpa bukti, sitasi, retry, token, latensi.
 - 64 tes lulus di seluruh repo, termasuk 13 tes serving milik Jimly.
-- Modul evaluasi di `src/wikiwisata/evaluation/metrics.py`: evidence recall, must-recall, citation precision dan recall, claim support, serta empat kotak verdict per slice.
+- Modul evaluasi jawaban di `src/wikiwisata/evaluation/answer_metrics.py`: evidence recall, must-recall, citation precision dan recall, claim support, serta empat kotak verdict per slice.
 - Agent loop B6 di `stages/agent.py`: pemilihan tool, validasi argumen, batas panggilan, dan penyisipan hasil tool ke prompt jawaban.
 
 ### Elias

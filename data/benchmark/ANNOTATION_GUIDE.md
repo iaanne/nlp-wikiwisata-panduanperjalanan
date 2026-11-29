@@ -7,9 +7,9 @@ Setiap pertanyaan final memiliki `id`, `split`, `slice`, `question`, `travel_dat
 Kunci korpus adalah pasangan `doc_id`/`revision_id`; kunci passage adalah `chunk_id` dari strategi chunking yang dibekukan. B2/B3 memakai chunk `fixed`, sehingga qrels dev untuk keduanya harus memakai ID `fixed`. Kandidat `listing` dalam `qrels_150_candidates.draft.jsonl` tidak boleh langsung dipakai untuk metrik B2/B3. Untuk ablation A1, petakan gold unit ke ketiga strategi secara terpisah. Simpan `corpus_hash`, `index_hash`, dan strategi chunking bersama anotasi. Perubahan indeks membatalkan qrels lama sampai ID passage dipetakan dan diperiksa ulang.
 
 1. Nad menyusun pertanyaan dan panduan ini; Elias memeriksa apakah pertanyaan sesuai snapshot tanpa melihat jawaban model.
-2. Nad dan Elias menilai passage secara terpisah pada daftar kandidat yang sama. File blind masing-masing tidak boleh dibuka oleh annotator lain sebelum keduanya selesai.
-3. Hitung Cohen's kappa per slice dari seluruh pasangan `(question_id, chunk_id)` yang sama, termasuk label 0. Jangan hanya menghitung passage relevan.
-4. Catat setiap perbedaan dalam `adjudication_log.jsonl`, lalu putuskan label akhir bersama Ian. Qrels final baru dibuat setelah adjudikasi.
+2. Nad, Elias, Ian, dan Jim menilai passage secara terpisah pada daftar kandidat yang sama. Masing-masing mengisi file blind sendiri dan tidak membuka atau membandingkan file annotator lain sebelum keempatnya selesai.
+3. Hitung kesepakatan antarpenilai dari seluruh pasangan `(question_id, chunk_id)` yang sama, termasuk label 0. Laporkan Cohen's kappa per slice untuk pasangan penilai yang telah ditetapkan sebelum melihat hasil; untuk empat penilai, laporkan juga kesepakatan multi-penilai (misalnya Fleiss' kappa) per slice. Jangan hanya menghitung passage relevan.
+4. Catat perbedaan dalam `adjudication_log.jsonl`, lalu putuskan label akhir bersama. Qrels final baru dibuat setelah semua file lengkap, kesepakatan dihitung, dan adjudikasi selesai.
 
 ## Label passage
 
@@ -36,6 +36,6 @@ Satu baris JSON per pasangan pertanyaan–passage dalam file blind dan qrels fin
 {"question_id":"q001","chunk_id":"<ID dari indeks>","relevance":2,"annotator":"nad","reason":"Fakta yang membuktikan jawaban","corpus_hash":"<hash>"}
 ```
 
-Untuk pertanyaan tanpa bukti, tulis satu baris terpisah di file keputusan pertanyaan dengan `question_id`, `answerable:false`, `abstain_reason`, dan lingkup korpus yang diperiksa. Sebelum metrik dihitung, periksa 150 ID unik, komposisi slice, ID chunk yang benar-benar ada, hash yang sama, kedua file blind lengkap, log perbedaan, dan qrels final hasil adjudikasi.
+Untuk pertanyaan tanpa bukti, tulis satu baris terpisah di file keputusan pertanyaan dengan `question_id`, `answerable:false`, `abstain_reason`, dan lingkup korpus yang diperiksa. Sebelum metrik dihitung, periksa 150 ID unik, komposisi slice, ID chunk yang benar-benar ada, hash yang sama, keempat file blind lengkap, log perbedaan, dan qrels final hasil adjudikasi.
 
-`split.draft.json` dan `questions_dev.draft.jsonl` adalah split sementara 25 dev dan 125 test. `annotation_packet_dev.draft.jsonl` berisi kandidat chunk fixed tanpa label (`relevance:null`), termasuk passage pengalih untuk menilai label 0. Nad dan Elias masing-masing menyalin paket yang sama ke file blind pribadi dan mengisi label secara terpisah. Jangan bagikan `draft_answer` saat anotasi. Jangan mengganti nama file draf menjadi `qrels_dev.jsonl` sebelum kedua anotator selesai, kappa dihitung, perbedaan diadjudikasi, dan pertanyaan dibekukan.
+`split.draft.json` dan `questions_dev.draft.jsonl` adalah split sementara 25 dev dan 125 test. `annotation_packet_dev.draft.jsonl` berisi kandidat chunk fixed tanpa label (`relevance:null`), termasuk passage pengalih untuk menilai label 0. Nad, Elias, Ian, dan Jim masing-masing menyalin paket yang sama ke file blind pribadi dan mengisi label secara terpisah. Jangan bagikan `draft_answer` atau file penilai lain saat anotasi. Jangan mengganti nama file draf menjadi `qrels_dev.jsonl` sebelum keempat penilai selesai, kesepakatan dihitung, perbedaan diadjudikasi, dan pertanyaan dibekukan.

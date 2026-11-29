@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from wikiwisata.evaluation.metrics import evaluate
+from wikiwisata.evaluation.answer_metrics import evaluate
 
 
 def _write(path: Path, rows: list[dict]) -> Path:

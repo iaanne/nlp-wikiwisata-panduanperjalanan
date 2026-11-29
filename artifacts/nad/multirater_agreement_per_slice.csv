@@ -1,0 +1,4 @@
+﻿slice,n_pairs,fleiss_kappa
+easy,93,0.4994
+multi_hop,8,0.2657
+no_evidence,19,0.2747

@@ -173,6 +173,19 @@ Catatan:
 - Selisih false answer B4 terhadap B2 lebih besar daripada simpangan baku B4, jadi bukan sekadar noise.
 - Artinya keunggulan retrieval B4 belum diterjemahkan menjadi keputusan yang lebih baik. Ini konsisten dengan temuan sebelumnya bahwa verifier 1,5B tidak bisa dipegang.
 
+## 2e. A3: verifier versus tanpa verifier
+
+B4 dengan verifier dibandingkan B4 tanpa verifier, tiga seed, 25 pertanyaan dev.
+
+| Varian | Dijawab | False refusal | False answer | Citation precision | Claim support |
+|---|---|---|---|---|---|
+| B4 dengan verifier | 22,3 ± 1,2 | 1,0 ± 1,0 | 1,3 ± 0,6 | 0,900 ± 0,022 | 0,882 ± 0,037 |
+| B4 tanpa verifier | 23,3 ± 0,6 | 0,0 ± 0,0 | 1,3 ± 0,6 | 0,900 ± 0,022 | 0,927 ± 0,012 |
+
+Metrik retrieval identik karena verifier berjalan setelah retrieval.
+
+Kesimpulan A3: verifier 1,5B tidak menurunkan false answer sama sekali, menambah satu false refusal, dan menurunkan claim support. Pada dev, verifier lebih merugikan daripada membantu.
+
 ## 3. Temuan penting
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.
@@ -183,6 +196,7 @@ Catatan:
 6. Model 1,5B masih salah fakta. Contoh: B0 menempatkan Malioboro di Surabaya, dan B4 menjawab "tidak" untuk ketersediaan kamar yang tidak ada di korpus.
 7. B4 dengan reranker tidak muat di VRAM 6 GB bersama model jawaban. Solusi sementara: hybrid tanpa reranker untuk beberapa run.
 8. Variasi antar seed besar pada B0, yang menjawab 6 sampai 13 dari 25 pertanyaan. B1, B2, dan B3 stabil di verdict, sedangkan B4 berfluktuasi pada false answer. Perbandingan konfigurasi sebaiknya memakai rata-rata tiga seed, bukan satu run.
+9. A3 menunjukkan verifier merugikan. B4 tanpa verifier menjawab lebih banyak, tidak punya false refusal, dan claim support lebih tinggi, dengan false answer yang sama.
 
 ## 4. Status B0-B6
 

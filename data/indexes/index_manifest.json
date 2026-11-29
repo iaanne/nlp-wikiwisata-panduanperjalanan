@@ -1,7 +1,7 @@
 {
   "corpus_hash": "044d3ec222ac1c16ca3aa4f496d6840402b50d1ae8aafffd22f0473f52cb821e",
   "index_hashes": {
-    "fixed": "f8746ab771d295976e3406d0fe3d4146e1c90457d6e6a8442d1425415e93956d",
+    "fixed": "7bc000d06d683688054ce8cf294d0421402a39f9ce5112e91780c60e98122610",
     "section": "97fd2867b1f766ea2abd352cf7797693990a3d022a1c72459dc70ca7b9369e2f",
     "listing": "cf3f563f326244920fa4adee76b3af90838c6dc5c75d27d191a8465232de8c0c"
   },
@@ -10,5 +10,6 @@
     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
   },
   "chunker_version": "1",
-  "built_at": "2026-11-22T09:05:11.370512+00:00"
+  "built_at": "2026-11-29T18:20:50.081391+00:00",
+  "fixed_includes_listing": true
 }

@@ -10,6 +10,7 @@ prompt_modules:
   - claim_verifier
 retrieval:
   enabled: true
+  intent_routing: true
   backend: hybrid_rerank
   chunking: fixed
   top_k: 5

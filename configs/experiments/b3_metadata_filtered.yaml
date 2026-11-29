@@ -6,6 +6,7 @@ prompt: b1_structured_abstain
 prompt_modules: []
 retrieval:
   enabled: true
+  intent_routing: true
   backend: hybrid_rerank
   chunking: fixed
   top_k: 5

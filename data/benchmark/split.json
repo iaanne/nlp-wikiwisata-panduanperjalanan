@@ -1,7 +1,8 @@
 {
   "status": "dev_frozen",
   "question_file": "questions_150.draft.jsonl",
-  "question_sha256": "2a8e564f6921d8e60965e07a852c88ee6847b46b239b94c5e07017cc11364369",
+  "question_sha256": "6d9c8c22e0152e92f8fbb744a9b69d7342a6f60a55a5542472811313c11566af",
+  "hash_normalization": "lf",
   "split_unit": "page_id",
   "dev_ids": [
     "q024",

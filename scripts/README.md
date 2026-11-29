@@ -3,11 +3,18 @@
 - `check_tree.py`: memeriksa kelengkapan struktur.
 - `check_env.py`: mencetak versi Python, torch, dan GPU.
 - `check_config_delta.py`: membandingkan dua config dan mencetak field yang berubah.
+- `verify_benchmark_hashes.py`: memeriksa hash dan konsistensi split benchmark
+  (hash dihitung dari isi LF, jadi stabil di Windows maupun Linux).
+- `eval_retrieval.py`: menilai hasil retrieval terhadap qrels dev dan menulis
+  metrik per slice ke `artifacts/nad/`.
+- `prepare_nad_dev.py`: menyiapkan split dev sementara dan paket anotasi blind.
+- `annotate.py`: mengisi paket anotasi.
+- `draft_nad_benchmark.py`, `draft_nad_150.py`: menyusun draf pertanyaan benchmark.
+- `fetch_destinations.py`: mengambil daftar halaman kandidat dari Wikivoyage.
+- `run_red_team.py`, `verify_trace_log.py`: red team dan pemeriksaan trace Jimly.
 
 Script yang belum diimplementasikan:
 - `verify_corpus_repro.sh`: Elias.
 - `run_3x_eval.sh`: Nad dan Ian.
-- `run_red_team.py`: Jimly.
-- `verify_trace_log.py`: Jimly.
 
 Jangan menaruh logika eksperimen di shell script. Shell hanya memanggil Python.

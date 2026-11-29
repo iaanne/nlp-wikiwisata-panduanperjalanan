@@ -2,17 +2,45 @@
 
 Folder ini dilacak git karena berisi data kecil yang menentukan reproduksi.
 
-File kerja saat ini:
-- `questions_150.draft.jsonl`: 150 pertanyaan usulan; slice dan answerable belum divalidasi.
-- `split.draft.json`: pembagian sementara 25 dev dan 125 test berdasarkan artikel, beserta SHA-256 file pertanyaan.
-- `questions_dev.draft.jsonl`: 25 pertanyaan dev sementara.
-- `annotation_packet_dev.draft.jsonl`: kandidat passage `fixed` untuk empat penilai blind, tanpa label relevansi.
-- `qrels_150_candidates.draft.jsonl`: kandidat berbasis `listing`, **bukan qrels final untuk B2/B3**.
+## Hash dan stabilitas
 
-File setelah review dan anotasi blind:
-- `split.json`: pembagian final dev/test beserta hash.
-- `qrels_dev.jsonl`: qrels dev hasil adjudikasi.
-- `qrels_test.locked.jsonl`: qrels test yang disegel, dipegang Nad dan tidak di-commit.
-- `test_ids.txt`: daftar id test untuk pemeriksaan kebocoran.
+- Semua hash di `split.json` dihitung dari isi file yang dinormalisasi ke
+  **LF**. `crlf` di checkout Windows tidak lagi mengubah hash, karena
+  `.gitattributes` menetapkan `*.jsonl text eol=lf`.
+- Periksa dengan `python scripts/verify_benchmark_hashes.py`. Skrip itu juga
+  memastikan dev dan test tidak beririsan dan tidak ada halaman yang bocor.
+- `question_sha256` merujuk `questions_150.draft.jsonl`, `dev_sha256` merujuk
+  `questions_dev.jsonl`, dan `packet_sha256` merujuk
+  `annotation_packet_dev.jsonl`.
 
-Jangan menaruh data mentah atau indeks di sini.
+## File
+
+Dev (sudah dibekukan):
+
+- `questions_150.draft.jsonl`: 150 pertanyaan; 25 dev dan 125 test.
+- `split.json`: pembagian final dev/test, hash, dan `hash_normalization: lf`.
+- `test_ids.txt`: 125 id test untuk pemeriksaan kebocoran, identik dengan
+  `test_ids` di `split.json`.
+- `questions_dev.jsonl`: 25 pertanyaan dev (20 easy, 2 multi_hop, 3 no_evidence).
+- `annotation_packet_dev.jsonl`: kandidat passage `fixed` untuk empat penilai.
+- `qrels_dev.jsonl`: qrels dev hasil adjudikasi empat penilai.
+- `pilot_10/`: pilot anotasi. Label AI di sana bukan anotasi manusia blind.
+
+Test (belum selesai):
+
+- Belum ada jawaban acuan, paket anotasi, `qrels_test.locked.jsonl`, atau
+  hash qrels test. `split.json` sudah mencatat 125 id test beserta komposisi
+  slice: 90 easy, 14 multi_hop, 18 temporal_conflict, 3 no_evidence.
+
+Draf lain:
+
+- `questions_dev.draft.jsonl`, `annotation_packet_dev.draft.jsonl`,
+  `qrels_150_candidates.draft.jsonl`, `qrels_candidates.draft.jsonl`: bahan
+  kerja, bukan qrels final untuk B2/B3.
+
+## Aturan
+
+- `qrels_test.locked.jsonl` dipegang Nad, tidak di-commit; hash-nya
+  dipublikasikan.
+- Setelah test dikunci, tidak ada perubahan pertanyaan, prompt, atau indeks.
+- Jangan menaruh data mentah atau indeks di sini.

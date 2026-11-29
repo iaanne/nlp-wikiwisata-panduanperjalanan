@@ -1,0 +1,4 @@
+# Normalisasi LF agar hash data benchmark stabil di Windows dan Linux.
+# Tanpa aturan ini, checkout CRLF membuat SHA-256 file berbeda dari blob Git.
+*.jsonl text eol=lf
+*.csv text eol=lf

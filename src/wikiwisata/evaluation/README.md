@@ -7,8 +7,9 @@ Pemilik: Nad.
 - `metrics.py`: recall@k, precision@k, MRR, nDCG@k (gain 2^rel - 1).
 - `retrieval_eval.py`: memuat qrels, peringkat hasil, qrels pooled, agregat per slice, tabel CSV, dan analisis kesalahan.
 - `answer_metrics.py`: evidence recall, must-recall, citation precision dan recall, claim support, serta empat kotak verdict per slice.
+- `stats_tests.py`: rata-rata, simpangan baku, dan paired bootstrap untuk membandingkan dua run pada pertanyaan yang sama.
 - `kappa.py`: Cohen's kappa per slice (dihitung di `artifacts/nad/kappa_per_slice.csv`).
-- Belum ada: `stats_tests.py` (paired bootstrap), akurasi temporal, dan precision/recall abstain.
+- Belum ada: akurasi temporal, dan precision/recall abstain.
 
 Semua metrik harus bisa dihitung ulang dari qrels dan output mentah
 `artifacts/ian/runs/<run_id>/outputs.jsonl`.
@@ -51,3 +52,5 @@ PYTHONPATH=src python -m wikiwisata.evaluation.answer_metrics \
 - Pertanyaan tanpa passage relevan (`no_evidence`) tidak dihitung dalam metrik
   retrieval; perilakunya dinilai lewat metrik abstain.
 - `precision@k` selalu dibagi `k`, sesuai definisi trec_eval.
+- Perbandingan dua run memakai pertanyaan yang sama dan urutan yang sama;
+  gunakan `stats_tests.compare_runs` lalu laporkan selisih, CI 95%, dan p-value.

@@ -1,0 +1,11 @@
+{
+  "adapter_hash": "1ff110b510f93cc16561a3bd50f89e34af12d483fc6e7b9aa75013935bd7b900",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "main",
+  "examples": 174,
+  "epochs": 1,
+  "optimizer_steps": 22,
+  "seed": 13,
+  "dataset": "data/training/b5_sft.jsonl",
+  "dataset_hash": "839383cf4f8f1c59f720c8e6ed36aa5d4d3c00dd98f33e0a041b3036d0842138"
+}

@@ -36,7 +36,9 @@ CONFIG_FILES: dict[str, Path] = {
     "B2": REPO_ROOT / "configs" / "experiments" / "b2_retrieval_variant.yaml",
     "B3": REPO_ROOT / "configs" / "experiments" / "b3_metadata_filtered.yaml",
     "B4": REPO_ROOT / "configs" / "experiments" / "b4_planner_verifier.yaml",
+    "B4-NOVERIFY": REPO_ROOT / "configs" / "experiments" / "b4_no_verifier.yaml",
     "B5": REPO_ROOT / "configs" / "experiments" / "b5_lora_qlora.yaml",
+    "B5-NOVERIFY": REPO_ROOT / "configs" / "experiments" / "b5_no_verifier.yaml",
     "B6": REPO_ROOT / "configs" / "experiments" / "b6_agentic_tool.yaml",
 }
 

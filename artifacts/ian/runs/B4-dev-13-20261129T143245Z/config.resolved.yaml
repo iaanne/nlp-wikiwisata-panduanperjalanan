@@ -1,0 +1,53 @@
+project: wikiwisata
+seed: 13
+paths:
+  data: data
+  benchmark: data/benchmark
+  registry: data/registry
+  indexes: data/indexes
+  prompts: prompts
+  schemas: schemas
+  artifacts: artifacts
+model:
+  id: Qwen/Qwen2.5-1.5B-Instruct
+  revision: main
+  dtype: bfloat16
+embedder:
+  id: intfloat/multilingual-e5-small
+  revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+decoding:
+  temperature: 0.2
+  top_p: 0.95
+  max_new_tokens: 512
+budget:
+  max_context_tokens: 4096
+  max_tool_calls: 4
+  timeout_seconds: 120
+logging:
+  level: INFO
+id: B4
+name: adaptive_rag
+parent: B3
+prompt: b4_answer
+prompt_modules:
+- query_planner
+- evidence_check
+- claim_verifier
+retrieval:
+  enabled: true
+  backend: hybrid_rerank
+  chunking: fixed
+  top_k: 5
+  metadata_filter: true
+planner:
+  enabled: true
+verification:
+  enabled: true
+  max_retries: 1
+  max_repair: 1
+tools:
+  enabled: false
+adapter:
+  enabled: false
+abstain:
+  enabled: true

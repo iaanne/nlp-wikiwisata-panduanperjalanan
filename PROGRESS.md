@@ -103,6 +103,34 @@ Catatan:
 - B4 masih menjawab satu pertanyaan tanpa bukti, yaitu ketersediaan kamar Hotel Tentrem pada 31 Desember 2026. Jawaban itu tidak bisa dibuktikan dari korpus.
 - Angka ini diagnostik, bukan hasil final. Smoke set tidak punya qrels.
 
+## 2b. Angka dev B0 sampai B4
+
+Dev berisi 25 pertanyaan: 20 easy, 2 multi_hop, dan 3 no_evidence. Seed 13. Qrels dev dari adjudikasi empat penilai.
+
+| Config | Dijawab | Abstain | False refusal | False answer | Evidence recall | Citation precision | Claim support |
+|---|---|---|---|---|---|---|---|
+| B0 | 6 | 19 | 16 | 0 | 0,000 | - | 1,000 |
+| B1 | 21 | 4 | 1 | 0 | 0,000 | - | 0,000 |
+| B2 | 22 | 3 | 0 | 0 | 0,928 | 0,900 | 0,500 |
+| B3 | 22 | 3 | 0 | 0 | 0,978 | 0,900 | 0,500 |
+| B4 | 21 | 4 | 2 | 1 | 1,000 | 0,913 | 0,827 |
+
+Metrik retrieval pada 23 pertanyaan yang punya passage relevan:
+
+| Config | MRR | Recall@5 | nDCG@5 | Recall@10 | nDCG@10 |
+|---|---|---|---|---|---|
+| B2 | 0,935 | 0,928 | 0,915 | 0,928 | 0,915 |
+| B3 | 0,946 | 0,978 | 0,947 | 0,978 | 0,947 |
+| B4 | 0,978 | 1,000 | 0,976 | 1,000 | 0,976 |
+
+Catatan:
+
+- B0 dan B1 tidak memakai retrieval. Evidence recall 0 dan citation precision kosong karena tidak ada sitasi.
+- B2 dan B3 menjawab 22 pertanyaan dan abstain tepat pada 3 pertanyaan no_evidence.
+- B4 mengalami dua false refusal, q037 dan q068, meskipun evidence recall keduanya 1,0. B4 juga menjawab satu pertanyaan no_evidence, q097.
+- B4 punya retrieval terbaik karena planner memecah pertanyaan dan menggabungkan hasil beberapa query.
+- Qrels masih pooled: 120 kandidat dinilai, chunk lain dianggap tidak relevan. Recall cenderung optimistis.
+
 ## 3. Temuan penting
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.

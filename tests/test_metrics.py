@@ -7,6 +7,16 @@ class MetricTests(unittest.TestCase):
     def setUp(self):
         self.graded = {"a": 2, "c": 1}
 
+    def test_results_from_pipeline_outputs(self):
+        rows = [
+            {
+                "id": "q1",
+                "retrieved_passage_ids": ["a", "b", "a", "c"],
+            }
+        ]
+        rankings = retrieval_eval.results_from_rows(rows)
+        self.assertEqual(rankings, {"q1": ["a", "b", "c"]})
+
     def test_precision_and_recall_use_fixed_k(self):
         ranked = ["a", "b", "c"]
         self.assertAlmostEqual(metrics.precision_at_k(ranked, self.graded, 3), 2 / 3)

@@ -10,7 +10,13 @@ from typing import Any, Iterable, Mapping, Sequence
 from .metrics import evaluate_query, mean
 
 DEFAULT_KS: tuple[int, ...] = (5, 10)
-RESULT_KEYS = ("results", "passages", "retrieved", "context")
+RESULT_KEYS = (
+    "results",
+    "passages",
+    "retrieved",
+    "context",
+    "retrieved_passage_ids",
+)
 
 
 def read_jsonl(path: str | Path) -> list[dict[str, Any]]:

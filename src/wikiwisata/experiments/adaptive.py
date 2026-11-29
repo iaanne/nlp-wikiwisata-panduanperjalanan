@@ -129,10 +129,12 @@ def _verify_claims(
             status = str(update.get("status", "")).strip().lower()
             status = STATUS_ALIASES.get(status, status)
             new_evidence = update.get("evidence_ids")
-            if isinstance(new_evidence, list) and new_evidence:
+            has_evidence = isinstance(new_evidence, list) and bool(new_evidence)
+            if status == "contradicted" and not has_evidence:
+                # Kontradiksi adalah tuduhan yang butuh bukti dari verifier.
+                continue
+            if has_evidence:
                 claim["evidence_ids"] = new_evidence
-            if status == "contradicted" and not claim.get("evidence_ids"):
-                status = "unknown"
             if status in {"supported", "unknown", "contradicted"}:
                 claim["status"] = status
 

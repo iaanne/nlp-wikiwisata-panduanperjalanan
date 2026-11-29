@@ -37,6 +37,7 @@ def test_predict_unready_stage_triggers_real_fallback_and_trace(tmp_path: Path) 
         config_id="B4",
         source="pytest",
         trace_log_path=trace_file,
+        force_fallback_reason="pipeline belum siap",
     )
     validate(resp, SCHEMA_PATH)
     assert resp["verdict"] == "abstain"

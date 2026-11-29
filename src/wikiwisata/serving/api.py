@@ -59,13 +59,11 @@ def load_api_config(path: str | Path = API_CONFIG_PATH) -> dict[str, Any]:
 
 def _stage_unready_reason(config: dict[str, Any], config_id: str) -> str | None:
     """Periksa apakah stage pada config sudah siap dijalankan tanpa mocking."""
-    if config.get("retrieval", {}).get("enabled"):
-        # Saat ini pipeline.py belum menghubungkan Retriever.search() untuk B2-B6.
-        from wikiwisata.experiments import pipeline as exp_pipeline
-
-        placeholder = exp_pipeline._passages_text(config)
-        if "belum diimplementasikan" in placeholder:
-            return f"retrieval untuk konfigurasi {config_id} belum aktif di pipeline eksperimen"
+    if config.get("tools", {}).get("enabled"):
+        return (
+            f"tool calling untuk konfigurasi {config_id} "
+            "belum tersambung ke pipeline eksperimen"
+        )
 
     if config.get("planner", {}).get("enabled"):
         try:

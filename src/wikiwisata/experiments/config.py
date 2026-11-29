@@ -10,7 +10,7 @@ import yaml
 
 SPLIT_FILES = {
     "smoke": "smoke_yogyakarta.jsonl",
-    "dev": "dev.jsonl",
+    "dev": "questions_dev.jsonl",
     "test": "test.jsonl",
 }
 

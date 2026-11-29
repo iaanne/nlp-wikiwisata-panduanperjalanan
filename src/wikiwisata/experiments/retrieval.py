@@ -18,25 +18,6 @@ CACHE_PATH = REPO_ROOT / "data/retrieval_cache.jsonl"
 PIPELINE_CONFIG = REPO_ROOT / "configs/pipeline.yaml"
 _RETRIEVER_CACHE: dict[tuple[str, str | None], Retriever] = {}
 
-LISTING_INTENT = re.compile(
-    r"\b(alamat|jam buka|jam|harga|tarif|tiket|biaya|telepon|telpon|nomor|"
-    r"kontak|reservasi|booking|kamar|menginap|hotel|penginapan|hostel|asrama|losmen)\b",
-    re.IGNORECASE,
-)
-
-
-def listing_intent(question: str) -> bool:
-    """Apakah pertanyaan menanyakan fakta listing."""
-    return bool(LISTING_INTENT.search(question))
-
-
-def _drop_listing(results: list[Passage]) -> list[Passage]:
-    """Buang chunk listing untuk pertanyaan yang tidak menanyakan listing."""
-    fixed = [
-        passage for passage in results if ":fixed:" in str(passage.get("chunk_id"))
-    ]
-    return fixed or list(results)
-
 
 def load_retriever(strategy: str, reranker_model: str | None = None) -> Retriever:
     """Muat indeks dari disk dan periksa hash-nya."""
@@ -102,19 +83,14 @@ def search(
             "category": item.get("category"),
         }
 
-    question = str(item.get("question", ""))
-    routing = bool(retrieval.get("intent_routing", False))
-    fetch_k = top_k * 4 if routing else top_k
     results = retriever.search(
-        question,
+        str(item.get("question", "")),
         method=method,
-        k=fetch_k,
+        k=top_k,
         filters=filters,
         rerank=rerank,
     )
-    if routing and not listing_intent(question):
-        results = _drop_listing(results)
-    return dedupe_passages(results)[:top_k]
+    return dedupe_passages(results)
 
 
 def dedupe_passages(passages: list[Passage]) -> list[Passage]:

@@ -1,0 +1,20 @@
+{
+  "tag": "LISTING-B3-dev-15",
+  "source": "artifacts/ian/runs/B3-dev-15-20261129T192150Z/outputs.jsonl",
+  "method": "precomputed",
+  "top_k": 10,
+  "ks": [
+    5,
+    10
+  ],
+  "qrels": "data/benchmark/qrels_dev.jsonl",
+  "questions": "data/benchmark/questions_dev.jsonl",
+  "evaluated_questions": 23,
+  "questions_without_relevant_passage": 2,
+  "failures_at_k": {
+    "5": 1
+  },
+  "partial_misses_at_k": {
+    "5": 1
+  }
+}

@@ -222,6 +222,20 @@ Catatan:
 - Rerank menurunkan MRR dan nDCG@5 dibanding hybrid tanpa rerank. Kemungkinan karena qrels bersifat pooled dan reranker mengubah urutan passage yang tidak dinilai.
 - A1, A6, dan A7 belum bisa dihitung. Raw run 1.100 baris memakai 100 query retrieval yang tidak punya qrels. A1 juga butuh qrels per strategi chunk, sedangkan qrels dev hanya untuk chunk fixed. A7 butuh run dengan budget konteks berbeda.
 
+## 2h. Percobaan indeks gabungan (dibatalkan)
+
+Indeks `fixed` ditambah 1.014 chunk `listing` dan routing intent, lalu B0 sampai B4 dijalankan tiga seed.
+
+| Config | Dijawab (lama → baru) | False answer | Citation precision |
+|---|---|---|---|
+| B2 | 22,0 → 23,3 | 0,0 → 1,3 | 0,856 → 0,749 |
+| B3 | 22,0 → 23,0 | 0,0 → 1,0 | 0,837 → 0,779 |
+| B4 | 22,3 → 23,7 | 1,3 → 2,7 | 0,900 → 0,800 |
+
+Penyebabnya, chunk listing memancing jawaban untuk pertanyaan harga yang tidak punya bukti. Contoh q093, tarif Hotel Nirwana. Listing hotel itu ada, tetapi harganya tidak ada, dan model memakai harga hotel lain di kota yang sama.
+
+Keputusan: indeks dikembalikan ke `fixed` 1.021 chunk. Semua run indeks gabungan tetap disimpan sebagai bukti percobaan, bukan angka utama.
+
 ## 3. Temuan penting
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.
@@ -236,6 +250,7 @@ Catatan:
 10. A4 menunjukkan fine-tuning belum membantu. B5 tanpa verifier setara dengan B4 tanpa verifier, dengan citation precision lebih rendah. Dataset 174 contoh silver terlalu kecil dan jawabannya terlalu pendek.
 11. A2 menunjukkan hybrid terbaik, dense lebih lemah dari BM25, dan rerank menurunkan MRR serta nDCG@5 pada qrels pooled. Reranker tidak otomatis menaikkan kualitas.
 12. Test set tidak cocok dengan indeks `fixed`: 64 dari 125 pertanyaan memakai fakta listing. Slice juga bermasalah, 14 multi_hop sebenarnya pertanyaan listing, dan hanya 1 dari 18 temporal yang merupakan konflik revisi nyata.
+13. Indeks gabungan fixed dan listing sudah dicoba dan dibatalkan. Jumlah dijawab naik, tetapi false answer dan citation precision memburuk karena listing memancing jawaban tanpa bukti. Indeks dikembalikan ke fixed.
 
 ## 4. Status B0-B6
 

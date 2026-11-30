@@ -83,7 +83,6 @@ def main() -> int:
         "--questions", type=Path, default=ROOT / "data/benchmark/questions_150.draft.jsonl"
     )
     parser.add_argument("--test-ids", type=Path, default=ROOT / "data/benchmark/test_ids.txt")
-    parser.add_argument("--answers", type=Path, help="Jawaban acuan draft untuk chunk bukti")
     parser.add_argument("--split", type=Path, default=ROOT / "data/benchmark/split.json")
     parser.add_argument("--chunks", type=Path, default=ROOT / "data/indexes/fixed_chunks.jsonl")
     parser.add_argument(
@@ -104,9 +103,6 @@ def main() -> int:
     args = parser.parse_args()
 
     questions = {str(row["id"]): row for row in load_jsonl(args.questions)}
-    answers = {}
-    if args.answers:
-        answers = {str(row["id"]): row for row in load_jsonl(args.answers)}
     test_ids = [
         line.strip()
         for line in args.test_ids.read_text(encoding="utf-8-sig").splitlines()
@@ -156,15 +152,8 @@ def main() -> int:
                 str(question["question"]), method="hybrid", k=args.per_question * 2
             )
             ranked_ids = [str(result["chunk_id"]) for result in results]
-        evidence_ids = [
-            str(value) for value in answers.get(question_id, {}).get("evidence_chunk_ids", [])
-        ]
-        priority = evidence_ids + source_ids
         chosen = build_candidates(
-            priority,
-            ranked_ids,
-            args.per_question,
-            len(evidence_ids) + args.source_chunks,
+            source_ids, ranked_ids, args.per_question, args.source_chunks
         )
         for chunk_id in chosen:
             chunk = by_chunk.get(chunk_id)

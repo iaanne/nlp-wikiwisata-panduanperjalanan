@@ -1,0 +1,5 @@
+id: B2
+name: b2_retrieval_variant_combined
+extends: b2_retrieval_variant.yaml
+retrieval:
+  chunking: combined

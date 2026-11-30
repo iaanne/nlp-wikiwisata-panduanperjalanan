@@ -1,0 +1,5 @@
+id: B4
+name: b4_planner_verifier_combined
+extends: b4_planner_verifier.yaml
+retrieval:
+  chunking: combined

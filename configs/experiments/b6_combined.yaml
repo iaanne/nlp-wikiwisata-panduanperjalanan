@@ -1,0 +1,5 @@
+id: B6
+name: b6_agentic_tool_combined
+extends: b6_agentic_tool.yaml
+retrieval:
+  chunking: combined

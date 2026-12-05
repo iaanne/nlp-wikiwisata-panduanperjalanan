@@ -3,12 +3,13 @@
   "index_hashes": {
     "fixed": "f8746ab771d295976e3406d0fe3d4146e1c90457d6e6a8442d1425415e93956d",
     "section": "97fd2867b1f766ea2abd352cf7797693990a3d022a1c72459dc70ca7b9369e2f",
-    "listing": "cf3f563f326244920fa4adee76b3af90838c6dc5c75d27d191a8465232de8c0c"
+    "listing": "cf3f563f326244920fa4adee76b3af90838c6dc5c75d27d191a8465232de8c0c",
+    "combined": "da9905f9870cd5851485725427e994613404f64a3d0c072a20f0b2f3a5e99dfb"
   },
   "embedder": {
     "id": "intfloat/multilingual-e5-small",
     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
   },
   "chunker_version": "1",
-  "built_at": "2026-11-22T09:05:11.370512+00:00"
+  "built_at": "2026-11-30T08:09:20.334720+00:00"
 }

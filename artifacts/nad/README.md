@@ -17,6 +17,12 @@
 - `error_analysis_report.md` — kesalahan spesifik B0-B4 dan batasan metrik.
 - `test_set_audit.md` — kelayakan test 125: 64 soal listing tidak cocok
   dengan indeks `fixed`, 14 multi_hop satu chunk, 17 temporal bukan konflik.
+- `qrels_audit.md` — audit qrels test pasca-adjudikasi (239 beda label, 36
+  penghalang segel, 13 bukti acuan, 25 gap belum terverifikasi).
+- `qrels_review_13_25.md` — review 13 bukti acuan terverifikasi, keputusan
+  per soal untuk 25 gap, dan catatan eksekusi/segelen 5 Desember 2026.
+- `metrics_bm25-test-sealed.csv` — metrik retrieval test pertama terhadap
+  qrels tersegel, per slice termasuk `temporal_conflict`.
 
 Semua angka harus bisa dihitung ulang dari qrels dan output mentah.
 Perintah retrieval: `PYTHONPATH=src python scripts/eval_retrieval.py --method bm25 --chunks data/chunks_fixed.jsonl`.

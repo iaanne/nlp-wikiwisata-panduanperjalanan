@@ -1,0 +1,575 @@
+====================================================================================================
+q004 easy | Jam berapa Amsterdam Airport Schiphol di Aalsmeer buka?
+draft: 12AM-12PM
+source: Aalsmeer 4335:36989 36989
+  [1] listing rel=1 ian/jim=1/2 4335:36989:listing:0
+      Nama: Amsterdam Airport Schiphol | Telepon: +31207940800 | Jam: 12AM-12PM | Lastedit: 2026-09-06
+  [2] listing rel=0 ian/jim=agree 1003:34495:listing:0
+      Nama: Bandar Udara Internasional Sultan Hasanuddin | Latitude: -5.061667 | Longitude: 119.554167 | Lastedit: 2026-07-29T14:14:23Z
+  [3] fixed rel=0 ian/jim=0/1 4335:36989:fixed:150
+      alam, menyusuri tepi air, dan menawarkan pemandangan yang menakjubkan * Tur Tiga Danau sepanjang 53 kilometer. Tur sepeda: bersepeda sejauh 52 km. Rute Sepeda Benteng: bersepeda di sepanjang garis depan sepanjang 24 kilometer Dengan jalan kaki * Cocok untuk keliling pusat kota dan melihat tempat-tem
+  [4] fixed rel=0 ian/jim=0/1 4335:36989:fixed:0
+      Introduction Aalsmeer adalah sebuah kota di Provinsi Holand Utara, Belanda Pahami Kota ini terkenal di dunia karena menjadi salah satu pusat perdagangan dan lelang bunga terbesar, terutama melalui pasar bunga Royal FloraHolland. Aalsmeer sering disebut “kota bunga” karena kegiatan budidaya dan perda
+  [5] fixed rel=0 ian/jim=0/1 4335:36989:fixed:450
+      menikmati pemandangan air. Minum Kafe dan coffee shop, wisatawan bisa menikmati kopi, teh, dan minuman ringan sambil bersantai. Aalsmeer punya beberapa kafe, terutama di sekitar pusat kota dan kawasan danau. Tidur * Renaissance Hotel, Hotel ini bersebelahan dengan Amsterdamse Bos (hutan), tidak jauh
+  >> draft answer literally in passage(s): [1]
+
+====================================================================================================
+q005 easy | Berapa harga masuk Aalst di Aalst?
+draft: ¥
+source: Aalst 4348:37000 37000
+  [1] fixed rel=0 ian/jim=agree 1004:34499:fixed:0
+      Introduction Area Metropolitan Semarang (Belanda: Residentie Semarang) adalah sebuah wilayah di Jawa Tengah di Indonesia. Yang dikenal secara lokal sebagai Kedungsepur (singkatan dari Kendal-Demak-Ungaran-Salatiga-Semarang-Purwodadi). Kota besar * — ibu kota provinsi Jawa Tengah, ada sebuah pelabuha
+  [2] section rel=0 ian/jim=0/1 4348:37000:section:1
+      Pahami Masyarakat Aalst didominasi oleh suku Flemings, yaitu kelompok mayoritas kelompok etnis yang mendiami wilayah utara Belgia (Flanders). Bahasa ibu masyarakat lokal adalah bahasa Belanda, khususnya dengan dialek lokal Flemish. Sebagian besar penduduknya bekerja di sektor jasa, ritel, perbankan,
+  [3] section rel=0 ian/jim=0/1 4348:37000:section:0
+      Introduction Aalst adalah sebuah kota di provinsi Flandes Timur, Flemish Bergia.
+  [4] listing rel=0 ian/jim=0/1 4348:37000:listing:0
+      Nama: Aalst | Harga: ¥ | Latitude: 50.9383 | Longitude: 4.0392 | Lastedit: 2026-09-06
+  [5] fixed rel=0 ian/jim=0/1 4348:37000:fixed:0
+      Introduction Aalst adalah sebuah kota di provinsi Flandes Timur, Flemish Bergia. Pahami Masyarakat Aalst didominasi oleh suku Flemings, yaitu kelompok mayoritas kelompok etnis yang mendiami wilayah utara Belgia (Flanders). Bahasa ibu masyarakat lokal adalah bahasa Belanda, khususnya dengan dialek lo
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q009 easy | Di mana alamat Abadeh di Abadeh?
+draft: Abadeh terletak di ketinggian 6200 kaki di daratan antara Isfahan dan Shiraz
+source: Abadeh 4347:36997 36997
+  [1] listing rel=1 ian/jim=1/2 4347:36997:listing:1
+      Nama: Abadeh | Alamat: Abadeh terletak di ketinggian 6200 kaki di daratan antara Isfahan dan Shiraz | Lastedit: 2026-09-06
+  [2] listing rel=0 ian/jim=agree 1006:34504:listing:0
+      Nama: Museum Renda Argentina | Lastedit: 2026-07-29T14:35:32Z
+  [3] fixed rel=1 ian/jim=1/2 4347:36997:fixed:0
+      Introduction Abadeh merupakan kota di provinsi Fars, Iran. Kota ini merupakan ibu kota dari Kabupaten Abadeh, Kota ini merupakan kota terbesar di distrik Abadeh-Eghlid, terkenal karena pahatan kayunya tradisional kuno bernama Munabbat-Kari terbuat dari kayu pir, pohon kotak, minyak wijen, dan gandum
+  [4] listing rel=0 ian/jim=0/2 4347:36997:listing:0
+      Nama: Abadeh | Alamat: Abadeh terletak di ketinggian 6200 kaki di daratan antara Isfahan dan Shiraz | Lastedit: 2026-09-06
+  [5] fixed rel=0 ian/jim=agree 4347:36997:fixed:150
+      ini dan berhenti di Stasiun Kereta Api Abadeh * Dari Teheran: Perjalanan memakan waktu sekitar 11,5 jam. * Dari Shiraz: Perjalanan memakan waktu sekitar 4,5 jam. * Dari Isfahan & Mashhad: Tersedia juga layanan kereta langsung menuju Abadeh Menggunakan Bus Antarkota (Bus VIP) Bus adalah metode transp
+  >> draft answer literally in passage(s): [1, 4]
+
+====================================================================================================
+q016 easy | Jam berapa Bandara Internasional Sohag (HMB) di Abydos buka?
+draft: 12PM-12AM
+source: Abydos 4337:36982 36982
+  [1] fixed rel=1 ian/jim=agree 4337:36982:fixed:0
+      Introduction Abydos adalah kota tertua di Mesir Hulu. Pahami Abydos terbagi menjadi dua bagian, yaitu Abydos Utara dan Abydos Selatan. Abydos Utara merupakan tempat kelahiran sejarah Mesir. Tempat ini merupakan tanah leluhur raja-raja Mesir. Sedangkan di Abydos Selatan merupakan salah satu pusat kea
+  [2] section rel=0 ian/jim=0/1 4337:36982:section:3
+      Pesawat * Bandara Internasional Sohag (HMB) * Bandara Internasional Luxor (LXR)
+  [3] listing rel=0 ian/jim=agree 4337:36982:listing:1
+      Nama: Luxor Railway Station | Alamat: Luxor City, Luxor, Luxor Governorate 1362367, Mesir | Jam: 12PM-12AM | Latitude: 25.696678 | Longitude: 31.737956 | Lastedit: 2026-09-06
+  [4] fixed rel=0 ian/jim=agree 1007:34510:fixed:900
+      mengucapkan itu PO-yo. Namun, semua Argentina belajar standar Kastilia Spanyol di sekolah, jadi sementara bukan bahasa pertama pilihan, orang akan umumnya cukup kompeten untuk berkomunikasi. Rioplatense Spanyol juga sangat dipengaruhi oleh Italia, bahkan sering menjadi keliru untuk itu: ini adalah h
+  [5] listing rel=1 ian/jim=2/1 4337:36982:listing:0
+      Nama: Bandara Internasional Sohag (HMB) | Telepon: +20932372005 | Jam: 12PM-12AM | Latitude: 26.339708 | Longitude: 31.737956 | Lastedit: 2026-09-06
+  >> draft answer literally in passage(s): [3, 5]
+
+====================================================================================================
+q017 easy | Di mana alamat Terminal de Buses de Occidente di Acajutla?
+draft: Blvr. Venezuela, San Salvador, El Salvador
+source: Acajutla 4344:36986 36986
+  [1] fixed rel=1 ian/jim=1/0 4344:36986:fixed:150
+      kota Acajutla. Perjalanan kedua ini memakan waktu sekitar 30 menit. Berkeliling Acajutla memiliki area yang relatif kecil dan terpusat di sekitar pelabuhan, pusat kota (Centro), dan pantai lokal. Acajutla dapat dijelajahi dengan menggunakan bus lokal (Chicken Bus), taksi, sewa mobil serta menggunaka
+  [2] listing rel=0 ian/jim=0/1 4344:36986:listing:0
+      Nama: Terminal de Buses de Occidente | Alamat: Blvr. Venezuela, San Salvador, El Salvador | Jam: 04.30-18.30 | Harga: 1-2$ | Lastedit: 2026-09-06
+  [3] fixed rel=0 ian/jim=0/1 4344:36986:fixed:0
+      Introduction Acajutla adalah kota pelabuhan di Departemen Sonsonate, El Salvador. Pahami Acajutla merupakan kota pesisir yang menawan di El Salvador, menawarkan kombinasi sempurna antara keindahan alam dan budaya lokal yang kaya. Dengan pantai berpasir putih yang membentang luas dan laut yang berwar
+  [4] fixed rel=0 ian/jim=agree 1007:34510:fixed:1050
+      dan lain-lain. Seruan che sangat umum dan berarti kurang lebih sama seperti "Oi!" dalam bahasa Indonesia. Seruan ini juga dapat digunakan untuk memanggil mereka yang tidak Anda ingat nama-namanya. Contoh: "Escucháme, Che, ...." Kadang-kadang perkataan ini ditaburkan serupa bumbu ke dalam percakapan,
+  [5] section rel=0 ian/jim=0/1 4344:36986:section:2
+      Menuju ke sini Untuk menuju ke Acajutla, sebuah kota pelabuhan utama di El Salvador, perjalanan akan dimulai dengan terbang menuju Bandara Internasional El Salvador (SAL), yang merupakan gerbang masuk udara terdekat. Dari bandara atau ibu kota San Salvador, bisa melanjutkan perjalanan ke Terminal de
+  >> draft answer literally in passage(s): [2]
+
+====================================================================================================
+q029 easy | Jam berapa Jygfg di Amerika Utara buka?
+draft: 5596386
+source: Amerika Utara 978:34526 34526
+  [1] fixed rel=0 ian/jim=agree 1017:33992:fixed:150
+      Samudera Hindia di selatan. Hal ini berbatasan dengan Laut Merah di barat daya, Eropa dan Ural di barat, dan dengan Samudra Arktik di utara. Kota thumb|300px|Taj Mahal di Agra, [[India]] * — ibukota kosmopolitan Thailand dengan candi-candi dan kehidupan malamnya * — ibukota Republik Rakyat Tiongkok 
+  [2] listing rel=0 ian/jim=0/1 978:34526:listing:0
+      Nama: Jygfg | Telepon: +5252544555 | Jam: 5596386 | Lastedit: 2025-12-19
+  [3] fixed rel=0 ian/jim=0/1 978:34526:fixed:0
+      Introduction Amerika Utara adalah benua terbesar ketiga, dengan luas 24.221.490 km 2 (9.351.969 mil persegi). Terletak di belahan bumi utara, di antara Samudra Pasifik dan Samudra Atlantik dan sebelah utara dari Amerika Selatan. Titik tertinggi Amerika Utara adalah Gunung McKinley di Alaska, yang ti
+  [4] fixed rel=0 ian/jim=agree 978:34526:fixed:300
+      ski dan duduk di pantai di hari yang sama. * — ibu kota Amerika Serikat, dengan banyak atraksi budaya dan sejarah. Destinasi lainnya thumb|330px|Grand Mayan ruins at Tikal, Guatemala Makan *
+  [5] fixed rel=0 ian/jim=agree 978:34526:fixed:150
+      Saint-Pierre and Miquelon — departemen sebrang lautan Perancis Kota thumb|270px|Ngarai beton di bawah gedung pencakar langit New York * — ibu kota Kuba yang terkenal akan cerutunya, budaya Hispanik-Karibia yang kuat, dan kehidupan malamnya yang legendaris. * — ibu kota Jamaika dan pusat budaya Afro-
+  >> draft answer literally in passage(s): [2]
+
+====================================================================================================
+q034 easy | Di mana alamat KA Putri Deli di Asahan?
+draft: Jl. Stasiun Kereta Api
+source: Asahan 3965:34533 34533
+  [1] fixed rel=0 ian/jim=agree 3965:34533:fixed:150
+      nipis. * Gulai Ikan Baung Gulai ikan baung, kuliner Melayu Asahan yang terbuat dari ikan baung yang dimasak dengan kunyit, serai, asam gelugur, dan dau kemangi. * Tidur * * Tujuan berikutnya Kategori:Sumatera Utara
+  [2] fixed rel=1 ian/jim=agree 3965:34533:fixed:0
+      Introduction Asahan merupakan salah satu kabupaten yang terletak di Provinsi Sumatera Utara. Kabupaten ini memiliki luas wilayah 3.732,97 km². Pahami Penduduk di Kabupaten Asahan biasanya berbicara menggunakan bahasa Melayu Asahan. Dengan kereta api Perjalanan menuju Kabupaten Asahan dari Kota Medan
+  [3] listing rel=1 ian/jim=1/2 3965:34533:listing:0
+      Nama: KA Putri Deli | Alamat: Jl. Stasiun Kereta Api | Jam: 07:10--20:53 | Harga: IDR 24.000-- iDR 27.000 | Latitude: 3.593083 | Longitude: 98.678852 | Lastedit: 2026-01-04
+  [4] fixed rel=0 ian/jim=agree 1017:33992:fixed:1050
+      merinci kelompok utama yang mungkin Anda temui: * Turki - Turki, Azerbaijan, Uyghur, Turkmenistan, Kazakh, Kyrgyz, Uzbek, dan beberapa bahasa lokal di seluruh Siberia * Semit - Bahasa Arab digunakan di negara-negara Arab di seluruh Timur Tengah, dan Bahasa Ibrani digunakan di Israel. * Indo-Eropa - 
+  [5] listing rel=0 ian/jim=0/1 3965:34533:listing:5
+      Nama: RM Rumahan | Alamat: Jl. Sei Asahan No.20, Tegal Sari | Telepon: 081263262728 | Jam: 11:00--22:00 | Latitude: 2.979277 | Longitude: 99.624930 | Lastedit: 2026-01-04
+  >> draft answer literally in passage(s): [2, 3]
+
+====================================================================================================
+q057 multi_hop | Kalau mau ke Bakso Arema Rizki di Bengkulu, di mana alamatnya dan jam berapa bukanya?
+draft: {"address": "Jalan Moh. Hasan", "hours": "11:00-20:30"}
+source: Bengkulu 1122:35490 35490
+  [1] listing rel=0 ian/jim=0/1 1122:35490:listing:15
+      Nama: Santika Hotel Bengkulu | Alamat: Jalan Raya Jati | Telepon: +62 736 25858 | Harga: Rp 500.000 per malam untuk kamar ganda | Latitude: -3.79758 | Longitude: 102.27265 | Lastedit: 2016-12-14
+  [2] listing rel=1 ian/jim=agree 1122:35490:listing:5
+      Nama: Bakso Arema Rizki | Alamat: Jalan Moh. Hasan | Telepon: +62 736 25910 | Jam: 11:00-20:30 | Harga: Rp 15.000 per mangkok ditambah es teh | Latitude: -3.79696 | Longitude: 102.25426 | Lastedit: 2016-12-15
+  [3] listing rel=0 ian/jim=agree 1022:34577:listing:4
+      Nama: Rumah Makan Al-Fath | Alamat: Jl. Yos Sudarso, Agats | Jam: 10:00-21:00 | Latitude: -5.532813 | Longitude: 138.138688 | Lastedit: 2022-09-10
+  [4] listing rel=0 ian/jim=agree 1122:35490:listing:7
+      Nama: Sembam Ikan Marola | Alamat: Jalan Pariwisata | Telepon: +62 627 36344354 | Jam: 12:00-21:00 | Harga: Rp 25.000 ke atas | Latitude: -3.79879 | Longitude: 102.25342 | Lastedit: 2016-12-15
+  [5] listing rel=0 ian/jim=agree 1122:35490:listing:6
+      Nama: Warkop Palembang | Alamat: Jalan Jenderal Sudirman | Telepon: +62 736 21259 | Jam: 07:00-17:00 | Harga: Rp 12.000-25.000 per makanan | Latitude: -3.79213 | Longitude: 102.25882 | Lastedit: 2016-12-15
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q067 temporal_conflict | Kalau saya ke Yogyakarta akhir tahun ini, ada info wisata yang berubah belakangan ini?
+draft: 
+source: Yogyakarta 2728:38824 38824
+  [1] fixed rel=1 ian/jim=1/0 2728:38824:fixed:150
+      Mandala Airlines. Dari luar Indonesia Penerbangan dari luar Indonesia ke Yogyakarta hanya dilayani oleh maskapai penerbangan AirAsia dan Indonesia AirAsia dengan tujuan Kuala Lumpur dan Singapura. Dengan bus Melalui Bandara YIA, yang terhubung dengan kota melalui shuttle bus dan kereta bandara. Bus 
+  [2] section rel=1 ian/jim=1/0 2728:35263:section:1
+      Pahami Yogyakarta adalah pusat kebudayaan Jawa yang dikenal dengan Keraton Yogyakarta, seni batik, serta tradisi lokalnya. Kota ini juga akses utama yang menuju Candi Prambanan dan Candi Borobudur. Wisatawan datang untuk menikmati kuliner khas seperti gudeg dan menjelajahi kawasan populer seperti Ma
+  [3] fixed rel=1 ian/jim=1/0 2728:38824:fixed:0
+      Introduction Yogyakarta sering juga dieja sebagai Jogjakarta atau hanya Jogja adalah ibukota dari Daerah Istimewa Yogyakarta. Pahami Yogyakarta adalah pusat kebudayaan Jawa yang dikenal dengan Keraton Yogyakarta, seni batik, serta tradisi lokalnya. Kota ini juga akses utama yang menuju Candi Pramban
+  [4] fixed rel=0 ian/jim=agree 1027:34591:fixed:0
+      Introduction Attica adalah sebuah wilayah Yunani di Laut Aegea, secara historis besar wilayahnya mirip Athena ketika masih menjadi Negara-Kota pada zaman Yunani Kuno. Kota * — kota tempat sebagian besar pelancong akan memasuki negara ini dan pusat dari banyak museum utama, situs arkeologi, dan objek
+  [5] section rel=0 ian/jim=0/1 2728:38824:section:2
+      Dengan pesawat Bandar Udara Internasional Adi Sucipto merupakan bandar udara yang melayani Yogyakarta dan berlokasi 8 km di sebelah timur pusat kota. *
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q075 temporal_conflict | Kalau saya ke Bantul akhir November 2026, di mana alamat bale banjar sangkring di bantul?
+draft: Nitiprayan
+source: Bantul 1088:34909 34909
+  [1] listing rel=0 ian/jim=agree 1088:34909:listing:5
+      Nama: Mi Lethek Mbah Mendes | Alamat: Jl. Murtigading, Sorobayan, Gadingsari, Kec. Sanden, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55763 | Jam: 16.30-23.00 WIB | Harga: Rp.25.000 | Lastedit: 2026-03-01
+  [2] listing rel=1 ian/jim=agree 1088:34909:listing:2
+      Nama: Bale Banjar Sangkring | Alamat: Nitiprayan | Lastedit: 2025-11-10
+  [3] fixed rel=0 ian/jim=agree 1027:34591:fixed:0
+      Introduction Attica adalah sebuah wilayah Yunani di Laut Aegea, secara historis besar wilayahnya mirip Athena ketika masih menjadi Negara-Kota pada zaman Yunani Kuno. Kota * — kota tempat sebagian besar pelancong akan memasuki negara ini dan pusat dari banyak museum utama, situs arkeologi, dan objek
+  [4] listing rel=0 ian/jim=0/1 1088:34909:listing:3
+      Nama: Mi Ayam Takeshi | Alamat: Sumber Batikan, Trirenggo, Kec. Bantul, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55714 | Jam: 10.00-19.30 | Harga: Rp.10.000 | Lastedit: 2026-03-01
+  [5] listing rel=0 ian/jim=0/1 1088:34909:listing:4
+      Nama: Woko Wader | Alamat: Jl. Payak Tengah, Onggopatran, Srimulyo, Kec. Piyungan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55792 | Jam: 10.00-17.30 | Harga: Rp.25.000 | Lastedit: 2026-03-01
+  >> draft answer literally in passage(s): [2]
+
+====================================================================================================
+q083 temporal_conflict | Kalau saya ke Batusangkar akhir November 2026, jam berapa istano basa pagaruyung di batusangkar buka?
+draft: 8AM
+source: Batusangkar 1103:35238 35238
+  [1] fixed rel=0 ian/jim=agree 1030:34598:fixed:450
+      yang kini dikenal sebagai Tasmania, diduduki pada 1803 dan menjadi koloni terpisah pada 1825. Britania Raya secara resmi mengakui bagian barat Australia sebagai miliknya pada 1828. Ekspedisi ini telah menghasilkan penemuan-penemuan penting yang menjadi rangsangan untuk mendirikan koloni bagi para te
+  [2] listing rel=0 ian/jim=agree 1103:35238:listing:0
+      Nama: Batu Batikam | Latitude: -0.46329 | Longitude: 100.55558 | Lastedit: 2026-07-15
+  [3] listing rel=0 ian/jim=0/1 1103:35238:listing:6
+      Nama: Situs Prasasti Pagaruyung | Latitude: -0.4597310 | Longitude: 100.6077240 | Lastedit: 2026-08-06T03:57:47Z
+  [4] listing rel=1 ian/jim=agree 1103:35238:listing:5
+      Nama: Istano Basa Pagaruyung | Jam: 8AM | Latitude: -0.466112 | Longitude: 100.6130342 | Lastedit: 2018-06-14
+  [5] listing rel=0 ian/jim=agree 1103:35238:listing:11
+      Nama: Jajanan tradisional di Pasar Van der Capellen | Jam: Setiap Minggu, 07:00-12:00 | Latitude: -0.4545297 | Longitude: 100.5934204 | Lastedit: 2025-09-21
+  >> draft answer literally in passage(s): [4]
+
+====================================================================================================
+q089 temporal_conflict | Kalau saya ke Bernalillo akhir November 2026, di mana alamat silva's saloon di bernalillo?
+draft: 955 Camino Del Pueblo
+source: Bernalillo 963:34336 34336
+  [1] fixed rel=0 ian/jim=0/1 963:34336:fixed:0
+      Introduction Bernalillo adalah sebuah kota di New Mexico Tengah. Minum *
+  [2] fixed rel=0 ian/jim=agree 1032:34609:fixed:0
+      Introduction Azerbaijan adalah pecahan bekas Uni Soviet di Kaukasus dan secara bervariasi menjadi bagian dari Eropa atau Asia. Negara ini terletak dengan Laut Kaspia dan berbatasan dengan Rusia dan Iran dan juga berbatasan dengan Georgia dan Armenia di barat. Eksklave otonom Nakhchivan terletak dian
+  [3] section rel=0 ian/jim=0/1 963:34336:section:0
+      Introduction Bernalillo adalah sebuah kota di New Mexico Tengah.
+  [4] section rel=0 ian/jim=agree 963:34336:section:2
+      Menuju ke sini
+  [5] listing rel=1 ian/jim=agree 963:34336:listing:0
+      Nama: Silva's Saloon | Alamat: 955 Camino Del Pueblo | Telepon: +1 505 867-9976 | Lastedit: 2026-07-28T07:20:23Z
+  >> draft answer literally in passage(s): [5]
+
+====================================================================================================
+q105 easy | Kalau mau ke Air terjun, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Air terjun 945:37260 37260
+  [1] fixed rel=1 ian/jim=1/2 945:37260:fixed:0
+      Introduction jmpl|Air terjun di Mongolia Air Terjun adalah salah satu destinasi wisata alam yang dikenal dengan keindahannya yang asri dan alami. Air terjun menjadi salah satu tujuan favorit bagi wisatawan lokal maupun pendatang yang ingin menikmati suasana alam yang sejuk dan menenangkan. Destinasi
+  [2] section rel=1 ian/jim=1/2 945:37260:section:0
+      Introduction jmpl|Air terjun di Mongolia Air Terjun adalah salah satu destinasi wisata alam yang dikenal dengan keindahannya yang asri dan alami. Air terjun menjadi salah satu tujuan favorit bagi wisatawan lokal maupun pendatang yang ingin menikmati suasana alam yang sejuk dan menenangkan.
+  [3] fixed rel=0 ian/jim=agree 1042:34663:fixed:600
+      Anda, cobalah ke butik-butik trendi yang jumlahnya terus bertambah di Seminyak dan dukung desainer muda lokal. Jalan Laksmana adalah titik awal yang bagus. Bali adalah pulau para pengrajin, jadi seni dan kerajinan selalu populer. Cobalah untuk langsung ke sumbernya jika memungkinkan daripada membeli
+  [4] fixed rel=1 ian/jim=agree 945:37260:fixed:300
+      tentu terdapat fasilitas seperti warung atau penginapan, sehingga para pengunjung disarankan untuk membawa bekal sendiri jika berencana berlama-lama di sana. Jika beruntung, warga sekitar biasanya menyediakan area parkir dan pemandu lokal yang dapat membantu mengarahkan wisatawan menuju lokasi denga
+  [5] fixed rel=1 ian/jim=1/2 945:37260:fixed:150
+      hijau yang lebat, air terjun menghadirkan suasana yang tenang dan cocok untuk bersantai. Bila tidak jauh dari lokasi air terjun terdapat area dataran rumput yang cukup luas, area tersebut kadang dimanfaatkan oleh pengunjung sebagai tempat beristirahat sambil menikmati pemandangan atau piknik bersama
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q109 easy | Kalau mau ke Ashby, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Ashby 1013:23414 23414
+  [1] section rel=1 ian/jim=agree 1013:23414:section:2
+      Britania Raya * Ashby-de-la-Zouch — sebuah kota di Leicestershire
+  [2] fixed rel=1 ian/jim=1/2 1013:23414:fixed:0
+      Introduction Ada lebih dari satu tempat yang disebut Ashby: Amerika Serikat * Ashby (Massachusetts) — sebuah kota di County North (Massachusetts) Britania Raya * Ashby-de-la-Zouch — sebuah kota di Leicestershire
+  [3] section rel=1 ian/jim=agree 1013:23414:section:0
+      Introduction Ada lebih dari satu tempat yang disebut Ashby:
+  [4] section rel=1 ian/jim=agree 1013:23414:section:1
+      Amerika Serikat * Ashby (Massachusetts) — sebuah kota di County North (Massachusetts)
+  [5] fixed rel=0 ian/jim=agree 1043:34668:fixed:0
+      Introduction Bali Barat merupakan bagian Bali yang paling jarang dikunjungi, dengan alam yang tenang dan menjadi pintu gerbang ke Pulau Jawa. Kota * — kota paling barat di Bali dan pusat feri untuk ke Jawa * — ibukotanya Kabupaten Jembrana, tempat balapan kerbau dan Pura Rumbut Siwi berada Destinasi
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q110 easy | Kalau mau ke Alergi, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Alergi 958:27277 27277
+  [1] fixed rel=0 ian/jim=agree 1043:34668:fixed:0
+      Introduction Bali Barat merupakan bagian Bali yang paling jarang dikunjungi, dengan alam yang tenang dan menjadi pintu gerbang ke Pulau Jawa. Kota * — kota paling barat di Bali dan pusat feri untuk ke Jawa * — ibukotanya Kabupaten Jembrana, tempat balapan kerbau dan Pura Rumbut Siwi berada Destinasi
+  [2] fixed rel=0 ian/jim=0/1 958:27277:fixed:150
+      di situs web mereka). Sebagai alternatif, Anda dapat membawa makanan untuk perjalanan pertama sehingga Anda dapat makan dengan aman di pesawat. Ini mungkin pilihan terbaik bagi orang-orang dengan alergi makanan parah, alergi ganda, atau alergi yang tidak biasa. Jika destinasi Anda tidak mengizinkan 
+  [3] fixed rel=0 ian/jim=0/1 958:27277:fixed:600
+      penderita alergi adalah menginap di akomodasi yang memberikan akses penuh ke dapur. Hal ini memungkinkan mereka untuk pergi ke supermarket lokal dan membeli apa yang mereka butuhkan agar tetap sehat. Di sebagian besar perjalanan, perlengkapan mandi dan pakaian mudah diatur: Bawalah semua yang Anda p
+  [4] fixed rel=0 ian/jim=0/1 958:27277:fixed:450
+      sangat bervariasi antar negara, ada pula aturan untuk tidak mewajibkan mengakomodasi penyandang disabilitas. Maskapai penerbangan umumnya mempos informasi tentang kebijakan mereka di situs web mereka. Jika Anda khawatir ditolak naik pesawat, pertimbangkan untuk memiliki asuransi perjalanan. Perjalan
+  [5] fixed rel=0 ian/jim=0/1 958:27277:fixed:0
+      Introduction Alergi dan berbagai jenis intoleransi zat lainnya merupakan masalah bagi banyak orang dan bisa sangat merepotkan saat bepergian. Namun dengan persiapan yang matang, mereka dapat tetap menikmati perjalanan dengan aman. Terbang 'Terkurung' di dalam pesawat dapat membuat Anda terpapar aler
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q111 easy | Kalau mau ke Afghanistan Selatan, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Afghanistan Selatan 4385:37255 37255
+  [1] section rel=1 ian/jim=agree 4385:37255:section:0
+      Introduction Bagian ini mencakup wilayah selatan Afghanistan . Wilayah ini meliputi Provinsi Farah, Helmand, Kandahar, Nimruz, Uruzgan, dan Zabul.
+  [2] fixed rel=0 ian/jim=agree 1043:34668:fixed:450
+      membawanya dari salah satu tujuan wisata utama. Anda akan lebih mudah menemukan sepeda motor sewaan, terutama di daerah pantai Pemuteran dan Pantai Medewi. Lihat Taman Nasional Bali Barat mencakup sekitar 770 km² dan merupakan tempat dominan di wilayah ini. Semua pengunjung harus mendaftar dan membe
+  [3] fixed rel=0 ian/jim=agree 1043:34668:fixed:750
+      yang berpusat pada penyelaman, snorkel, dan konservasi laut. Banyak pilihan akomodasi di sini yang sesuai dengan semua anggaran. Pacuan kerbau (Mekepung) di Delod Berawah, sekitar 9 km di sebelah timur kota Negara. Diperkirakan berasal dari Madura, pacuan kerbau awalnya diadakan sebagai bagian dari 
+  [4] fixed rel=0 ian/jim=agree 1043:34668:fixed:150
+      tenang, tetapi dengan alam yang sangat berbeda. Pantai di tepi utara memiliki laut yang tenang yang sangat cocok untuk menyelam dan snorkel. Pantai di selatan lebih liar dan mencakup sejumlah tempat berselancar yang terkenal. Kota Gilimanuk di ujung paling barat Bali adalah titik keberangkatan kapal
+  [5] fixed rel=1 ian/jim=agree 4385:37255:fixed:0
+      Introduction Bagian ini mencakup wilayah selatan Afghanistan . Wilayah ini meliputi Provinsi Farah, Helmand, Kandahar, Nimruz, Uruzgan, dan Zabul.
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q112 easy | Kalau mau ke Bali Utara, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Bali Utara 1047:34692 34692
+  [1] fixed rel=0 ian/jim=1/0 1043:34668:fixed:300
+      Gilimanuk akan memakan waktu lebih dari 3 jam. Dengan bus Bus antar-jemput terjadwal beroperasi dari banyak pusat pengunjung utama Bali ke Gilimanuk dan bus ini diiklankan secara luas di kota-kota seperti Kuta, Lovina, Sanur dan Ubud. Periksa secara lokal dan pesan satu hari sebelumnya. Bemo yang me
+  [2] fixed rel=1 ian/jim=agree 1047:34692:fixed:0
+      Introduction Bali Utara adalah sebuah wilayah pesisir di Bali, Indonesia. thumb|right|300px|Pantai sepi di Lovina Kota * Lovina * Singaraja
+  [3] section rel=1 ian/jim=1/0 1047:34692:section:1
+      Kota * Lovina * Singaraja
+  [4] section rel=0 ian/jim=agree 1047:34692:section:3
+      Menuju ke sini
+  [5] section rel=1 ian/jim=agree 1047:34692:section:0
+      Introduction Bali Utara adalah sebuah wilayah pesisir di Bali, Indonesia. thumb|right|300px|Pantai sepi di Lovina
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q113 easy | Kalau mau ke Berlin, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Berlin 1136:29414 29414
+  [1] fixed rel=1 ian/jim=agree 1136:29414:fixed:150
+      Brandenburg | alt= | url= | email= | address= | lat= | long= | directions= | phone= | tollfree= | hours= | price= | wikidata=Q160556 |lastedit=2023-01-03| content=Mulai beroperasi pada 31 Oktober 2020 di lahan yang diperluas dari bekas Bandara Schönefeld (sekarang Terminal 5, tetapi ditutup pada Jan
+  [2] fixed rel=1 ian/jim=agree 1136:29414:fixed:300
+      dengan daging atau keju. * Königsberger Klopse : Bakso dalam saus krim, berasal dari Prusia Timur. * Bratwurst : Sosis panggang, populer untuk barbekyu. * Döner Kebab : Hidangan Turki yang menjadi makanan pokok Berlin karena komunitas Turki di sana besar. Hidangan ini mencerminkan budaya makanan Ber
+  [3] fixed rel=0 ian/jim=agree 1043:34668:fixed:450
+      membawanya dari salah satu tujuan wisata utama. Anda akan lebih mudah menemukan sepeda motor sewaan, terutama di daerah pantai Pemuteran dan Pantai Medewi. Lihat Taman Nasional Bali Barat mencakup sekitar 770 km² dan merupakan tempat dominan di wilayah ini. Semua pengunjung harus mendaftar dan membe
+  [4] fixed rel=1 ian/jim=agree 1136:29414:fixed:450
+      Berlin, terdapat berbagai pilihan tempat tidur dan akomodasi. Berikut adalah beberapa opsi: * Hostel: Minimal Hostel No.41 di Kreuzkölln menawarkan tempat tidur di kamar bersama dengan suasana internasional. * Hotel: SCHØNES S (fjord hotel berlin) menyediakan kamar dengan fasilitas modern dan sarapa
+  [5] fixed rel=1 ian/jim=1/2 1136:29414:fixed:0
+      Introduction Berlin adalah ibukota Jerman dan merupakan satu dari 16 negara bagian (Länder) dari Republik Federal Jerman. Berlin sendiri merupakan kota terbesar di Jerman dengan penduduk sekitar 4,5 juta orang. Berlin terkenal karena sejarahnya yang panjang sebagai ibukota, kehidupan malam: banyak k
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q114 easy | Kalau mau ke Antarktika, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Antarktika 992:34457 34457
+  [1] fixed rel=0 ian/jim=agree 1043:34668:fixed:600
+      berpenghuni merupakan tujuan menyelam dan snorkel yang terkenal. Pulau ini adalah bagian dari Taman Nasional Bali Barat dan perahu dengan pemandu dapat disewa di Labuan Lalang di sebelah barat Pemuteran di pantai utara. Operator selam di Pemuteran dapat mengatur segalanya untuk Anda serta perjalanan
+  [2] fixed rel=1 ian/jim=agree 992:34457:fixed:600
+      bergabung dengan kapal pesiar kecil di pulau-pulau dan Semenanjung. * McMurdo Station di Pulau Ross memiliki dua lapangan terbang seperti itu, menerima penerbangan dari Christchurch NZ yang membutuhkan waktu 4 jam, tetapi jalur tersebut hanya dibuka November-Desember. Itu dimaksudkan bahwa lapangan 
+  [3] fixed rel=1 ian/jim=1/2 992:34457:fixed:0
+      Introduction Antarktika adalah tempat terdingin di Bumi, dan mengelilingi Kutub Selatan. Kunjungan wisatawan mahal, membutuhkan kebugaran fisik, hanya dapat dilakukan di musim panas November-Februari, dan sebagian besar terbatas di Semenanjung, Kepulauan, dan Laut Ross. Beberapa ribu staf tinggal di
+  [4] fixed rel=1 ian/jim=agree 992:34457:fixed:150
+      menjadi sangat dingin. Penjelajah abad ke-18 menyelidiki samudera selatan yang berbahaya hanya untuk menemukan penghalang es yang sangat luas: mereka hampir tidak dapat mengetahui apa itu pulau, apa yang merupakan daratan yang lebih besar, dan apa yang hanya es. Penampakan pertama yang pasti di dara
+  [5] fixed rel=1 ian/jim=agree 992:34457:fixed:1350
+      tahun perburuan berlebihan dan kerusakan lingkungan. Dan juga jangan memberi mereka makan, seberapapun imutnya mereka, meskipun tidak ada aturan yang melarang anjing laut macan tutul (Hydrurga leptonyx) untuk diberi makan. Sangat jarang bagi mereka untuk mencoba menyerang manusia, apa yang lebih mun
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q116 easy | Kalau mau ke Afrika Utara, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Afrika Utara 937:34293 34293
+  [1] fixed rel=1 ian/jim=agree 937:34293:fixed:150
+      , sering dianggap secara terpisah, karena menjadi Afrika Utara dan Timur Tengah secara bersamaan. Menuju ke sini Dengan Pesawat Rata rata durasi penerbangan nonstop dari indonesia ke Afrika selatan adalah 20j 47m, mencakup jarak 14476 km Berkeliling Afrika sangat terkenal dengan sungainya yang mempu
+  [2] section rel=0 ian/jim=0/1 937:34293:section:0
+      Introduction Afrika Utara adalah wilayah yang meliputi bagian utara benua Afrika.
+  [3] section rel=1 ian/jim=agree 937:34293:section:2
+      Pahami Tidak ada ruang lingkup yang diterima secara tunggal untuk wilayah ini dan kadang-kadang didefinisikan sebagai membentang dari pantai Atlantik Mauritania di barat, ke Terusan Suez Mesir dan Laut Merah di timur. Lainnya telah membatasi ke negara-negara Aljazair, Maroko, dan Tunisia, sebuah wil
+  [4] fixed rel=1 ian/jim=1/2 937:34293:fixed:0
+      Introduction Afrika Utara adalah wilayah yang meliputi bagian utara benua Afrika. Wilayah * Aljazair * Libya * Maroko * Mesir * Sahara Barat * Tunisia Pahami Tidak ada ruang lingkup yang diterima secara tunggal untuk wilayah ini dan kadang-kadang didefinisikan sebagai membentang dari pantai Atlantik
+  [5] fixed rel=0 ian/jim=agree 1043:34668:fixed:900
+      "Pemujaan Rambut". Lakukan Treking dan mengamati burung di Taman Nasional Bali Barat merupakan kegiatan utama di wilayah ini. Anda mungkin saja dapat melihat Jalak Bali, salah satu burung terlangka di dunia yang hanya tersisa segelintir di alam liar. Berselancar merupakan kegiatan kelas atas di pant
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q117 easy | Kalau mau ke Bosnia Tengah, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Bosnia Tengah 1170:23540 23540
+  [1] section rel=1 ian/jim=1/2 1170:23540:section:0
+      Introduction Bosnia Tengah adalah sebuah wilayah di Bosnia dan Herzegovina.
+  [2] section rel=0 ian/jim=agree 1170:23540:section:4
+      Menuju ke sini
+  [3] fixed rel=1 ian/jim=1/2 1170:23540:fixed:0
+      Introduction Bosnia Tengah adalah sebuah wilayah di Bosnia dan Herzegovina. Kota * * — kota dengan mata air mineral, spa, dan gua di pedesaan sekitarnya * — kota kecil dengan benteng dan bangunan bersejarah * — kota dengan kawasan tua Utsmaniyah
+  [4] section rel=1 ian/jim=agree 1170:23540:section:1
+      Kota * * — kota dengan mata air mineral, spa, dan gua di pedesaan sekitarnya * — kota kecil dengan benteng dan bangunan bersejarah * — kota dengan kawasan tua Utsmaniyah
+  [5] fixed rel=0 ian/jim=agree 1043:34668:fixed:1050
+      Resep ini rupanya diciptakan oleh mendiang Ibu Tempeh dan warung yang menyandang namanya adalah tempat paling populer untuk hidangan ini: Warung Men Tempeh di terminal bus lama di Gilimanuk. Minum Wilayah Bali yang satu ini tidak memiliki tempat minum-minum. Namun, minum bir di pantai sangat direkom
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q120 easy | Kalau mau ke Ambarawa, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Ambarawa 971:38834 38834
+  [1] section rel=0 ian/jim=0/1 971:38834:section:0
+      Introduction Ambarawa adalah sebuah kota kecil di Jawa Tengah, Indonesia.
+  [2] section rel=0 ian/jim=agree 971:38834:section:1
+      Pahami
+  [3] fixed rel=1 ian/jim=agree 971:38834:fixed:0
+      Introduction Ambarawa adalah sebuah kota kecil di Jawa Tengah, Indonesia.
+  [4] section rel=0 ian/jim=agree 971:38834:section:2
+      Menuju ke sini
+  [5] fixed rel=0 ian/jim=agree 1044:34671:fixed:300
+      Jimbaran. Ada lusinan restoran makanan laut enak tepat di tepi pantai. Nikmati makan malam yang menyenangkan dan berjalan-jalan sebentar di pantai. Setelah itu kembali ke hotel Anda untuk beristirahat atau menjelajahi suasana pesta di Kuta. Lakukan Ini adalah ibukotanya pesta di Bali dan mungkin sel
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q121 easy | Kalau mau ke Bintan, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Bintan 1149:31179 31179
+  [1] fixed rel=0 ian/jim=agree 1044:34671:fixed:450
+      berada di urutan teratas dalam daftar para pengunjung Bali. Pesan pilihan Anda berdasarkan beratnya dan panggang selagi segar sambil menatap bintang atau lautan yang berkilauan. Seminyak adalah tempat beberapa restoran kelas dunia, para pecinta kuliner tidak akan kekurangan pilihan di sini. Area Sem
+  [2] listing rel=0 ian/jim=agree 1149:31179:listing:0
+      Nama: Makam Raja Ahmad | Lastedit: 2025-12-12
+  [3] listing rel=1 ian/jim=1/0 1149:31179:listing:2
+      Nama: Pantai Trikora | Lastedit: 2025-12-12
+  [4] fixed rel=1 ian/jim=agree 1149:31179:fixed:0
+      Introduction Bintan adalah salah satu pulau yang berada di Provinsi Kepulauan Riau. Destinasi lainnya * Lihat * * * Tujuan berikutnya * Batam - Seperti Bintan, hanya saja resornya lebih sedikit dan lebih banyak pabrik serta lebih banyak kehidupan malam * Singapura - kurang dari satu jam dengan feri 
+  [5] listing rel=0 ian/jim=agree 1149:31179:listing:1
+      Nama: Masjid Besar An Nur | Lastedit: 2025-12-12
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q127 easy | Kalau mau ke Anderson, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Anderson 984:4524 4524
+  [1] fixed rel=0 ian/jim=agree 1049:32069:fixed:0
+      Introduction Balkan adalah kawasan yang terletak di Semenanjung Balkan di sebelah tenggara Eropa, termasuk hampir semua bekas wilayah Yugoslavia. Kota *Belgrad – dikenal dengan Kota Putih, ibukota Serbia *Bukares – mempunyai sebutan Little Paris, kota terbesar ke-10 di Eropa *Chişinău – kota modern 
+  [2] section rel=1 ian/jim=1/2 984:4524:section:0
+      Introduction Ada beberapa tempat yang disebut Anderson, diantaranya: # Anderson (Missouri), sebuah kota di Missouri # Anderson (Indiana), sebuah kota di Indiana # Anderson (California), sebuah kota di California # Anderson (Carolina Selatan), sebuah kota dan kabupaten di Carolina Selatan # Anderson 
+  [3] fixed rel=0 ian/jim=agree 1048:38818:fixed:0
+      Introduction Balikpapan adalah sebuah kota di Kalimantan Timur, Indonesia. Kota ini merupakan kota terbesar nomor 2 di Pulau Kalimantan. Pahami Balikpapan merupakan Ibukota dari Kalimantan Timur berada di wilayah Kalimantan bagian timur dan termasuk kawasan pesisir yang berhadapan dengan Selat Makas
+  [4] fixed rel=0 ian/jim=agree 1051:34719:fixed:0
+      Introduction Balta adalah kota kecil berpenduduk 73 orang di Lakes and Gardens wilayah Dakota Utara yang berada di ketinggian 1.542 kaki. Pahami Begitu dekat, namun begitu jauh: Balta terletak sekitar 16 mil di selatan dari pusat geografis Amerika Utara. Awalnya, kota itu bernama Egan, untuk menghor
+  [5] fixed rel=0 ian/jim=0/2 984:4524:fixed:0
+      Introduction Ada beberapa tempat yang disebut Anderson, diantaranya: # Anderson (Missouri), sebuah kota di Missouri # Anderson (Indiana), sebuah kota di Indiana # Anderson (California), sebuah kota di California # Anderson (Carolina Selatan), sebuah kota dan kabupaten di Carolina Selatan # Anderson 
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q128 easy | Kalau mau ke Bangka, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Bangka 1073:32867 32867
+  [1] fixed rel=1 ian/jim=1/2 1073:32867:fixed:0
+      Introduction Ada lebih dari satu tempat yang disebut Bangka: Indonesia * Bangka (Sulawesi) - sebuah pulau di ujung timur laut Sulawesi Utara * Bangka (Sumatera) - sebuah pulau di lepas pantai Sumatera Selatan * Bangka-Belitung - provinsi yang meliputi Bangka di Sumatera dan pulau-pulau sekitarnya <!
+  [2] fixed rel=0 ian/jim=agree 1048:38818:fixed:150
+      bakar seafood # Kepiting kenari # Amplang #Nasi Kuning #Mantau #Pisang Gapit #Abon Kepiting dan Peyek Kepiting #Bolu Gunung Jenebora #Onde-onde Ubi Ungu Minum * Color Beat Pub (Hotel Blue Sky) * Borneo Bar (Hotel Le Grandeur) * Borneo Sports Fishing Club di Jl Sudirman 24, Gunung Bahagia. * Rende Vu
+  [3] section rel=0 ian/jim=0/1 1073:32867:section:2
+      Thailand * Bangka - suatu tempat di tenggara Bangkok (ada bus ke Bangka dari Ekamai) -->
+  [4] section rel=0 ian/jim=0/2 1073:32867:section:1
+      Indonesia * Bangka (Sulawesi) - sebuah pulau di ujung timur laut Sulawesi Utara * Bangka (Sumatera) - sebuah pulau di lepas pantai Sumatera Selatan * Bangka-Belitung - provinsi yang meliputi Bangka di Sumatera dan pulau-pulau sekitarnya <!--
+  [5] section rel=0 ian/jim=0/1 1073:32867:section:0
+      Introduction Ada lebih dari satu tempat yang disebut Bangka:
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q129 easy | Kalau mau ke Addison (Alabama), apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Addison (Alabama) 929:34247 34247
+  [1] section rel=0 ian/jim=agree 929:34247:section:2
+      Menuju ke sini
+  [2] section rel=1 ian/jim=agree 929:34247:section:0
+      Introduction Addison adalah sebuah kota di Winston County, Alabama, Amerika Serikat.
+  [3] fixed rel=0 ian/jim=agree 1049:32069:fixed:0
+      Introduction Balkan adalah kawasan yang terletak di Semenanjung Balkan di sebelah tenggara Eropa, termasuk hampir semua bekas wilayah Yugoslavia. Kota *Belgrad – dikenal dengan Kota Putih, ibukota Serbia *Bukares – mempunyai sebutan Little Paris, kota terbesar ke-10 di Eropa *Chişinău – kota modern 
+  [4] section rel=1 ian/jim=agree 929:34247:section:15
+      Makan * White barbecue sauce *Fried catfish *Alabama white wings *Lane cake *West indies salad.
+  [5] fixed rel=1 ian/jim=agree 929:34247:fixed:0
+      Introduction Addison adalah sebuah kota di Winston County, Alabama, Amerika Serikat. Makan * White barbecue sauce *Fried catfish *Alabama white wings *Lane cake *West indies salad. Tujuan berikutnya * Adamsville * Akron * Alabaster
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q130 easy | Kalau mau ke Asia Selatan, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Asia Selatan 1018:32088 32088
+  [1] fixed rel=0 ian/jim=agree 1053:34726:fixed:0
+      Introduction thumbnail|Masjid Raya Baiturrahman. Banda Aceh adalah ibukota dari Provinsi Nanggroe Aceh Darussalam di Pulau Sumatera, Indonesia. Kota ini dikenal dengan kota Serambi Mekkah. Banda Aceh juga merupakan ibu kota Kesultanan Aceh setelah didirikan pada akhir abad ke-15. Banda Aceh, di ujun
+  [2] fixed rel=0 ian/jim=2/0 1018:32088:fixed:300
+      Colombo, Sri Lanka: Ibu kota yang kaya akan sejarah dan pantai indah. # Maladewa: Destinasi wisata pantai yang terkenal dengan resor mewah dan keindahan bawah laut. # Lumbini, Nepal: Tempat kelahiran Buddha, merupakan situs penting bagi peziarah. Destinasi ini menawarkan keindahan alam, sejarah, dan
+  [3] fixed rel=1 ian/jim=1/2 1018:32088:fixed:150
+      bagi beberapa ekonomi yang berkembang pesat, terutama India, yang memiliki sektor teknologi informasi dan industri yang kuat. # Sejarah: Kaya akan sejarah dengan berbagai kerajaan, perdagangan, dan kolonialisasi yang membentuk identitas wilayah ini. Negara-negara Negara-negara di Asia Selatan melipu
+  [4] section rel=1 ian/jim=1/2 1018:32088:section:0
+      Introduction Asia Selatan terdiri dari negara-negara yang terletak di antara wilayah pegunungan Himalaya dan Samudera Hindia (utara ke selatan) dan antara lembah-lembah sungai Gangga dan Indus (timur ke barat). garis pantai Samudera Hindia dibagi antara Laut Arab (di barat) dan Teluk Benggala (di ti
+  [5] fixed rel=1 ian/jim=1/2 1018:32088:fixed:0
+      Introduction Asia Selatan terdiri dari negara-negara yang terletak di antara wilayah pegunungan Himalaya dan Samudera Hindia (utara ke selatan) dan antara lembah-lembah sungai Gangga dan Indus (timur ke barat). garis pantai Samudera Hindia dibagi antara Laut Arab (di barat) dan Teluk Benggala (di ti
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q131 easy | Kalau mau ke Batu Pahat, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Batu Pahat 4212:35317 35317
+  [1] section rel=0 ian/jim=agree 4212:35317:section:1
+      Pahami
+  [2] fixed rel=0 ian/jim=agree 1051:34719:fixed:0
+      Introduction Balta adalah kota kecil berpenduduk 73 orang di Lakes and Gardens wilayah Dakota Utara yang berada di ketinggian 1.542 kaki. Pahami Begitu dekat, namun begitu jauh: Balta terletak sekitar 16 mil di selatan dari pusat geografis Amerika Utara. Awalnya, kota itu bernama Egan, untuk menghor
+  [3] section rel=0 ian/jim=0/1 4212:35317:section:0
+      Introduction Batu Pahat adalah sebuah kota di Malaysia.
+  [4] fixed rel=0 ian/jim=0/1 4212:35317:fixed:0
+      Introduction Batu Pahat adalah sebuah kota di Malaysia.
+  [5] section rel=0 ian/jim=agree 4212:35317:section:2
+      Menuju ke sini
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q132 easy | Kalau mau ke Bamiyan, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Bamiyan 1052:34724 34724
+  [1] fixed rel=1 ian/jim=1/0 1053:34726:fixed:0
+      Introduction thumbnail|Masjid Raya Baiturrahman. Banda Aceh adalah ibukota dari Provinsi Nanggroe Aceh Darussalam di Pulau Sumatera, Indonesia. Kota ini dikenal dengan kota Serambi Mekkah. Banda Aceh juga merupakan ibu kota Kesultanan Aceh setelah didirikan pada akhir abad ke-15. Banda Aceh, di ujun
+  [2] section rel=0 ian/jim=agree 1052:34724:section:1
+      Pahami
+  [3] section rel=0 ian/jim=agree 1052:34724:section:2
+      Menuju ke sini
+  [4] section rel=0 ian/jim=0/1 1052:34724:section:0
+      Introduction thumb|400px|Bamiyan saat matahari terbit Bamiyan adalah kota utama di Provinsi Bamiyan.
+  [5] fixed rel=1 ian/jim=agree 1052:34724:fixed:0
+      Introduction thumb|400px|Bamiyan saat matahari terbit Bamiyan adalah kota utama di Provinsi Bamiyan.
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q133 easy | Kalau mau ke Betlehem, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Betlehem 1141:23515 23515
+  [1] fixed rel=0 ian/jim=agree 1053:34726:fixed:0
+      Introduction thumbnail|Masjid Raya Baiturrahman. Banda Aceh adalah ibukota dari Provinsi Nanggroe Aceh Darussalam di Pulau Sumatera, Indonesia. Kota ini dikenal dengan kota Serambi Mekkah. Banda Aceh juga merupakan ibu kota Kesultanan Aceh setelah didirikan pada akhir abad ke-15. Banda Aceh, di ujun
+  [2] section rel=0 ian/jim=agree 1141:23515:section:2
+      Menuju kesini
+  [3] section rel=0 ian/jim=agree 1141:23515:section:1
+      Fahami
+  [4] section rel=1 ian/jim=agree 1141:23515:section:0
+      Introduction thumb|250px|Gereja Kelahiran Betlehem (Arab: بيت لحم, Beit Lahm Ibrani: בית לחם Beit Lechem)[ adalah sebuah kota kecil yang terletak sekitar 10 km (6 mil) sebelah selatan Kota Tua Yerusalem di Tepi Barat, di zona "Area A" yang dikuasai oleh Otoritas Palestina.
+  [5] fixed rel=1 ian/jim=agree 1141:23515:fixed:0
+      Introduction thumb|250px|Gereja Kelahiran Betlehem (Arab: بيت لحم, Beit Lahm Ibrani: בית לחם Beit Lechem)[ adalah sebuah kota kecil yang terletak sekitar 10 km (6 mil) sebelah selatan Kota Tua Yerusalem di Tepi Barat, di zona "Area A" yang dikuasai oleh Otoritas Palestina.
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q134 easy | Kalau mau ke Area Metropolitan Banjarmasin, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Area Metropolitan Banjarmasin 3958:38823 38823
+  [1] fixed rel=1 ian/jim=1/0 3958:38823:fixed:300
+      keras (bir, anggur, minuman beralkohol) tidak tersedia secara luas. Namun, jus buah tersedia hampir di mana saja. * Sangat dianjurkan meminum air kemasan, namun jika Anda tak dapat menemukannya, rebuslah air Anda sendiri. * Teh dan kopi lokal banyak disajikan di warung-warung tradisional. * Minuman 
+  [2] fixed rel=0 ian/jim=agree 1053:34726:fixed:150
+      Bandar Udara Internasional Sultan Iskandar Muda. Maskapai terbang setiap hari antara Banda Aceh dan Medan, perjalanan 1 jam, Jakarta, perjalanan 2 jam 40 menit, atau Singapura, hampir 4 jam. AirAsia, Kuala Lumpur. Penerbangan harian. Batavia Air, Jakarta-Soekarno-Hatta, Medan Firefly, Penang, maskap
+  [3] fixed rel=1 ian/jim=agree 3958:38823:fixed:150
+      angkutan kota dan minibus tersedia di beberapa wilayah utama. Di daerah sungai, perahu motor (kelotok) masih digunakan sebagai sarana transportasi lokal. Kendaraan pribadi atau sewaan lebih disarankan untuk menjangkau destinasi wisata alam. Lihat * — danau bekas tambang dengan panorama alam dan akti
+  [4] fixed rel=1 ian/jim=1/2 3958:38823:fixed:0
+      Introduction Area Metropolitan Banjarmasin adalah sebuah wilayah di Kalimantan Selatan, Indonesia. Daerah ini juga dikenal sebagai Banjarbakula. Kota * – ibu kota provinsi Kalimantan Selatan * – kota terbesar di Kalimantan Selatan yang terkenal dengan pasar terapungnya * – ibu kota Kabupaten Barito 
+  [5] listing rel=1 ian/jim=1/0 3958:38823:listing:0
+      Nama: Bandar Udara Internasional Syamsudin Noor ( ) | Latitude: -3.4361319954846685 | Longitude: 114.76082010000003 | Lastedit: 2026-11-05T13:12:58Z
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q141 easy | Kalau mau ke Batu Karas, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Batu Karas 1099:35020 35020
+  [1] section rel=1 ian/jim=1/2 1099:35020:section:0
+      Introduction Batu Karas adalah sebuah desa nelayan kecil di wilayah Parahyangan Timur pada pantai selatan Jawa, sekitar satu jam perjalanan dari resor tepi pantai yang populer di Pangandaran.
+  [2] fixed rel=1 ian/jim=agree 1099:35020:fixed:0
+      Introduction Batu Karas adalah sebuah desa nelayan kecil di wilayah Parahyangan Timur pada pantai selatan Jawa, sekitar satu jam perjalanan dari resor tepi pantai yang populer di Pangandaran.
+  [3] section rel=0 ian/jim=agree 1099:35020:section:2
+      Menuju ke sini
+  [4] fixed rel=0 ian/jim=agree 1053:34726:fixed:1200
+      tersebut. Dalam perjuangan berikutnya pada tahun 1949 banyak wilayah telah jatuh ke tangan Belanda, Republik Indonesia sangat membutuhkan pesawat terbang untuk menghindari blokade musuh. Soekarno, presiden Indonesia saat itu, mendesak masyarakat Aceh untuk menyumbangkan uang untuk membeli pesawat. S
+  [5] section rel=0 ian/jim=agree 1099:35020:section:1
+      Pahami
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q142 easy | Kalau mau ke Albertville (Alabama), apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Albertville (Alabama) 955:34327 34327
+  [1] fixed rel=1 ian/jim=1/0 955:34327:fixed:0
+      Jalan darat Kota ini dilewati U.S. Highway 431, Alabama Highway 75, serts Alabama State Route 205. Tujuan berikutnya * Alabaster * Alexander City * Aliceville
+  [2] section rel=0 ian/jim=agree 955:34327:section:2
+      Menuju ke sini
+  [3] section rel=0 ian/jim=agree 955:34327:section:0
+      Introduction
+  [4] section rel=1 ian/jim=agree 955:34327:section:5
+      Jalan darat Kota ini dilewati U.S. Highway 431, Alabama Highway 75, serts Alabama State Route 205.
+  [5] fixed rel=0 ian/jim=agree 1053:34726:fixed:1350
+      dan terendam gelombang setinggi 10 m. Sekarang pemerintah daerah telah membangun pelabuhan baru di Ulee Lheue, dan jika Anda berencana mengunjungi Sabang dan pulau Weh, Anda bisa naik kapal feri Ro-Ro atau speed boat dari Ulee Lheue. Pantai Ulee Lheue masih menyimpan keindahannya yang mempesona, dan
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q145 easy | Kalau mau ke Anjou, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Anjou 989:23396 23396
+  [1] fixed rel=0 ian/jim=agree 1053:34726:fixed:1800
+      atap yang indah. Hidangan bekerja dari template Italia, tetapi dengan bahan-bahan terbaik yang ditawarkan Banda Aceh. Dan hati-hati saat salsa dibunyikan, karena staf menunggu langsung menyanyi. Buka juga hari kerja untuk makan siang. * Imperial Kitchen, Jl Teuku Umar. Restoran Cina berkualitas ting
+  [2] fixed rel=1 ian/jim=1/2 989:23396:fixed:0
+      Introduction __NOTOC__ Ada lebih dari satu tempat yang disebut Anjou: Perancis * Maine-et-Loire - sebuah département di Perancis. Kanada * Montréal - sebuah wilayah di Montreal/Ujung Timur
+  [3] section rel=0 ian/jim=0/1 989:23396:section:0
+      Introduction __NOTOC__ Ada lebih dari satu tempat yang disebut Anjou:
+  [4] section rel=0 ian/jim=agree 989:23396:section:1
+      Perancis * Maine-et-Loire - sebuah département di Perancis.
+  [5] section rel=1 ian/jim=1/0 989:23396:section:2
+      Kanada * Montréal - sebuah wilayah di Montreal/Ujung Timur
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q146 easy | Kalau mau ke Astronomi, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Astronomi 1023:23424 23424
+  [1] fixed rel=0 ian/jim=agree 1053:34726:fixed:2100
+      hanya asli Sumatera. * Friends caffee, Jalan Kartini (dari Hotel Medan, belok kiri, kanan pertama, lalu kiri pertama, dan jalan ke Jl Kartini untul kamu lihat Friends caffee di sebelah kiri kamu). dari siang hari. Expresso, latte, es latte, dan jus enak yang luar biasa. * Glee Cafe & Resto, Mataie H
+  [2] section rel=0 ian/jim=0/1 1023:23424:section:0
+      Introduction Astronomi juga disebut ilmu bintang atau ilmu falak, adalah ilmu alam yang mempelajari benda langit dan fenomena alam yang terjadi di luar Bumi, termasuk fenomena di atmosfer atas Bumi yang berasal dari luar angkasa seperti meteor dan komet. Sangat sedikit orang yang mendapat hak istime
+  [3] fixed rel=1 ian/jim=agree 1023:23424:fixed:0
+      Introduction Astronomi juga disebut ilmu bintang atau ilmu falak, adalah ilmu alam yang mempelajari benda langit dan fenomena alam yang terjadi di luar Bumi, termasuk fenomena di atmosfer atas Bumi yang berasal dari luar angkasa seperti meteor dan komet. Sangat sedikit orang yang mendapat hak istime
+  [4] fixed rel=0 ian/jim=agree 1053:34726:fixed:2400
+      terbaik di Indonesia.
+  [5] section rel=0 ian/jim=agree 1023:23424:section:1
+      Lihat juga * Wisata sains * Luar angkasa * Situs penerbangan luar angkasa * Astrowisata di Australia * Taman langit gelap di Eropa * Taman langit gelap di Amerika Serikat * Wisata matematika
+  >> draft answer NOT found verbatim in any candidate
+
+====================================================================================================
+q150 easy | Kalau mau ke Akita, apa yang perlu saya tahu tentang tempat itu?
+draft: 
+source: Akita 947:34313 34313
+  [1] fixed rel=1 ian/jim=1/2 947:34313:fixed:0
+      Introduction right|250px|thumb|Menara Pelabuhan Akita Akita (秋田) adalah ibukota prefektur Akita di utara wilayah Tohoku, pulau Honshu, Jepang. Pahami Akita adalah kota terbesar di prefektur tersebut Dengan pesawat Akita memiliki sebuah bandar udara, dengan penerbangan domestik yang berasal dari bebe
+  [2] section rel=1 ian/jim=agree 947:34313:section:3
+      Dengan pesawat Akita memiliki sebuah bandar udara, dengan penerbangan domestik yang berasal dari beberapa tempat seperti Tokyo, Nagoya, Osaka dan Sapporo.
+  [3] fixed rel=0 ian/jim=agree 1054:35945:fixed:0
+      Introduction Bandar Lampung adalah ibukota dari provinsi Lampung yang terletak di Pulau Sumatera. Pahami Bandar Lampung adalah ibu kota Provinsi Lampung yang terletak di ujung selatan Pulau Sumatra dan menjadi pusat pemerintahan, perdagangan, pendidikan, serta perekonomian di Lampung. Kota ini memil
+  [4] section rel=1 ian/jim=agree 947:34313:section:1
+      Pahami Akita adalah kota terbesar di prefektur tersebut
+  [5] section rel=1 ian/jim=agree 947:34313:section:0
+      Introduction right|250px|thumb|Menara Pelabuhan Akita Akita (秋田) adalah ibukota prefektur Akita di utara wilayah Tohoku, pulau Honshu, Jepang.
+  >> draft answer NOT found verbatim in any candidate

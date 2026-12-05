@@ -18,6 +18,9 @@
 - `update_test_manifest.py`: mencatat hash pertanyaan, jawaban, dan paket test.
 - `seal_test_qrels.py`: memvalidasi, menulis, dan mempublikasikan hash qrels test.
 - `annotate.py`: mengisi paket anotasi dev atau test.
+- `adjudicate.py`: adjudikasi dua penilai test (Ian dan Jim), mencatat
+  keputusan di `data/annotations/adjudication_log.jsonl`, dan membentuk qrels
+  final dengan `--build-qrels`.
 - `draft_nad_benchmark.py`, `draft_nad_150.py`: menyusun draf pertanyaan benchmark.
 - `fetch_destinations.py`: mengambil daftar halaman kandidat dari Wikivoyage.
 - `run_red_team.py`, `verify_trace_log.py`: red team dan pemeriksaan trace Jimly.

@@ -157,7 +157,7 @@ def summarize(
         groups.setdefault(str(row.get("slice")), []).append(row)
     groups["all"] = list(rows)
     summary: list[dict[str, Any]] = []
-    for slice_name in ("easy", "multi_hop", "no_evidence", "all"):
+    for slice_name in ("easy", "multi_hop", "temporal_conflict", "no_evidence", "all"):
         if slice_name not in groups:
             continue
         subset = groups[slice_name]

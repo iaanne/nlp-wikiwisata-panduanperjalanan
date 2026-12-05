@@ -1,0 +1,5 @@
+slice,pairs,kappa
+easy,450,0.404
+multi_hop,70,0.4121
+no_evidence,15,0.0753
+temporal_conflict,90,0.3005

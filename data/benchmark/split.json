@@ -164,22 +164,27 @@
     "no_evidence": 3
   },
   "test_slice_counts": {
-    "easy": 90,
+    "easy": 86,
     "multi_hop": 14,
-    "temporal_conflict": 18,
-    "no_evidence": 3
+    "temporal_conflict": 17,
+    "no_evidence": 8
   },
   "dev_question_file": "questions_dev.jsonl",
   "dev_sha256": "ea483caeec62ac36b1ffd406a3fcc44634e668049dc9b8267fe823ab51123cb3",
   "packet_sha256": "eb157eb9de78121b792ad06ff514469dad8accb352172a43eac411fc3d284420",
   "index_hash": "f8746ab771d295976e3406d0fe3d4146e1c90457d6e6a8442d1425415e93956d",
   "test_question_file": "test.jsonl",
-  "test_question_sha256": "ddc33292da22826dfd463508e4015bc56b68a395bddf7c2bf76012a5764594a7",
+  "test_question_sha256": "892dbf9ca864dbdf38397df3547554cb57e639e20c83a950102abed35e881fbd",
   "test_reference_answers_file": "test_reference_answers.locked.jsonl",
-  "test_reference_answers_sha256": "b9d924ed3252b49295576e37b6c846e8edff735d347ab0121b4d50f967d32a8b",
+  "test_reference_answers_sha256": "7b451069af058b2d611ad1badc9fb61b33afbc8119fc2fe9124a98fc41c1beed",
   "test_packet_file": "annotation_packet_test.jsonl",
   "test_packet_sha256": "0fc6fb4c5f57f67f14950bb588d58261c05f2e21357f4f69c71ab0236c4119f1",
-  "test_status": "questions_packet_ready_pending_annotation",
+  "test_status": "sealed",
   "test_evidence_packet_file": "annotation_packet_test.evidence.jsonl",
-  "test_evidence_packet_sha256": "19acd4610dbec6d401e405ebb0851f20198879918bfc728fefd28cfcb33b042f"
+  "test_evidence_packet_sha256": "19acd4610dbec6d401e405ebb0851f20198879918bfc728fefd28cfcb33b042f",
+  "test_lock_status": "sealed",
+  "test_locked_at": "2026-12-05",
+  "qrels_test_file": "qrels_test.locked.jsonl",
+  "qrels_test_sha256": "e4c0381786184a8eba008778aaf2efdfbe1ddd7522cddaf0296344b52895a8d2",
+  "qrels_test_packet": "test_evidence_packet"
 }

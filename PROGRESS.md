@@ -369,6 +369,17 @@ Catatan:
 - Baru tiga seed, dan selisih FR muncul di dua dari tiga seed, jadi belum uji statistik kuat.
 - Config `b4_ollama.yaml` dan `b4_combined_ollama.yaml` menyalakan retry. `b4_combined_noretry_ollama.yaml` mematikannya untuk pembanding.
 
+Uji statistik paired bootstrap (10.000 resampel) atas indikator false refusal per soal:
+
+| Seed | FR tanpa retry | FR retry | Selisih | CI 95% | p-value |
+|---|---|---|---|---|---|
+| 13 | 5 | 5 | 0,0000 | [-0,0320, 0,0320] | 1,0000 |
+| 14 | 12 | 6 | 0,0480 | [0,0160, 0,0880] | 0,0050 |
+| 15 | 9 | 3 | 0,0480 | [0,0160, 0,0880] | 0,0048 |
+| Gabungan 375 pasangan | 26 | 14 | 0,0320 | [0,0133, 0,0533] | 0,0010 |
+
+Seed 14 dan 15 signifikan, seed 13 tidak berbeda. Gabungan setara 4 false refusal lebih sedikit per 125 soal. Rincian ada di `artifacts/ian/eval/stats_retry_b4.md`.
+
 ## 3. Temuan penting
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.

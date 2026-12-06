@@ -125,10 +125,13 @@ PYTHONPATH=src .venv/bin/python scripts/check_config_delta.py \
 
 ## Dokumen
 
+- [Catatan progres eksperimen](PROGRESS.md)
 - [Rencana kerja Ian](docs/IAN-STEP-BY-STEP.md)
 - [ADR base model](docs/adr/0001-base-model.md)
 - [ADR struktur repo](docs/adr/0002-repo-layout.md)
 - [ADR test custody](docs/adr/0003-test-custody.md)
+- [ADR retry jawaban B4](docs/adr/0004-answer-retry-b4.md)
+- [ADR hentikan tuning tool B6](docs/adr/0005-stop-b6-tool-tuning.md)
 - [Atribusi korpus](docs/ATTRIBUTION.md)
 
 ## Hasil smoke terakhir
@@ -177,19 +180,24 @@ Model embedding dan reranker berjalan lokal melalui Sentence Transformers. Unduh
 
 ### Definisi ablation
 
+Bagian ini khusus ablation retrieval. Ablation keputusan (A3 verifier, A4 fine-tuning, A5 tool, retry jawaban) dicatat di PROGRESS.md.
+
 - **A1**: hybrid retrieval pada chunk `fixed`, `section`, dan `listing`.
 - **A2**: dense (multilingual E5), BM25, hybrid reciprocal-rank fusion, dan hybrid + cross-encoder reranker.
-- **A6**: kebijakan fixed top-k dibanding adaptive; adaptive mulai dari 3 hasil dan memperluas hingga 2× top-k bila skor fusion teratas di bawah ambang konfigurasi (default 0,025).
+- **A6** (retrieval): kebijakan fixed top-k dibanding adaptive; adaptive mulai dari 3 hasil dan memperluas hingga 2× top-k bila skor fusion teratas di bawah ambang konfigurasi (default 0,025).
 - **A7**: hasil retrieval yang sama dipotong menjadi dua budget konteks dalam hitungan kata. Ini proksi token yang konsisten tanpa tokenizer model generatif.
+
+Catatan: PROGRESS.md juga menamai retry jawaban sebagai "A6". Keduanya berbeda dan perlu disatukan penomorannya nanti.
 
 Jalankan `uv run python -m pytest -q` untuk pengujian parser, metadata chunk, filter BM25, cache, dan validasi kueri.
 
 ## Status yang belum selesai
 
-- `pipeline.run` sudah mendukung B0 sampai B6. B5 memerlukan adapter terlatih, B6 memerlukan server tool saat dijalankan.
+- `pipeline.run` sudah mendukung B0 sampai B6. B5 memerlukan adapter terlatih. Jalur tool B6 dihentikan setelah A5, lihat [ADR 0005](docs/adr/0005-stop-b6-tool-tuning.md).
 - `prompts/few_shot/b1_examples.jsonl` sudah terisi (few-shot B1 v1.3).
 - `data/benchmark/` berisi dev 25, test 125, paket anotasi, qrels dev, dan qrels test yang disegel 5 Desember 2026.
 - Indeks v1 dan indeks `combined` sudah dibangun. Hash ada di `data/indexes/index_manifest.json`.
-- `artifacts/ian/adapters/b5/` berisi adapter B5 hasil fine-tuning satu epoch.
+- `artifacts/ian/adapters/b5/` berisi adapter B5 hasil fine-tuning satu epoch. Adapter ini belum unggul karena dataset 174 contoh terlalu kecil dan seragam, lihat PROGRESS bagian 2f.
 - Metrik A1, A6, dan A7 belum dihitung karena 100 query retrieval belum punya qrels.
-- Run B0 sampai B6 di dev dan test (indeks `combined`) sudah dijalankan dengan generator ollama 7B, satu seed, kecuali B5 yang tetap 1.5B. Tiga run final per konfigurasi belum.
+- Run B0 sampai B6 di dev dan test (indeks `combined`) dijalankan dengan generator ollama 7B. B4 sudah tiga seed dan memakai retry jawaban, lihat [ADR 0004](docs/adr/0004-answer-retry-b4.md). B0-B3, B6, dan B6 tanpa tool baru satu seed; seed 14 dan 15 menyusul.
+- Varian tambahan `b4_guard_ollama.yaml` (penjaga destinasi) dan `b4_listing_ollama.yaml` (prompt baca listing) sudah tersedia untuk menyerang sisa false answer dan false refusal. Belum dijalankan penuh di test.

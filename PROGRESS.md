@@ -5,7 +5,7 @@ Branch: `main`
 Commit terakhir: `1f988e8` di `main` (merge PR #8, segel qrels test).
 Catatan: seluruh perubahan kode sudah di-commit dan di-push.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. Test memakai indeks combined terpisah dari dev. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan empat penilai dan qrels dev sudah final. Qrels test 125 juga sudah disegel 5 Desember 2026. B0 sampai B6 di dev dan test sudah dijalankan dengan generator ollama 7B pada indeks combined (kecuali B5 yang tetap 1.5B). Default serving sekarang B4 tanpa verifier. Retry jawaban B4 sudah diuji tiga seed dan menurunkan false refusal tanpa menambah false answer.
+Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. Test memakai indeks combined terpisah dari dev. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan empat penilai dan qrels dev sudah final. Qrels test 125 juga sudah disegel 5 Desember 2026. B0 sampai B6 di dev dan test sudah dijalankan dengan generator ollama 7B pada indeks combined (kecuali B5 yang tetap 1.5B). Default serving sekarang B4 tanpa verifier. Retry jawaban B4 sudah diuji tiga seed dan menurunkan false refusal tanpa menambah false answer. B6 tool dihentikan setelah A5, dan B5 didiagnosis belum unggul karena dataset latih terlalu kecil.
 
 ## Ringkasan satu menit
 
@@ -145,6 +145,25 @@ Catatan:
 - Tool belum memberi keunggulan pada model 1,5B. A5 belum menunjukkan manfaat.
 - Sebelum perbaikan verifier, B6 tanpa gating hanya menjawab 18 dengan 4 false refusal. Perbaikan verifier yang menaikkan hasil, bukan tool.
 
+### Keputusan B6 setelah A5 dengan 7B
+
+A5 diulang pada test 125 dengan 7B:
+
+| Varian | Dijawab | Abstain | FR | FA | Claim support | Citation precision | Item memakai tool |
+|---|---|---|---|---|---|---|---|
+| B6 | 111 | 10 | 8 | 2 | 0,873 | 0,683 | 2 dari 125 |
+| B6-NOTOOL | 110 | 11 | 9 | 2 | 0,859 | 0,688 | 0 |
+
+Retrieval keduanya sama (MRR 0,8068). Hanya 2 soal memakai tool, total 5 panggilan `search_places`, dan selisih hasil berada dalam variasi antar run.
+
+Keputusan: **hentikan tuning tool untuk B6**. Alasannya:
+
+1. Tool hampir tidak pernah dipakai, jadi tidak ada sinyal yang cukup untuk diperbaiki.
+2. Tidak ada keunggulan yang konsisten dibanding B6-NOTOOL, sementara tool menambah latensi dan menurunkan parse rate (96,8 persen) karena format panggilan tool.
+3. Untuk laporan, B6 dilaporkan sebagai ablasi yang menunjukkan tool belum berguna pada korpus dan model ini, bukan sebagai sistem final.
+
+Kalau tool ingin dilanjutkan nanti, syaratnya harus eksplisit: dipakai di minimal 20 persen soal dan menurunkan false refusal atau false answer dibanding B6-NOTOOL di tiga seed. Tanpa itu, jalur tool ditutup.
+
 ## 2d. Variasi antar seed
 
 B0 sampai B4 dijalankan pada seed 13, 14, dan 15. Angka di bawah adalah rata-rata ± simpangan baku.
@@ -203,6 +222,34 @@ Catatan:
 - B5 tanpa verifier setara dengan B4 tanpa verifier: jumlah dijawab dan false answer sama, claim support hampir sama.
 - Citation precision B5 justru lebih rendah, 0,814 berbanding 0,900.
 - Fine-tuning pada 174 contoh silver belum memberi keunggulan. Kemungkinan penyebabnya dataset kecil, jawaban sintetis pendek, dan hanya satu epoch.
+
+### Diagnosis kenapa B5 tidak unggul
+
+Saya periksa dataset, adapter, dan hasilnya. Penyebabnya bukan kebocoran data dan bukan retrieval.
+
+1. Skala latih sangat kecil. Dataset berisi 174 contoh dari 113 artikel, satu epoch, dengan `grad_accum 8`, sehingga hanya 22 langkah optimizer. Untuk LoRA `r=8` pada model 1,5B, 22 langkah praktis belum menggeser perilaku model. Buktinya B5 tanpa verifier hampir sama dengan B4 tanpa verifier: dijawab 23,0 lawan 23,3, false answer 1,3 lawan 1,3, claim support 0,920 lawan 0,927. Adapter hampir tidak berpengaruh.
+
+2. Target latih seragam dan tidak mendidik. Dari 174 contoh, semuanya punya tepat satu klaim, semuanya berstatus `supported`, semuanya `evidence_ids [1]`, dan semuanya `verdict answered`. Adapter tidak pernah melihat contoh abstain, multi-klaim, atau pemilihan bukti di antara beberapa passage. Ini bertentangan dengan inferensi B4 yang memberi 5 sampai 19 passage dan menuntut pemilihan bukti.
+
+3. Format passage saat latih berbeda dari inferensi. Saat latih hanya ada satu passage berlabel `[1]`, sedangkan saat inferensi ada banyak passage `[1]` sampai `[n]`. Model tidak dilatih memilih passage yang benar.
+
+4. Label silver lemah. Verifikasi hanya `grounding_check` berbasis tumpang tindih kata, minimal 70 persen kata isi muncul di passage. Cara ini bisa lolos untuk jawaban yang menyalin potongan passage tanpa benar-benar menjawab, dan tidak ada pemeriksaan manusia.
+
+5. Tidak ada data validasi dan tidak ada jadwal learning rate. Latihan berhenti setelah satu epoch tanpa memantau held-out loss, jadi tidak ada cara mengetahui kapan harus berhenti atau apakah model membaik.
+
+6. Tidak ada kebocoran. `source_doc_id` dataset latih tidak beririsan dengan test, dev, maupun draft 150 (overlap 0). Jadi hasil buruk bukan karena data uji bocor ke latih, melainkan karena data latih terlalu sedikit dan terlalu seragam.
+
+7. Jawaban adapter menjadi pendek sehingga bertabrakan dengan verifier. B5 dengan verifier jatuh ke dijawab 12,7 dan false refusal 10,7 karena jawaban seperti "Timor Timur" ditandai unknown oleh verifier 1,5B. Ini efek samping gaya jawaban, bukan kemampuan yang meningkat.
+
+Arah perbaikan kalau B5 dilanjutkan:
+
+- Perbesar data ke sekitar 1.000 sampai 2.000 contoh, minimal tiga epoch, dengan data validasi dan early stopping.
+- Sertakan banyak passage per prompt dan variasikan `evidence_ids`, bukan selalu `[1]`.
+- Sertakan contoh abstain dan contoh klaim unknown supaya model belajar menolak.
+- Ganti verifikasi kata dengan pemeriksaan entailment atau spot-check manusia.
+- Perbaiki verifier untuk jawaban pendek, atau latih ulang tanpa verifier lebih dulu.
+
+Kalau waktu tidak memungkinkan, B5 lebih jujur dilaporkan sebagai hasil negatif: adapter pada 174 contoh silver tidak mengubah performa dibanding model dasar.
 
 ## 2g. A2: strategi retrieval pada chunk fixed
 
@@ -411,10 +458,12 @@ Urutan 1 sampai 2 hari:
 
 1. (Selesai) Ian dan Jim mengisi paket anotasi test, lalu Nad mengadjudikasi dan menyegel qrels test 5 Desember 2026.
 2. (Selesai) B0 sampai B6 dijalankan pada dev dan test dengan generator ollama 7B (kecuali B5), lalu dihitung metriknya terhadap qrels tersegel. Lihat bagian 2j.
-3. A5 dengan 7B sudah dijalankan: tool belum memberi keunggulan, jadi putuskan lanjut tuning tool atau hentikan.
+3. (Selesai) A5 dengan 7B sudah dijalankan: tool hampir tidak dipakai dan tidak memberi keunggulan. B6 tool dihentikan, lihat bagian 2c.
 4. (Selesai) Retry jawaban B4 diuji tiga seed dan menurunkan false refusal dari 8,7 ke 4,7 tanpa menambah false answer. Lihat bagian 2k. Pertahankan retry.
 5. Ulangi run final dengan tiga seed untuk B0-B3 dan B6 (seed 14 dan 15 belum). B4 sudah tiga seed.
-6. Ian memutuskan retry B4: sudah diputuskan dipertahankan, lihat bagian 2k.
+6. (Selesai) Diagnosis B5: dataset 174 contoh, 22 langkah optimizer, target seragam. Lihat bagian 2f. Tinggal keputusan lanjut atau lapor sebagai hasil negatif.
+7. (Selesai) Metrik temporal dan precision/recall abstain sudah ditambahkan dan dihitung ulang untuk semua run.
+8. Tulis draf laporan dengan angka yang sudah ada, tandai mana yang satu seed dan mana yang tiga seed.
 
 Minggu berikutnya:
 

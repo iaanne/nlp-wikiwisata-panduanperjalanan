@@ -31,6 +31,15 @@ def test_ollama_variants_declare_ollama_backend() -> None:
         assert str(config["model"].get("backend")) == "ollama", path.name
 
 
+def test_answer_retry_is_per_config() -> None:
+    retry = load_config(EXPERIMENTS / "b4_combined_ollama.yaml")
+    noretry = load_config(EXPERIMENTS / "b4_combined_noretry_ollama.yaml")
+    plain = load_config(EXPERIMENTS / "b4_planner_verifier.yaml")
+    assert retry["verification"]["answer_retry"] is True
+    assert noretry["verification"]["answer_retry"] is False
+    assert plain["verification"].get("answer_retry", False) is False
+
+
 def test_b2_and_b3_reuse_b1_prompt() -> None:
     b1 = load_config(EXPERIMENTS / "b1_structured_abstain.yaml")
     b2 = load_config(EXPERIMENTS / "b2_retrieval_variant.yaml")

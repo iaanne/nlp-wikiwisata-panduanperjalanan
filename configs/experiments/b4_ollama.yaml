@@ -9,3 +9,5 @@ decoding:
   max_new_tokens: 1024
 retrieval:
   reranker_device: cpu
+verification:
+  answer_retry: true

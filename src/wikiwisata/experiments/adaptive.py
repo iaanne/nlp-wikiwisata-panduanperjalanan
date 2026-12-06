@@ -202,6 +202,88 @@ def _forced_abstain(
     }
 
 
+def _supported_claims(parsed: dict[str, Any] | None) -> list[dict[str, Any]]:
+    if not isinstance(parsed, dict):
+        return []
+    return [
+        claim
+        for claim in parsed.get("claims", [])
+        if isinstance(claim, dict) and claim.get("status") == "supported"
+    ]
+
+
+def _needs_answer_retry(parsed: dict[str, Any] | None) -> bool:
+    """Ulangi jawaban bila gagal parse, abstain, atau menjawab tanpa klaim didukung."""
+    if parsed is None:
+        return True
+    if parsed.get("verdict") == "abstain":
+        return True
+    return parsed.get("verdict") == "answered" and not _supported_claims(parsed)
+
+
+def _answer_attempt(
+    item: dict[str, Any],
+    passages: list[Any],
+    passages_text: str,
+    config: dict[str, Any],
+    seed: int,
+    config_id: str,
+    prompt_id: str,
+    prompt_version: str,
+    repair_template: str,
+    tool_calls: list[dict[str, Any]],
+    tool_results_text: str,
+    extra_instruction: str = "",
+) -> dict[str, Any]:
+    """Satu percobaan jawab: generate, parse, normalisasi, verifikasi."""
+    answer_template = read_prompt(PROMPTS_DIR, prompt_id)
+    answer_prompt = _fill(
+        answer_template,
+        {
+            "question": item.get("question", ""),
+            "travel_date": item.get("travel_date", ""),
+            "passages": passages_text,
+            "tool_results": tool_results_text or "(tidak ada)",
+        },
+    )
+    if extra_instruction:
+        answer_prompt = answer_prompt + "\n\n" + extra_instruction
+    answer_generation = generate(answer_prompt, config, seed=seed)
+    parsed, normalized, parse_error, repair_generation, repair_error = _parse_answer(
+        answer_generation.text, config, seed, repair_template
+    )
+    citations_dropped: list[str] = []
+    claims_downgraded = 0
+    verifier_generation = None
+    if parsed is not None:
+        parsed["meta"]["config_id"] = config_id
+        parsed["meta"]["prompt_id"] = prompt_id
+        parsed["meta"]["prompt_version"] = prompt_version
+        parsed["tool_calls"] = tool_calls
+        parsed, citations_dropped = normalize_citations(parsed, passages)
+        parsed, first_downgrade = normalize_evidence(parsed, passages)
+        if config.get("verification", {}).get("enabled", True):
+            parsed, verifier_generation = _verify_claims(
+                str(item.get("question", "")), parsed, passages_text, config, seed
+            )
+            parsed, second_downgrade = normalize_evidence(parsed, passages)
+            claims_downgraded = first_downgrade + second_downgrade
+        else:
+            claims_downgraded = first_downgrade
+        parsed = ensure_citations(parsed, passages)
+    return {
+        "parsed": parsed,
+        "normalized": normalized,
+        "parse_error": parse_error,
+        "answer_generation": answer_generation,
+        "repair_generation": repair_generation,
+        "repair_error": repair_error,
+        "verifier_generation": verifier_generation,
+        "citations_dropped": citations_dropped,
+        "claims_downgraded": claims_downgraded,
+    }
+
+
 def run_item(
     item: dict[str, Any],
     config: dict[str, Any],
@@ -262,6 +344,7 @@ def run_item(
     tool_generations: list[Generation] = []
     citations_dropped: list[str] = []
     claims_downgraded = 0
+    answer_retry = False
     forced_abstain = False
     abstain_cause = None
     verification_enabled = bool(
@@ -288,55 +371,67 @@ def run_item(
                 config,
                 seed,
             )
-        answer_template = read_prompt(PROMPTS_DIR, prompt_id)
-        answer_prompt = _fill(
-            answer_template,
-            {
-                "question": question,
-                "travel_date": item.get("travel_date", ""),
-                "passages": passages_text,
-                "tool_results": tool_results_text or "(tidak ada)",
-            },
+        attempt = _answer_attempt(
+            item,
+            passages,
+            passages_text,
+            config,
+            seed,
+            config_id,
+            prompt_id,
+            prompt_version,
+            repair_template,
+            tool_calls,
+            tool_results_text,
         )
-        answer_generation = generate(answer_prompt, config, seed=seed)
-        (
-            parsed,
-            normalized,
-            parse_error,
-            repair_generation,
-            repair_error,
-        ) = _parse_answer(
-            answer_generation.text, config, seed, repair_template
+        answer_retry_enabled = bool(
+            config.get("verification", {}).get("answer_retry", False)
         )
+        if answer_retry_enabled and _needs_answer_retry(attempt["parsed"]):
+            nudge = (
+                "Passage di atas kemungkinan memuat jawaban. Jangan abstain bila "
+                "ada passage relevan. Tulis klaim yang didukung passage dan isi "
+                "evidence_ids dengan nomor passage. Bagian yang benar-benar tidak "
+                "ada boleh berstatus unknown, tetapi jawab bagian yang ada."
+            )
+            retry_attempt = _answer_attempt(
+                item,
+                passages,
+                passages_text,
+                config,
+                seed,
+                config_id,
+                prompt_id,
+                prompt_version,
+                repair_template,
+                tool_calls,
+                tool_results_text,
+                extra_instruction=nudge,
+            )
+            if len(_supported_claims(retry_attempt["parsed"])) > len(
+                _supported_claims(attempt["parsed"])
+            ):
+                attempt = retry_attempt
+                answer_retry = True
 
-        if parsed is not None:
-            parsed["meta"]["config_id"] = config_id
-            parsed["meta"]["prompt_id"] = prompt_id
-            parsed["meta"]["prompt_version"] = prompt_version
-            parsed["tool_calls"] = tool_calls
-            parsed, citations_dropped = normalize_citations(parsed, passages)
-            parsed, first_downgrade = normalize_evidence(parsed, passages)
-            if verification_enabled:
-                parsed, verifier_generation = _verify_claims(
-                    question, parsed, passages_text, config, seed
-                )
-                parsed, second_downgrade = normalize_evidence(parsed, passages)
-                claims_downgraded = first_downgrade + second_downgrade
-            else:
-                claims_downgraded = first_downgrade
-            parsed = ensure_citations(parsed, passages)
+        parsed = attempt["parsed"]
+        normalized = attempt["normalized"]
+        parse_error = attempt["parse_error"]
+        answer_generation = attempt["answer_generation"]
+        repair_generation = attempt["repair_generation"]
+        repair_error = attempt["repair_error"]
+        verifier_generation = attempt["verifier_generation"]
+        citations_dropped = attempt["citations_dropped"]
+        claims_downgraded = attempt["claims_downgraded"]
 
-            supported = [
-                claim
-                for claim in parsed.get("claims", [])
-                if claim.get("status") == "supported"
-            ]
-            if parsed.get("verdict") == "answered" and not supported:
-                parsed["verdict"] = "abstain"
-                parsed["abstain_reason"] = (
-                    "Tidak ada klaim yang didukung passage."
-                )
-                abstain_cause = "no_supported_claims"
+        if (
+            parsed is not None
+            and parsed.get("verdict") == "answered"
+            and not _supported_claims(parsed)
+        ):
+            parsed["verdict"] = "abstain"
+            parsed["abstain_reason"] = "Tidak ada klaim yang didukung passage."
+            abstain_cause = "no_supported_claims"
 
     generations = [planner_generation, *evidence_generations, *tool_generations]
     if answer_generation is not None:
@@ -381,6 +476,7 @@ def run_item(
         "forced_abstain": forced_abstain,
         "abstain_cause": abstain_cause,
         "retry_count": retry_count,
+        "answer_retry": answer_retry,
         "tool_calls": tool_calls,
         "sub_questions": sub_questions,
         "planner_raw": planner_generation.text,

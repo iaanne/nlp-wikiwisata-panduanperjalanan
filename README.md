@@ -2,7 +2,7 @@
 
 Asisten rencana perjalanan berbasis RAG dengan tujuh konfigurasi pembanding B0 sampai B6.
 
-Status: B0/B1 sudah jalan end-to-end di smoke set. Korpus 300+ dokumen dan retrieval sudah tersedia. B2-B6, evaluasi, dan serving belum diimplementasikan.
+Status: B0 sampai B4 sudah jalan end-to-end di smoke dan dev. Korpus 300+ dokumen, tiga strategi chunk, dan retrieval sudah tersedia. Evaluasi jawaban dan serving (API/UI) sudah ada lewat PR #2. B5 dan B6 sudah di-smoke tetapi belum menunjukkan keunggulan.
 
 ## Peta pemilik
 
@@ -186,8 +186,10 @@ Jalankan `uv run python -m pytest -q` untuk pengujian parser, metadata chunk, fi
 
 ## Status yang belum selesai
 
-- `pipeline.run` baru mendukung B0/B1. B2 sampai B6 masih stub.
-- `prompts/few_shot/b1_examples.jsonl` belum diisi.
-- `data/benchmark/` baru berisi 15 pertanyaan smoke. Dev, test, dan qrels belum ada.
-- Indeks v1 sudah dibangun. Hash ada di `data/indexes/index_manifest.json`.
-- `artifacts/ian/adapters/` belum berisi adapter B5.
+- `pipeline.run` sudah mendukung B0 sampai B6. B5 memerlukan adapter terlatih, B6 memerlukan server tool saat dijalankan.
+- `prompts/few_shot/b1_examples.jsonl` sudah terisi (few-shot B1 v1.3).
+- `data/benchmark/` berisi dev 25, test 125, paket anotasi, qrels dev, dan qrels test yang disegel 5 Desember 2026.
+- Indeks v1 dan indeks `combined` sudah dibangun. Hash ada di `data/indexes/index_manifest.json`.
+- `artifacts/ian/adapters/b5/` berisi adapter B5 hasil fine-tuning satu epoch.
+- Metrik A1, A6, dan A7 belum dihitung karena 100 query retrieval belum punya qrels.
+- Run B2 sampai B4 di test 125 (indeks `combined`) sudah dijalankan dengan generator ollama 7B, satu seed. Tiga run final per konfigurasi belum.

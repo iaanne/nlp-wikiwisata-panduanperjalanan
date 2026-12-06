@@ -1,11 +1,11 @@
 # Progress Proyek Wikiwisata
 
-Tanggal: 29 November 2026
+Tanggal: 5 Desember 2026
 Branch: `main`
-Commit terakhir: `669bc0e` di `main`, sebelum pembaruan dokumen ini.
+Commit terakhir: `1f988e8` di `main` (merge PR #8, segel qrels test).
 Catatan: seluruh perubahan kode sudah di-commit dan di-push.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. Test memakai indeks combined terpisah dari dev. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan empat penilai dan qrels dev sudah final. Default serving sekarang B4 tanpa verifier.
+Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. Test memakai indeks combined terpisah dari dev. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan empat penilai dan qrels dev sudah final. Qrels test 125 juga sudah disegel 5 Desember 2026. B2 sampai B4 di test sudah dijalankan dengan generator ollama 7B pada indeks combined. Default serving sekarang B4 tanpa verifier.
 
 ## Ringkasan satu menit
 
@@ -19,7 +19,7 @@ Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API da
 
 ## Apakah cukup untuk minggu ini?
 
-Cukup untuk demo alur sistem. Belum cukup untuk evaluasi final karena qrels belum ada.
+Cukup untuk demo alur sistem. Belum cukup untuk evaluasi final karena run B2 sampai B4 di test belum dijalankan.
 Qrels adalah daftar penilaian relevansi bukti per pertanyaan, dipakai untuk menghitung metrik.
 
 | Target | Status | Keterangan |
@@ -31,7 +31,7 @@ Qrels adalah daftar penilaian relevansi bukti per pertanyaan, dipakai untuk meng
 | Korpus 300+ dokumen | ✅ | 321 snapshot, 320 judul unik |
 | Indeks v1 dan hash | ✅ | Tiga strategi chunk, hash tersimpan |
 | 100 query retrieval | ✅ | Untuk A1/A2, bukan benchmark final |
-| 150 pertanyaan benchmark + qrels | 🟡 | Qrels dev final. Test 125 final, paket 625 baris, qrels test belum |
+| 150 pertanyaan benchmark + qrels | ✅ | Qrels dev final. Test 125 disegel 5 Des 2026 (625 baris, hash `e4c03817`) |
 | B5 dan B6 | ⚠️ | B5 dan B6 sudah di-smoke dev, keduanya belum menunjukkan keunggulan |
 | A3 dengan label klaim | ❌ | Saklar verifier ada, label belum |
 | API, UI, red team | ✅ | PR #2 sudah merged |
@@ -246,6 +246,36 @@ Konsekuensi: kondisi dev dan test berbeda. Ini harus ditulis sebagai batasan di 
 
 Paket anotasi test memakai `annotation_packet_test.evidence.jsonl` berisi 625 baris, 5 kandidat per pertanyaan. Anotator: Ian dan Jimly.
 
+## 2j. Test B2-B4 dengan generator ollama 7B
+
+Setelah qrels test disegel, B2, B3, dan B4 dijalankan pada test 125 dengan indeks `combined` dan generator `qwen2.5:7b-instruct-q4_K_M` lewat ollama. Backend ollama dan opsi terkait ditulis di `src/wikiwisata/experiments/generate.py`; config di `configs/experiments/*_ollama.yaml`. Karena VRAM 6 GB tidak cukup untuk model ollama bersama reranker, reranker B3/B4 dijalankan di CPU (`retrieval.reranker_device: cpu`).
+
+Tabel jawaban (test 125, seed 13):
+
+| Config | Parse | Dijawab | Abstain | False refusal | False answer | Evidence recall | Citation precision | Claim support |
+|---|---|---|---|---|---|---|---|---|
+| B2 | 99,2% | 116 | 8 | 4 | 3 | 0.715 | 0.746 | 0.784 |
+| B3 | 98,4% | 118 | 5 | 2 | 4 | 0.775 | 0.809 | 0.894 |
+| B4 | 99,2% | 114 | 10 | 5 | 2 | 0.791 | 0.708 | 0.899 |
+
+Metrik retrieval pada 119 soal yang punya passage relevan:
+
+| Config | MRR | Recall@5 | nDCG@5 | Recall@10 | nDCG@10 |
+|---|---|---|---|---|---|
+| B2 | 0.7913 | 0.7150 | 0.7045 | 0.7150 | 0.7045 |
+| B3 | 0.8746 | 0.7752 | 0.7849 | 0.7752 | 0.7849 |
+| B4 | 0.8065 | 0.7395 | 0.7206 | 0.7829 | 0.7397 |
+
+Catatan:
+
+- B3 paling seimbang: retrieval terbaik dan grounding kuat dengan false refusal rendah.
+- B4 paling sedikit false answer dan claim support tertinggi, tetapi paling banyak abstain dan false refusal. Pola ini sama seperti dev: verifier 7B masih cenderung terlalu hati-hati.
+- B2 paling lemah, sesuai dugaan karena tanpa hybrid dan reranker.
+- Generator 7B menaikkan claim support dibanding 1.5B pada dev (B2 0.500 menjadi 0.864), tetapi di test nilainya 0.784 sampai 0.899 bergantung config.
+- Parse rate di bawah 100 persen karena sebagian JSON menyentuh batas 1024 token.
+
+Angka mentah ada di `artifacts/ian/runs/<run_id>/answer_metrics.json`, metrik retrieval di `artifacts/ian/eval/`.
+
 ## 3. Temuan penting
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.
@@ -281,12 +311,12 @@ Paket anotasi test memakai `annotation_packet_test.evidence.jsonl` berisi 625 ba
 | A1 | Fixed vs section vs listing | ✅ 300 raw run, ❌ metrik |
 | A2 | Dense vs BM25 vs hybrid vs rerank | ✅ 400 raw run, ❌ metrik |
 | A3 | Verifier vs no verifier | ✅ smoke, efek grounding kecil |
-| A4 | Adapter vs no adapter | ❌ belum |
-| A5 | Tool vs no tool | ❌ belum |
+| A4 | Adapter vs no adapter | ✅ dev, adapter setara B4 tanpa verifier |
+| A5 | Tool vs no tool | ✅ smoke dev, tool belum unggul |
 | A6 | Fixed vs adaptive retrieval | ✅ 200 raw run, ❌ metrik |
 | A7 | 2 budget konteks | ✅ 200 raw run, ❌ metrik |
 
-Raw run sudah ada. Metrik belum bisa dihitung karena qrels belum ada.
+Raw run sudah ada. Metrik A1, A6, dan A7 belum bisa dihitung karena 100 query retrieval itu belum punya qrels. A2 di test sudah bisa dihitung terhadap qrels tersegel.
 
 ## 6. Yang belum selesai
 
@@ -310,9 +340,9 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 - Distribusi label final: 85 nol, 11 satu, 21 dua.
 - Tujuh pertanyaan belum punya label 2: q031, q038, q048, q088, q092, q093, dan q097. q097 semua chunk bernilai 0. Perlu dicek apakah paket kandidat kurang atau pertanyaannya memang tidak bisa dijawab.
 - Nad memberi 12 label 2, sedangkan Ian dan Jim masing-masing 25. Batas antara label 1 dan label 2 perlu disamakan.
-- Test 125 sudah final di `test.jsonl`, dengan jawaban acuan terkunci dan paket anotasi `annotation_packet_test.evidence.jsonl` berisi 625 baris, 5 kandidat per pertanyaan. Qrels test belum ada dan anotasi belum dimulai.
-- 64 dari 125 pertanyaan test memakai fakta listing yang tidak ada di chunk `fixed`. Kalau B2/B3 tetap memakai `fixed`, pertanyaan itu tidak akan pernah menemukan bukti. Sebelum anotasi, unit indeks harus diputuskan.
-- Hash `questions_150.draft.jsonl` (6d9c8c) tidak cocok dengan `question_sha256` di `split.json` (2a8e56). Hash dev dan packet sudah cocok.
+- Test 125 sudah final di `test.jsonl`, dengan jawaban acuan terkunci dan paket anotasi `annotation_packet_test.evidence.jsonl` berisi 625 baris, 5 kandidat per pertanyaan. Anotasi test oleh Ian dan Jim sudah selesai diadjudikasi dan qrels disegel 5 Desember 2026.
+- 64 dari 125 pertanyaan test memakai fakta listing yang tidak ada di chunk `fixed`. Kalau B2/B3 tetap memakai `fixed`, pertanyaan itu tidak akan pernah menemukan bukti. Unit indeks sudah diputuskan: test memakai indeks `combined`.
+- Hash `questions_150.draft.jsonl` (6d9c8c) sudah cocok dengan `question_sha256` di `split.json`. Hash dev, test, dan packet juga cocok.
 - Dev tidak punya slice temporal: 20 mudah, 2 multi-hop, 0 temporal, 3 tanpa bukti.
 - Kandidat qrels memakai chunk listing, sedangkan B2/B3 memakai chunk fixed. Granularitas harus disamakan.
 - Label blind ada di `data/annotations/blind/` yang masuk `.gitignore`, dan salinan di root juga belum diarsipkan di Git.
@@ -333,10 +363,11 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 
 Urutan 1 sampai 2 hari:
 
-1. Ian dan Jimly mengisi paket anotasi test 625 baris. Setelah itu adjudikasi dan penyegelan qrels test oleh Nad.
-2. Ian memutuskan arah B6 setelah A5: lanjut tuning tool atau hentikan.
-3. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
-4. Ian memperbaiki false refusal B4 dan menguji pada dev 25 setelah qrels ada.
+1. (Selesai) Ian dan Jim mengisi paket anotasi test, lalu Nad mengadjudikasi dan menyegel qrels test 5 Desember 2026.
+2. (Selesai) B2 sampai B4 dijalankan pada test 125 dengan indeks `combined` dan generator ollama 7B, lalu dihitung metriknya terhadap qrels tersegel. Lihat bagian 2j.
+3. Ian memutuskan arah B6 setelah A5: lanjut tuning tool atau hentikan.
+4. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
+5. Ian memperbaiki false refusal B4 dan menguji pada dev 25 setelah qrels ada.
 
 Minggu berikutnya:
 
@@ -351,7 +382,7 @@ Minggu berikutnya:
 |---|---|---|
 | B4 false refusal 3 dari 13 | Pertanyaan yang bisa dijawab ikut ditolak | Perbaiki evidence checker atau pakai model lebih besar |
 | Satu jawaban tanpa bukti | Sistem menjawab hal yang tidak ada di korpus | Tambah uji abstain pada dev |
-| Qrels dev belum tuntas | Metrik dev belum final | Selesaikan tiga adjudikasi dan cek tujuh pertanyaan tanpa label 2 |
+| q067/q095 no_evidence berlabel 1 | Slice no_evidence menilai soal yang sebenarnya punya bukti | Turunkan label 1 ke 0 atau keluarkan dari no_evidence |
 | Test fixed lawan listing | 64 pertanyaan tidak bisa dijawab dengan indeks fixed | Test memakai indeks combined terpisah |
 | Dev dan test beda indeks | Angka dev dan test tidak sepenuhnya setara | Tulis sebagai batasan, dan jangan tuning ulang di test |
 | Retry tidak efektif | Token dan latensi terbuang | Hapus atau rancang ulang |
@@ -372,7 +403,7 @@ Minggu berikutnya:
 | A3 dengan klaim terlabel | ❌ | Butuh anotasi claim |
 | B5 QLoRA | ✅ | Adapter dilatih, hasil setara B4 tanpa verifier |
 
-Qrels dev sudah final. Test 125 sudah final dengan paket 625 baris, dan test akan memakai indeks combined. Qrels test belum ada. Dev juga tidak punya pertanyaan temporal.
+Qrels dev sudah final. Test 125 sudah final dengan paket 625 baris, dan test memakai indeks combined. Qrels test sudah disegel 5 Desember 2026. Dev juga tidak punya pertanyaan temporal.
 
 ## 10. Bahan slide
 

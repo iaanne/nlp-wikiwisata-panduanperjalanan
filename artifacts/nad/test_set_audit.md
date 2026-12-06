@@ -1,8 +1,10 @@
 # Audit test set 125
 
 Tanggal: 2026-11-30
-Status: pertanyaan, jawaban acuan, dan paket anotasi sudah dibangun.
-Qrels test belum bisa disegel karena menunggu empat anotasi blind.
+Status: pertanyaan, jawaban acuan, paket anotasi, dan qrels test sudah disegel.
+Qrels test disegel 5 Desember 2026 setelah adjudikasi dua penilai (Ian dan Jim),
+dengan 0 beda label dan 0 gap. Lihat `qrels_review_13_25.md` untuk keputusan
+segelnnya.
 
 ## Yang sudah ada
 

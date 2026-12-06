@@ -26,7 +26,7 @@ Dev (sudah dibekukan):
 - `qrels_dev.jsonl`: qrels dev hasil adjudikasi empat penilai.
 - `pilot_10/`: pilot anotasi. Label AI di sana bukan anotasi manusia blind.
 
-Test (pertanyaan, jawaban, dan paket kandidat siap; qrels belum disegel):
+Test (pertanyaan, jawaban, paket kandidat, dan qrels sudah disegel):
 
 - `test.jsonl`: 125 pertanyaan test dengan skema yang sama seperti dev.
 - `test_reference_answers.locked.jsonl`: jawaban acuan dan chunk bukti;
@@ -40,17 +40,27 @@ Test (pertanyaan, jawaban, dan paket kandidat siap; qrels belum disegel):
   (chunk bukti + 3 chunk dokumen + 1 pengalih). Dipakai bila indeks final
   menggabungkan `fixed`, `listing`, dan `section`. Dibangun dengan
   `python scripts/build_test_packet_evidence.py`.
-- `qrels_test.locked.jsonl`: belum ada. Harus dihasilkan dari adjudikasi,
-  lalu disegel dengan `scripts/seal_test_qrels.py --publish`.
+- `qrels_test.locked.jsonl`: sudah ada, 625 baris, disegel 5 Desember 2026
+  dengan `scripts/seal_test_qrels.py --publish`. Tidak dilacak git, hash-nya
+  dicatat di `split.json` (`e4c03817…52895a8d2`). Isinya identik dengan
+  `qrels_test.adjudicated.jsonl` yang di-commit, jadi hash-nya bisa dicek.
+- `qrels_test.adjudicated.jsonl`: salinan qrels test hasil adjudikasi yang
+  disimpan di git. Hash-nya sama dengan `qrels_test.locked.jsonl`.
 - `split.json` mencatat hash pertanyaan, jawaban, dan kedua paket test, serta
-  komposisi slice: 90 easy, 14 multi_hop, 18 temporal_conflict, 3 no_evidence.
+  komposisi slice: 86 easy, 14 multi_hop, 17 temporal_conflict, 8 no_evidence.
+
+Riwayat adjudikasi test ada di `data/annotations/adjudication_log.jsonl` dan
+`data/annotations/kappa_per_slice.csv`.
 
 Catatan kelayakan: 64 pertanyaan test memakai fakta listing yang tidak ada di
 chunk `fixed`. Selama B2/B3 memakai `retrieval.chunking: fixed`, pertanyaan itu
 tidak bisa dijawab dari passage yang diambil. Lihat
-`artifacts/nad/test_set_audit.md` untuk pilihan perbaikannya. Paket resmi
-`annotation_packet_test.jsonl` juga hanya memuat chunk `fixed`, sehingga
-pertanyaan listing tersebut tidak akan punya kandidat berlabel 2.
+`artifacts/nad/test_set_audit.md` untuk pilihan perbaikannya. Karena itu test
+memakai indeks `combined` (fixed + listing + section), sedangkan dev tetap
+`fixed`, dan anotasi test memakai `annotation_packet_test.evidence.jsonl`.
+
+Metrik BM25 test pertama ada di `artifacts/nad/metrics_bm25-test-sealed.csv`
+(`all` MRR 0.2768, nDCG@10 0.1797 pada 119 soal yang punya passage relevan).
 
 Draf lain:
 

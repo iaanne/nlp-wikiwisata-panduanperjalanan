@@ -51,6 +51,7 @@ class Retriever:
         embedding_model_revision: str | None = None,
         dense_vectors: Any = None,
         reranker_model: str | None = None,
+        reranker_device: str | None = None,
         cache_path: str | Path = "data/retrieval_cache.jsonl",
     ) -> None:
         self.chunks = chunks
@@ -58,6 +59,7 @@ class Retriever:
         self.embedding_model_revision = embedding_model_revision
         self.dense_vectors = dense_vectors
         self.reranker_model = reranker_model
+        self.reranker_device = reranker_device
         self.cache_path = Path(cache_path)
         self._encoder = None
         self._reranker = None
@@ -93,7 +95,12 @@ class Retriever:
             if not self.reranker_model:
                 raise ValueError("Set a reranker_model before requesting reranking.")
             if self._reranker is None:
-                self._reranker = CrossEncoder(self.reranker_model)
+                if self.reranker_device:
+                    self._reranker = CrossEncoder(
+                        self.reranker_model, device=self.reranker_device
+                    )
+                else:
+                    self._reranker = CrossEncoder(self.reranker_model)
             return self._reranker
         if self._encoder is None:
             model_options = (

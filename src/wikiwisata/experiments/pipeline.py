@@ -211,6 +211,7 @@ def _retriever_for_config(config: dict[str, Any]):
             if retrieval.get("backend") == "hybrid_rerank"
             else None
         ),
+        reranker_device=retrieval.get("reranker_device"),
     )
 
 

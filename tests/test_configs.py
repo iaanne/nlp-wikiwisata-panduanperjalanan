@@ -14,8 +14,21 @@ def test_all_experiments_share_base_model() -> None:
         load_config(path)
         for path in sorted(EXPERIMENTS.glob("b*.yaml"))
     ]
-    model_ids = {config["model"]["id"] for config in configs}
+    core = [
+        config
+        for config in configs
+        if str(config["model"].get("backend", "transformers")) == "transformers"
+    ]
+    model_ids = {config["model"]["id"] for config in core}
     assert len(model_ids) == 1
+
+
+def test_ollama_variants_declare_ollama_backend() -> None:
+    variants = sorted(EXPERIMENTS.glob("b*_ollama.yaml"))
+    assert variants, "Varian ollama tidak ditemukan"
+    for path in variants:
+        config = load_config(path)
+        assert str(config["model"].get("backend")) == "ollama", path.name
 
 
 def test_b2_and_b3_reuse_b1_prompt() -> None:

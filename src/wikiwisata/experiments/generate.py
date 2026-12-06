@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import time
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -60,12 +62,87 @@ def load_model(config: dict[str, Any]):
     return _MODEL_CACHE[key]
 
 
+def _ollama_options(config: dict[str, Any], seed: int) -> dict[str, Any]:
+    decoding = config.get("decoding", {})
+    budget = config.get("budget", {})
+    return {
+        "temperature": float(decoding.get("temperature", 0.2)),
+        "top_p": float(decoding.get("top_p", 0.95)),
+        "num_predict": int(decoding.get("max_new_tokens", 512)),
+        "num_ctx": int(budget.get("max_context_tokens", 4096)),
+        "seed": int(seed),
+    }
+
+
+def _ollama_generate(
+    prompt: str,
+    config: dict[str, Any],
+    seed: int,
+) -> Generation:
+    """Hasilkan teks lewat server ollama, untuk model kuantisasi besar."""
+    model_id = str(config["model"]["id"])
+    base_url = str(config.get("model", {}).get("ollama_url", "http://localhost:11434"))
+    timeout = float(config.get("budget", {}).get("timeout_seconds", 120))
+    payload = {
+        "model": model_id,
+        "messages": [{"role": "user", "content": prompt}],
+        "stream": False,
+        "options": _ollama_options(config, seed),
+    }
+    if str(config.get("model", {}).get("ollama_format", "")).lower() == "json":
+        payload["format"] = "json"
+    url = base_url.rstrip("/") + "/api/chat"
+
+    attempts = 3
+    started = time.perf_counter()
+    data: dict[str, Any] | None = None
+    last_error: Exception | None = None
+    for attempt in range(attempts):
+        body = dict(payload)
+        if attempt == attempts - 1:
+            body.pop("format", None)
+        request = urllib.request.Request(
+            url,
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as error:
+            if error.code < 500:
+                raise
+            last_error = error
+            time.sleep(2.0 * (attempt + 1))
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            last_error = error
+            time.sleep(2.0 * (attempt + 1))
+    if data is None:
+        raise RuntimeError(
+            f"ollama gagal setelah {attempts} percobaan: {last_error}"
+        ) from last_error
+    latency_ms = (time.perf_counter() - started) * 1000
+
+    text = str(data.get("message", {}).get("content", "")).strip()
+    return Generation(
+        text=text,
+        prompt_tokens=int(data.get("prompt_eval_count", 0)),
+        output_tokens=int(data.get("eval_count", 0)),
+        latency_ms=round(latency_ms, 1),
+    )
+
+
 def generate(
     prompt: str,
     config: dict[str, Any],
     seed: int | None = None,
 ) -> Generation:
     """Hasilkan teks dari prompt dan catat token serta latensi."""
+    seed_value = int(seed if seed is not None else config.get("seed", 13))
+    if str(config.get("model", {}).get("backend", "transformers")) == "ollama":
+        return _ollama_generate(prompt, config, seed_value)
+
     tokenizer, model = load_model(config)
 
     messages = [{"role": "user", "content": prompt}]

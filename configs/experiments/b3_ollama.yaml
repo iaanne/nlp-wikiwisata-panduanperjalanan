@@ -1,0 +1,9 @@
+id: B3
+name: hybrid_rag_ollama
+extends: b3_metadata_filtered.yaml
+model:
+  id: qwen2.5:7b-instruct-q4_K_M
+  backend: ollama
+  ollama_format: json
+decoding:
+  max_new_tokens: 1024

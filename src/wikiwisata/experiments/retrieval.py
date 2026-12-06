@@ -19,9 +19,13 @@ PIPELINE_CONFIG = REPO_ROOT / "configs/pipeline.yaml"
 _RETRIEVER_CACHE: dict[tuple[str, str | None], Retriever] = {}
 
 
-def load_retriever(strategy: str, reranker_model: str | None = None) -> Retriever:
+def load_retriever(
+    strategy: str,
+    reranker_model: str | None = None,
+    reranker_device: str | None = None,
+) -> Retriever:
     """Muat indeks dari disk dan periksa hash-nya."""
-    cache_key = (strategy, reranker_model)
+    cache_key = (strategy, reranker_model, reranker_device)
     if cache_key in _RETRIEVER_CACHE:
         return _RETRIEVER_CACHE[cache_key]
 
@@ -45,6 +49,7 @@ def load_retriever(strategy: str, reranker_model: str | None = None) -> Retrieve
         embedding_model_revision=metadata.get("embedding_model_revision"),
         dense_vectors=vectors,
         reranker_model=reranker_model,
+        reranker_device=reranker_device,
         cache_path=CACHE_PATH,
     )
     if retriever.index_hash() != metadata["index_hash"]:

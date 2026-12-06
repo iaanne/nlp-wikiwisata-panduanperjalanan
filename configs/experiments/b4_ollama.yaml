@@ -7,3 +7,5 @@ model:
   ollama_format: json
 decoding:
   max_new_tokens: 1024
+retrieval:
+  reranker_device: cpu

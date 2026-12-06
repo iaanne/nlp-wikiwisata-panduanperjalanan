@@ -1,0 +1,5 @@
+id: B4G
+name: b4_planner_verifier_combined_ollama_guard
+extends: b4_combined_ollama.yaml
+abstain:
+  destination_guard: true

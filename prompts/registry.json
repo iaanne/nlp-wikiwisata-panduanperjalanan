@@ -32,6 +32,16 @@
       "sha256": "75c840ce9773f5319d934c15a1120fa9134f2543b3eaa217aff18b08a6c2d370"
     },
     {
+      "id": "b4_answer_listing",
+      "version": "1.4.0",
+      "file": "system/b4_answer_v1.4.txt",
+      "created_at": "2026-12-07",
+      "author": "ian",
+      "change_note": "panduan membaca field listing (Nama, Alamat, Jam, Harga) dan pencocokan nama entitas",
+      "few_shot": null,
+      "sha256": "c58705ef0d75158557df2c615c26c4aba8b6726fd9ffa4ccb8ff26e02da67321"
+    },
+    {
       "id": "b6_tool_system",
       "version": "1.1.0",
       "file": "system/b6_tool_system_v1.1.txt",

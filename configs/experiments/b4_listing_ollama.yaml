@@ -1,0 +1,4 @@
+id: B4L
+name: b4_planner_verifier_combined_ollama_listing
+extends: b4_combined_ollama.yaml
+prompt: b4_answer_listing

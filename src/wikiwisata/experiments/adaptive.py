@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from wikiwisata.experiments.destination_guard import non_destination_subject
 from wikiwisata.experiments.generate import Generation, generate
 from wikiwisata.experiments.parse import (
     extract_json,
@@ -352,7 +353,23 @@ def run_item(
     )
 
     evidence_sufficient = bool(evidence.get("sufficient"))
-    if not passages:
+    guard_subject = None
+    if config.get("abstain", {}).get("destination_guard", False):
+        guard_subject = non_destination_subject(
+            question, REPO_ROOT / "data/articles.jsonl"
+        )
+
+    if guard_subject:
+        parsed = _forced_abstain(
+            item,
+            config_id,
+            prompt_id,
+            prompt_version,
+            f"Subjek pertanyaan '{guard_subject}' bukan destinasi.",
+        )
+        forced_abstain = True
+        abstain_cause = "non_destination"
+    elif not passages:
         parsed = _forced_abstain(
             item,
             config_id,

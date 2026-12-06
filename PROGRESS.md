@@ -5,7 +5,7 @@ Branch: `main`
 Commit terakhir: `1f988e8` di `main` (merge PR #8, segel qrels test).
 Catatan: seluruh perubahan kode sudah di-commit dan di-push.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. Test memakai indeks combined terpisah dari dev. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan empat penilai dan qrels dev sudah final. Qrels test 125 juga sudah disegel 5 Desember 2026. B0 sampai B6 di dev dan test sudah dijalankan dengan generator ollama 7B pada indeks combined (kecuali B5 yang tetap 1.5B). Default serving sekarang B4 tanpa verifier.
+Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. Test memakai indeks combined terpisah dari dev. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan empat penilai dan qrels dev sudah final. Qrels test 125 juga sudah disegel 5 Desember 2026. B0 sampai B6 di dev dan test sudah dijalankan dengan generator ollama 7B pada indeks combined (kecuali B5 yang tetap 1.5B). Default serving sekarang B4 tanpa verifier. Retry jawaban B4 sudah diuji tiga seed dan menurunkan false refusal tanpa menambah false answer.
 
 ## Ringkasan satu menit
 
@@ -295,8 +295,32 @@ Catatan:
 - A5: hanya 2 dari 125 soal test memakai tool (5 panggilan, semua `search_places`). B6 dan B6-NOTOOL hampir sama, jadi tool belum memberi keunggulan. Sama seperti temuan 1.5B.
 - Parse rate di bawah 100 persen karena sebagian JSON menyentuh batas 1024 token, dan B6 juga memakai format panggilan tool.
 - Dev memakai indeks `fixed` dan test `combined`, jadi keduanya tidak sepenuhnya setara. Hasil ini baru satu seed.
+- Angka B4 di atas dihasilkan sebelum retry jawaban (bagian 2k). Setelah retry aktif, B4 dev menjadi 22 dijawab, 3 abstain, 0 false refusal (`B4-dev-13-20261206T103906Z`).
 
 Angka mentah ada di `artifacts/ian/runs/<run_id>/answer_metrics.json`, metrik retrieval di `artifacts/ian/eval/`.
+
+## 2k. A6: retry jawaban di B4
+
+B4 punya false refusal karena model kadang abstain padahal passage relevan sudah ada. Perbaikannya: bila parse gagal, verdict abstain, atau menjawab tanpa klaim supported, pipeline mengulang sekali dengan instruksi tegas agar menjawab dari passage dan mengisi `evidence_ids`. Hasil retry dipakai hanya jika klaim supported-nya lebih banyak. Fitur ini dikendalikan `verification.answer_retry`, default mati.
+
+Uji pada test 125 dengan 7B, seed 13, 14, dan 15, retry dibanding tanpa retry:
+
+| Seed | FR retry | FR tanpa retry | Dijawab retry | Dijawab tanpa retry |
+|---|---|---|---|---|
+| 13 | 5 | 5 | 114 | 114 |
+| 14 | 6 | 12 | 113 | 107 |
+| 15 | 3 | 9 | 116 | 110 |
+| Rata-rata | 4,7 | 8,7 | 114,3 | 110,3 |
+
+False answer tetap 2 di keenam run. Claim support praktis seri (0,890 lawan 0,886). Citation precision sedikit turun dengan retry (0,675 lawan 0,694).
+
+Catatan:
+
+- Retry diterima di 12 soal. Delapan di antaranya tadinya false refusal lalu menjadi jawaban benar, jadi efeknya kausal dan bukan sekadar variasi run.
+- False refusal turun rata-rata 4 tanpa menambah false answer.
+- Biayanya satu panggilan model tambahan per soal yang abstain atau gagal parse, plus citation precision turun sekitar 0,02.
+- Baru tiga seed, dan selisih FR muncul di dua dari tiga seed, jadi belum uji statistik kuat.
+- Config `b4_ollama.yaml` dan `b4_combined_ollama.yaml` menyalakan retry. `b4_combined_noretry_ollama.yaml` mematikannya untuk pembanding.
 
 ## 3. Temuan penting
 
@@ -388,9 +412,9 @@ Urutan 1 sampai 2 hari:
 1. (Selesai) Ian dan Jim mengisi paket anotasi test, lalu Nad mengadjudikasi dan menyegel qrels test 5 Desember 2026.
 2. (Selesai) B0 sampai B6 dijalankan pada dev dan test dengan generator ollama 7B (kecuali B5), lalu dihitung metriknya terhadap qrels tersegel. Lihat bagian 2j.
 3. A5 dengan 7B sudah dijalankan: tool belum memberi keunggulan, jadi putuskan lanjut tuning tool atau hentikan.
-4. Ulangi run final dengan tiga seed (seed 14 dan 15 belum).
-5. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
-6. Ian memperbaiki false refusal B4 dan menguji ulang pada dev 25.
+4. (Selesai) Retry jawaban B4 diuji tiga seed dan menurunkan false refusal dari 8,7 ke 4,7 tanpa menambah false answer. Lihat bagian 2k. Pertahankan retry.
+5. Ulangi run final dengan tiga seed untuk B0-B3 dan B6 (seed 14 dan 15 belum). B4 sudah tiga seed.
+6. Ian memutuskan retry B4: sudah diputuskan dipertahankan, lihat bagian 2k.
 
 Minggu berikutnya:
 

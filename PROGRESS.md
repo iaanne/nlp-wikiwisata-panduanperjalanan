@@ -5,7 +5,7 @@ Branch: `main`
 Commit terakhir: `1f988e8` di `main` (merge PR #8, segel qrels test).
 Catatan: seluruh perubahan kode sudah di-commit dan di-push.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. Test memakai indeks combined terpisah dari dev. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan empat penilai dan qrels dev sudah final. Qrels test 125 juga sudah disegel 5 Desember 2026. B2 sampai B4 di test sudah dijalankan dengan generator ollama 7B pada indeks combined. Default serving sekarang B4 tanpa verifier.
+Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. Test memakai indeks combined terpisah dari dev. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan empat penilai dan qrels dev sudah final. Qrels test 125 juga sudah disegel 5 Desember 2026. B0 sampai B6 di dev dan test sudah dijalankan dengan generator ollama 7B pada indeks combined (kecuali B5 yang tetap 1.5B). Default serving sekarang B4 tanpa verifier.
 
 ## Ringkasan satu menit
 
@@ -246,33 +246,55 @@ Konsekuensi: kondisi dev dan test berbeda. Ini harus ditulis sebagai batasan di 
 
 Paket anotasi test memakai `annotation_packet_test.evidence.jsonl` berisi 625 baris, 5 kandidat per pertanyaan. Anotator: Ian dan Jimly.
 
-## 2j. Test B2-B4 dengan generator ollama 7B
+## 2j. B0-B6 dengan generator ollama 7B
 
-Setelah qrels test disegel, B2, B3, dan B4 dijalankan pada test 125 dengan indeks `combined` dan generator `qwen2.5:7b-instruct-q4_K_M` lewat ollama. Backend ollama dan opsi terkait ditulis di `src/wikiwisata/experiments/generate.py`; config di `configs/experiments/*_ollama.yaml`. Karena VRAM 6 GB tidak cukup untuk model ollama bersama reranker, reranker B3/B4 dijalankan di CPU (`retrieval.reranker_device: cpu`).
+Setelah qrels test disegel, B0 sampai B6 dijalankan dengan generator `qwen2.5:7b-instruct-q4_K_M` lewat ollama. Backend ollama ditulis di `src/wikiwisata/experiments/generate.py`; config di `configs/experiments/*_ollama.yaml`. Karena VRAM 6 GB tidak cukup untuk model ollama bersama reranker, reranker B3, B4, dan B6 dijalankan di CPU (`retrieval.reranker_device: cpu`) pada indeks combined.
 
-Tabel jawaban (test 125, seed 13):
+B5 tidak dijalankan dengan 7B. B5 adalah B4 ditambah adapter LoRA yang dilatih untuk `Qwen2.5-1.5B`, dan adapter tidak bisa dipakai pada model 7B lewat ollama. Jadi B5 tetap jalur 1.5B.
 
-| Config | Parse | Dijawab | Abstain | False refusal | False answer | Evidence recall | Citation precision | Claim support |
+Dev 25 soal (indeks `fixed`), seed 13:
+
+| Config | Dijawab | Abstain | FR | FA | EvRec | CiteP | Claim |
+|---|---|---|---|---|---|---|---|
+| B0 | 24 | 1 | 1 | 3 | 0.000 | - | 0.458 |
+| B1 | 13 | 12 | 9 | 0 | 0.000 | - | 0.000 |
+| B2 | 22 | 3 | 0 | 0 | 0.928 | 0.929 | 0.833 |
+| B3 | 22 | 3 | 0 | 0 | 0.978 | 0.939 | 0.740 |
+| B4 | 21 | 4 | 1 | 0 | 1.000 | 0.955 | 0.850 |
+| B6 | 21 | 4 | 1 | 0 | 1.000 | 0.878 | 0.820 |
+| B6-NOTOOL | 21 | 4 | 1 | 0 | 1.000 | 0.918 | 0.820 |
+
+Test 125 soal (indeks `combined`), seed 13:
+
+| Config | Parse | Dijawab | Abstain | FR | FA | EvRec | CiteP | Claim |
 |---|---|---|---|---|---|---|---|---|
+| B0 | 100% | 121 | 4 | 1 | 5 | 0.000 | - | 0.530 |
+| B1 | 100% | 104 | 21 | 16 | 3 | 0.000 | - | 0.000 |
 | B2 | 99,2% | 116 | 8 | 4 | 3 | 0.715 | 0.746 | 0.784 |
 | B3 | 98,4% | 118 | 5 | 2 | 4 | 0.775 | 0.809 | 0.894 |
 | B4 | 99,2% | 114 | 10 | 5 | 2 | 0.791 | 0.708 | 0.899 |
+| B6 | 96,8% | 111 | 10 | 8 | 2 | 0.791 | 0.683 | 0.873 |
+| B6-NOTOOL | 96,8% | 110 | 11 | 9 | 2 | 0.793 | 0.688 | 0.859 |
 
-Metrik retrieval pada 119 soal yang punya passage relevan:
+Metrik retrieval test pada 119 soal yang punya passage relevan:
 
-| Config | MRR | Recall@5 | nDCG@5 | Recall@10 | nDCG@10 |
-|---|---|---|---|---|---|
-| B2 | 0.7913 | 0.7150 | 0.7045 | 0.7150 | 0.7045 |
-| B3 | 0.8746 | 0.7752 | 0.7849 | 0.7752 | 0.7849 |
-| B4 | 0.8065 | 0.7395 | 0.7206 | 0.7829 | 0.7397 |
+| Config | MRR | nDCG@5 | nDCG@10 |
+|---|---|---|---|
+| B2 | 0.7913 | 0.7045 | 0.7045 |
+| B3 | 0.8746 | 0.7849 | 0.7849 |
+| B4 | 0.8065 | 0.7206 | 0.7397 |
+| B6 | 0.8068 | 0.7206 | 0.7409 |
+| B6-NOTOOL | 0.8068 | 0.7206 | 0.7405 |
 
 Catatan:
 
-- B3 paling seimbang: retrieval terbaik dan grounding kuat dengan false refusal rendah.
-- B4 paling sedikit false answer dan claim support tertinggi, tetapi paling banyak abstain dan false refusal. Pola ini sama seperti dev: verifier 7B masih cenderung terlalu hati-hati.
-- B2 paling lemah, sesuai dugaan karena tanpa hybrid dan reranker.
-- Generator 7B menaikkan claim support dibanding 1.5B pada dev (B2 0.500 menjadi 0.864), tetapi di test nilainya 0.784 sampai 0.899 bergantung config.
-- Parse rate di bawah 100 persen karena sebagian JSON menyentuh batas 1024 token.
+- B3 paling seimbang di test: retrieval terbaik dan grounding kuat dengan false refusal rendah.
+- B4 paling sedikit false answer dan claim support tinggi, tetapi paling banyak abstain dan false refusal. Verifier 7B masih cenderung terlalu hati-hati.
+- B2 paling lemah di grounding, sesuai dugaan karena tanpa hybrid dan reranker.
+- B0 7B jauh lebih berani menjawab dibanding 1.5B (dev 24 lawan 6) tetapi muncul false answer. B1 7B justru terlalu banyak abstain (dev 12 abstain dengan 9 false refusal), kebalikan dari 1.5B.
+- A5: hanya 2 dari 125 soal test memakai tool (5 panggilan, semua `search_places`). B6 dan B6-NOTOOL hampir sama, jadi tool belum memberi keunggulan. Sama seperti temuan 1.5B.
+- Parse rate di bawah 100 persen karena sebagian JSON menyentuh batas 1024 token, dan B6 juga memakai format panggilan tool.
+- Dev memakai indeks `fixed` dan test `combined`, jadi keduanya tidak sepenuhnya setara. Hasil ini baru satu seed.
 
 Angka mentah ada di `artifacts/ian/runs/<run_id>/answer_metrics.json`, metrik retrieval di `artifacts/ian/eval/`.
 
@@ -312,7 +334,7 @@ Angka mentah ada di `artifacts/ian/runs/<run_id>/answer_metrics.json`, metrik re
 | A2 | Dense vs BM25 vs hybrid vs rerank | ✅ 400 raw run, ❌ metrik |
 | A3 | Verifier vs no verifier | ✅ smoke, efek grounding kecil |
 | A4 | Adapter vs no adapter | ✅ dev, adapter setara B4 tanpa verifier |
-| A5 | Tool vs no tool | ✅ smoke dev, tool belum unggul |
+| A5 | Tool vs no tool | ✅ dev dan test 7B, tool belum unggul |
 | A6 | Fixed vs adaptive retrieval | ✅ 200 raw run, ❌ metrik |
 | A7 | 2 budget konteks | ✅ 200 raw run, ❌ metrik |
 
@@ -364,10 +386,11 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 Urutan 1 sampai 2 hari:
 
 1. (Selesai) Ian dan Jim mengisi paket anotasi test, lalu Nad mengadjudikasi dan menyegel qrels test 5 Desember 2026.
-2. (Selesai) B2 sampai B4 dijalankan pada test 125 dengan indeks `combined` dan generator ollama 7B, lalu dihitung metriknya terhadap qrels tersegel. Lihat bagian 2j.
-3. Ian memutuskan arah B6 setelah A5: lanjut tuning tool atau hentikan.
-4. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
-5. Ian memperbaiki false refusal B4 dan menguji pada dev 25 setelah qrels ada.
+2. (Selesai) B0 sampai B6 dijalankan pada dev dan test dengan generator ollama 7B (kecuali B5), lalu dihitung metriknya terhadap qrels tersegel. Lihat bagian 2j.
+3. A5 dengan 7B sudah dijalankan: tool belum memberi keunggulan, jadi putuskan lanjut tuning tool atau hentikan.
+4. Ulangi run final dengan tiga seed (seed 14 dan 15 belum).
+5. Ian memutuskan retry B4: hapus atau ganti dengan penambahan `top_k`.
+6. Ian memperbaiki false refusal B4 dan menguji ulang pada dev 25.
 
 Minggu berikutnya:
 

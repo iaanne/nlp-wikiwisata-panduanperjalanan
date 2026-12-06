@@ -192,4 +192,4 @@ Jalankan `uv run python -m pytest -q` untuk pengujian parser, metadata chunk, fi
 - Indeks v1 dan indeks `combined` sudah dibangun. Hash ada di `data/indexes/index_manifest.json`.
 - `artifacts/ian/adapters/b5/` berisi adapter B5 hasil fine-tuning satu epoch.
 - Metrik A1, A6, dan A7 belum dihitung karena 100 query retrieval belum punya qrels.
-- Run B2 sampai B4 di test 125 (indeks `combined`) sudah dijalankan dengan generator ollama 7B, satu seed. Tiga run final per konfigurasi belum.
+- Run B0 sampai B6 di dev dan test (indeks `combined`) sudah dijalankan dengan generator ollama 7B, satu seed, kecuali B5 yang tetap 1.5B. Tiga run final per konfigurasi belum.

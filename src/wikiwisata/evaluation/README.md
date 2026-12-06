@@ -6,10 +6,15 @@ Pemilik: Nad.
 
 - `metrics.py`: recall@k, precision@k, MRR, nDCG@k (gain 2^rel - 1).
 - `retrieval_eval.py`: memuat qrels, peringkat hasil, qrels pooled, agregat per slice, tabel CSV, dan analisis kesalahan.
-- `answer_metrics.py`: evidence recall, must-recall, citation precision dan recall, claim support, serta empat kotak verdict per slice.
+- `answer_metrics.py`: evidence recall, must-recall, citation precision dan recall, claim support, empat kotak verdict per slice, precision/recall abstain, serta akurasi temporal.
 - `stats_tests.py`: rata-rata, simpangan baku, dan paired bootstrap untuk membandingkan dua run pada pertanyaan yang sama.
 - `kappa.py`: Cohen's kappa per slice (dihitung di `artifacts/nad/kappa_per_slice.csv`).
-- Belum ada: akurasi temporal, dan precision/recall abstain.
+
+Definisi tambahan:
+
+- `abstain_precision` = benar abstain / (benar abstain + false refusal). Seberapa sering keputusan abstain tepat.
+- `abstain_recall` = benar abstain / (benar abstain + false answer). Seberapa banyak soal tak terjawab yang berhasil ditolak.
+- `temporal_accuracy` = proporsi hasil benar (jawaban benar atau abstain benar) pada slice `temporal_conflict`.
 
 Semua metrik harus bisa dihitung ulang dari qrels dan output mentah
 `artifacts/ian/runs/<run_id>/outputs.jsonl`.

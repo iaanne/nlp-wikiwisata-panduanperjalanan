@@ -84,6 +84,9 @@ def test_evaluate_computes_evidence_and_verdict(tmp_path: Path) -> None:
     assert overall["citation_precision"] == 0.5
     assert overall["citation_recall"] == 0.5
     assert overall["claim_support_rate"] == 0.5
+    assert overall["abstain_precision"] == 0.5
+    assert overall["abstain_recall"] == 0.5
+    assert overall["temporal_accuracy"] is None
 
     q1 = next(row for row in result["per_item"] if row["id"] == "q1")
     assert q1["evidence_recall"] == 0.5
@@ -94,6 +97,49 @@ def test_evaluate_computes_evidence_and_verdict(tmp_path: Path) -> None:
     assert q2["outcome"] == "correct_abstain"
 
     assert set(result["per_slice"]) == {"easy", "no_evidence"}
+
+
+def test_evaluate_computes_temporal_accuracy(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    _write(
+        run_dir / "outputs.jsonl",
+        [
+            {
+                "id": "q1",
+                "config_id": "B4",
+                "retrieved_passage_ids": ["A"],
+                "output": {"verdict": "answered", "citations": [], "claims": []},
+            },
+            {
+                "id": "q2",
+                "config_id": "B4",
+                "retrieved_passage_ids": ["A"],
+                "output": {"verdict": "abstain", "citations": [], "claims": []},
+            },
+            {
+                "id": "q3",
+                "config_id": "B4",
+                "retrieved_passage_ids": ["A"],
+                "output": {"verdict": "abstain", "citations": [], "claims": []},
+            },
+        ],
+    )
+    qrels = _write(tmp_path / "qrels.jsonl", [])
+    questions = _write(
+        tmp_path / "questions.jsonl",
+        [
+            {"id": "q1", "slice": "temporal_conflict", "answerable": True},
+            {"id": "q2", "slice": "temporal_conflict", "answerable": True},
+            {"id": "q3", "slice": "temporal_conflict", "answerable": False},
+        ],
+    )
+
+    result = evaluate(run_dir, qrels, questions)
+    # q1 benar, q2 false refusal, q3 benar abstain.
+    assert result["overall"]["temporal_accuracy"] == 0.6667
+    assert result["overall"]["abstain_precision"] == 0.5
+    assert result["overall"]["abstain_recall"] == 1.0
 
 
 def test_evaluate_ignores_unresolved_qrels(tmp_path: Path) -> None:

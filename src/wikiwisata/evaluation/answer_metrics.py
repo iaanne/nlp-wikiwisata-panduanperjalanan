@@ -106,6 +106,15 @@ def evaluate(
 
 def _aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     outcomes = Counter(row["outcome"] for row in rows)
+    correct_abstain = outcomes["correct_abstain"]
+    false_refusal = outcomes["false_refusal"]
+    false_answer = outcomes["false_answer"]
+    temporal_rows = [row for row in rows if row["slice"] == "temporal_conflict"]
+    temporal_correct = sum(
+        1
+        for row in temporal_rows
+        if row["outcome"] in {"answer", "correct_abstain"}
+    )
     return {
         "items": len(rows),
         "answerable": sum(1 for row in rows if row["answerable"]),
@@ -113,9 +122,14 @@ def _aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "answered": sum(1 for row in rows if row["verdict"] == "answered"),
         "abstain": sum(1 for row in rows if row["verdict"] == "abstain"),
         "correct_answer": outcomes["answer"],
-        "correct_abstain": outcomes["correct_abstain"],
-        "false_refusal": outcomes["false_refusal"],
-        "false_answer": outcomes["false_answer"],
+        "correct_abstain": correct_abstain,
+        "false_refusal": false_refusal,
+        "false_answer": false_answer,
+        "abstain_precision": _ratio(
+            correct_abstain, correct_abstain + false_refusal
+        ),
+        "abstain_recall": _ratio(correct_abstain, correct_abstain + false_answer),
+        "temporal_accuracy": _ratio(temporal_correct, len(temporal_rows)),
         "evidence_recall": _mean(
             [row["evidence_recall"] for row in rows if row["evidence_recall"] is not None]
         ),
@@ -166,6 +180,10 @@ def main(argv: list[str] | None = None) -> int:
     print(
         "Verdict: benar jawab {correct_answer} | benar abstain {correct_abstain} | "
         "false refusal {false_refusal} | false answer {false_answer}".format(**overall)
+    )
+    print(
+        "Abstain precision {abstain_precision} | abstain recall {abstain_recall} | "
+        "temporal accuracy {temporal_accuracy}".format(**overall)
     )
     print(
         "Evidence recall {evidence_recall} | must recall {must_recall} | "

@@ -1,0 +1,20 @@
+{
+  "tag": "b2-test-ollama3",
+  "source": "artifacts/ian/runs/B2-test-13-20261205T171840Z/outputs.jsonl",
+  "method": "precomputed",
+  "top_k": 10,
+  "ks": [
+    5,
+    10
+  ],
+  "qrels": "data/benchmark/qrels_test.adjudicated.jsonl",
+  "questions": "data/benchmark/test.jsonl",
+  "evaluated_questions": 119,
+  "questions_without_relevant_passage": 6,
+  "failures_at_k": {
+    "5": 12
+  },
+  "partial_misses_at_k": {
+    "5": 47
+  }
+}

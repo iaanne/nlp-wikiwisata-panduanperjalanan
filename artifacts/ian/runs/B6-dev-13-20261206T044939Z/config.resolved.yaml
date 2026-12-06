@@ -1,0 +1,59 @@
+project: wikiwisata
+seed: 13
+paths:
+  data: data
+  benchmark: data/benchmark
+  registry: data/registry
+  indexes: data/indexes
+  prompts: prompts
+  schemas: schemas
+  artifacts: artifacts
+model:
+  id: qwen2.5:7b-instruct-q4_K_M
+  revision: main
+  dtype: bfloat16
+  backend: ollama
+  ollama_format: json
+embedder:
+  id: intfloat/multilingual-e5-small
+  revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+decoding:
+  temperature: 0.2
+  top_p: 0.95
+  max_new_tokens: 1024
+budget:
+  max_context_tokens: 4096
+  max_tool_calls: 4
+  timeout_seconds: 120
+logging:
+  level: INFO
+id: B6
+name: guarded_agentic_ollama
+parent: B4
+parent_policy: best_on_dev
+prompt: b6_tool_system
+prompt_modules:
+- query_planner
+- evidence_check
+- claim_verifier
+retrieval:
+  enabled: true
+  backend: hybrid_rerank
+  chunking: fixed
+  top_k: 5
+  metadata_filter: true
+  reranker_device: cpu
+planner:
+  enabled: true
+verification:
+  enabled: true
+  max_retries: 1
+  max_repair: 1
+tools:
+  enabled: true
+  max_calls: 4
+  timeout_seconds: 5
+adapter:
+  enabled: false
+abstain:
+  enabled: true

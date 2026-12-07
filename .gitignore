@@ -19,6 +19,10 @@ data/benchmark/test_reference_answers.locked.jsonl
 data/retrieval_cache.jsonl
 data/retrieval_runs.jsonl
 
+# Salinan anotasi blind di root, jangan sampai ter-commit
+/*_dev.jsonl
+/*_test.jsonl
+
 # Hasil run besar, manifest dan output per item tetap dilacak
 artifacts/**/runs/*/raw/*
 artifacts/**/runs/*/*.log

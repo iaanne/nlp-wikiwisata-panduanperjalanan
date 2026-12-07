@@ -1,0 +1,7 @@
+penilai,split,berkas,baris,sha256
+ian,dev,data/annotations/blind/ian_dev.jsonl,120,10a04880be74b9d2c2dd092d42f4344ff5c251610c7c086d728e18fb454d23d4
+nad,dev,data/annotations/blind/nad_dev.jsonl,120,67da1cd052c5a1115671426138b6182f163c2d8692cbd038396e9046c03b06d8
+jim,dev,jim_dev.jsonl,120,2997c9b94e2cdc88baf1e22f79a0101a137d96836206f5fe8d4d3f2b9679d6ab
+elias,dev,elias_dev.jsonl,120,ac2e775a3905e2661c96f51be54da94bac02b5961c666c6a1df8b87c40581045
+ian,test,data/annotations/blind/ian_test.jsonl,625,1794c3120dd1d722453db8a2d18dc6726f4b9db650b55a618b7603bde45ff5f9
+jim,test,,,

@@ -1,43 +1,42 @@
 # Progress Proyek Wikiwisata
 
-Tanggal: 5 Desember 2026
+Tanggal: 7 Desember 2026
 Branch: `main`
-Commit terakhir: `1f988e8` di `main` (merge PR #8, segel qrels test).
-Catatan: seluruh perubahan kode sudah di-commit dan di-push.
+Catatan: commit terbaru ada di `git log`. Sebagian perubahan tertanggal 7 Desember 2026 belum di-push saat catatan ini dibuat.
 
-Status: B0 sampai B4 sudah jalan di smoke set dengan parser baru. Serving API dan UI sudah masuk lewat PR #2. B5 sudah dilatih dan dievaluasi, tetapi belum memberi keunggulan. Test memakai indeks combined terpisah dari dev. B6 sudah smoke di dev, tetapi belum menunjukkan keunggulan. Anotasi dev sudah dikerjakan empat penilai dan qrels dev sudah final. Qrels test 125 juga sudah disegel 5 Desember 2026. B0 sampai B6 di dev dan test sudah dijalankan dengan generator ollama 7B pada indeks combined (kecuali B5 yang tetap 1.5B). Default serving sekarang B4 tanpa verifier. Retry jawaban B4 sudah diuji tiga seed dan menurunkan false refusal tanpa menambah false answer. B6 tool dihentikan setelah A5, dan B5 didiagnosis belum unggul karena dataset latih terlalu kecil.
+Status: Qrels test 125 sudah disegel 5 Desember 2026. B0 sampai B6 sudah dijalankan di dev dan test dengan generator ollama 7B pada indeks combined, kecuali B5 yang tetap 1.5B. B4 sudah tiga seed dan memakai retry jawaban yang menurunkan false refusal rata-rata dari 8,7 ke 4,7 tanpa menambah false answer. B6 tool dihentikan setelah A5. B5 didiagnosis belum unggul karena dataset latih terlalu kecil dan seragam. Metrik abstain precision/recall dan akurasi temporal sudah ditambahkan. Dua varian perbaikan B4 (prompt baca listing dan penjaga destinasi) sudah dibuat; varian listing sudah diuji di test seed 13 dan menaikkan akurasi temporal, penjaga menutup dua false answer secara deterministik. Sisa pekerjaan run: seed 14 dan 15 untuk B0-B3, B6, dan B6-NOTOOL.
 
 ## Ringkasan satu menit
 
-- B0 sampai B4 sudah end-to-end di 15 pertanyaan smoke.
-- B2 dan B3 memakai retriever Elias. B3 memakai hybrid dan reranker.
-- B4 memakai planner, evidence check, retry, verifier klaim, dan abstain.
-- 321 snapshot, 320 judul unik, 100 query retrieval, tiga strategi chunk.
-- 64 tes lulus. `uv.lock` terkunci pada 90 package.
-- qrels dev sudah dibentuk dari voting mayoritas: 117 dari 120 chunk final, 3 item menunggu adjudikasi.
-- Temuan utama: normalisasi output menaikkan parse rate ke 100 persen dan false refusal B4 turun dari 5 menjadi 3 dari 13 pertanyaan answerable. Model 1,5B masih salah fakta, dan satu pertanyaan tanpa bukti ikut dijawab.
+- B0 sampai B6 sudah jalan end-to-end di test 125 dengan generator 7B pada indeks combined, bukan lagi hanya smoke.
+- B3 paling seimbang di test: retrieval terbaik, false refusal rendah. B4 paling sedikit false answer dan claim support tinggi, tetapi paling banyak abstain dan false refusal.
+- B4 dengan retry jawaban menurunkan false refusal rata-rata dari 8,7 ke 4,7 di tiga seed tanpa menambah false answer.
+- B6 tool belum berguna: hanya 2 dari 125 soal memakai tool, hasilnya sama dengan B6 tanpa tool.
+- B5 (adapter LoRA 174 contoh) belum unggul; setara B4 tanpa verifier dengan citation precision lebih rendah.
+- Korpus 321 snapshot, 320 judul unik, tiga strategi chunk, dan 100 query retrieval.
+- 99 tes lulus.
 
 ## Apakah cukup untuk minggu ini?
 
-Cukup untuk demo alur sistem. Belum cukup untuk evaluasi final karena run B2 sampai B4 di test belum dijalankan.
+Cukup untuk demo alur dan evaluasi awal. B0 sampai B6 sudah dijalankan di test 125 terhadap qrels tersegel, jadi angka utama sudah bisa dihitung, meski sebagian baru satu seed.
 Qrels adalah daftar penilaian relevansi bukti per pertanyaan, dipakai untuk menghitung metrik.
 
 | Target | Status | Keterangan |
 |---|---|---|
-| Harness eksperimen dan manifest | ✅ | Satu perintah untuk B0 sampai B4 |
+| Harness eksperimen dan manifest | ✅ | Satu perintah untuk B0 sampai B6 |
 | B0/B1 end-to-end | ✅ | B1 memakai few-shot v1.3 |
-| B2/B3 tersambung ke retriever | ✅ | Smoke 15 pertanyaan |
-| B4 planner dan verifier | ✅ | Smoke 15 pertanyaan, 3 false refusal |
+| B2/B3 tersambung ke retriever | ✅ | Test 125 pertanyaan dengan generator 7B |
+| B4 planner dan verifier | ✅ | Test 125: false refusal 5, false answer 2 sebelum retry |
 | Korpus 300+ dokumen | ✅ | 321 snapshot, 320 judul unik |
 | Indeks v1 dan hash | ✅ | Tiga strategi chunk, hash tersimpan |
 | 100 query retrieval | ✅ | Untuk A1/A2, bukan benchmark final |
 | 150 pertanyaan benchmark + qrels | ✅ | Qrels dev final. Test 125 disegel 5 Des 2026 (625 baris, hash `e4c03817`) |
-| B5 dan B6 | ⚠️ | B5 dan B6 sudah di-smoke dev, keduanya belum menunjukkan keunggulan |
+| B5 dan B6 | ⚠️ | B5 dan B6 sudah dijalankan di test, keduanya belum menunjukkan keunggulan |
 | A3 dengan label klaim | ❌ | Saklar verifier ada, label belum |
 | API, UI, red team | ✅ | PR #2 sudah merged |
-| 3 run per konfigurasi | ❌ | Belum dijalankan |
+| 3 run per konfigurasi | ⚠️ | B4 sudah tiga seed; B0-B3, B6, B6-NOTOOL baru satu seed |
 
-Kesimpulan: bagian Ian, Elias, dan Jimly sudah kuat untuk demo. Untuk jawaban yang bisa dipertanggungjawabkan, tiga adjudikasi qrels dev dan perbaikan B4 masih kurang.
+Kesimpulan: alur sistem sudah kuat untuk demo dan angka test sudah bisa dihitung. Yang masih kurang untuk laporan final adalah tiga seed untuk B0-B3/B6 dan perbaikan sisa false refusal B4.
 
 ## 1. Yang sudah selesai
 
@@ -52,7 +51,7 @@ Kesimpulan: bagian Ian, Elias, dan Jimly sudah kuat untuk demo. Untuk jawaban ya
 - Prompt B0 v1.1.0, B1 v1.3.0, B4 v1.3.0, claim verifier v1.1.0, repair v1.0.0.
 - Output JSON divalidasi schema. Field kosong dinormalisasi. Satu kali repair format dicatat.
 - Ringkasan per run: parse rate, strict parse, abstain, klaim tanpa bukti, sitasi, retry, token, latensi.
-- 64 tes lulus di seluruh repo, termasuk 13 tes serving milik Jimly.
+- 99 tes lulus di seluruh repo, termasuk tes serving milik Jimly dan tes penjaga destinasi.
 - Modul evaluasi jawaban di `src/wikiwisata/evaluation/answer_metrics.py`: evidence recall, must-recall, citation precision dan recall, claim support, serta empat kotak verdict per slice.
 - Agent loop B6 di `stages/agent.py`: pemilihan tool, validasi argumen, batas panggilan, dan penyisipan hasil tool ke prompt jawaban.
 
@@ -77,7 +76,7 @@ Kesimpulan: bagian Ian, Elias, dan Jimly sudah kuat untuk demo. Untuk jawaban ya
 ### Bersama
 
 - Merge `elias` ke `main` selesai.
-- 64 tes lulus setelah pembersihan parser dan integrasi serving.
+- 99 tes lulus setelah pembersihan parser dan integrasi serving.
 - `uv.lock` berisi 90 package dan lolos `uv lock --check`.
 
 ## 2. Angka smoke B0 sampai B4
@@ -346,7 +345,7 @@ Catatan:
 
 Angka mentah ada di `artifacts/ian/runs/<run_id>/answer_metrics.json`, metrik retrieval di `artifacts/ian/eval/`.
 
-## 2k. A6: retry jawaban di B4
+## 2k. Retry jawaban di B4
 
 B4 punya false refusal karena model kadang abstain padahal passage relevan sudah ada. Perbaikannya: bila parse gagal, verdict abstain, atau menjawab tanpa klaim supported, pipeline mengulang sekali dengan instruksi tegas agar menjawab dari passage dan mengisi `evidence_ids`. Hasil retry dipakai hanya jika klaim supported-nya lebih banyak. Fitur ini dikendalikan `verification.answer_retry`, default mati.
 
@@ -384,9 +383,9 @@ Seed 14 dan 15 signifikan, seed 13 tidak berbeda. Gabungan setara 4 false refusa
 
 1. Normalisasi parser menaikkan parse rate B0 dari 53,3 persen ke 100 persen, dan B4 dari 93,3 persen ke 100 persen. Model sering menulis `answers`, menghilangkan `answer`, atau memakai verdict di luar schema.
 2. Contoh di prompt B4 v1.2 menulis `evidence_ids: []` untuk klaim supported. Model 1,5B menyalin contoh itu, sehingga klaim kehilangan bukti dan berujung abstain.
-3. B4 v1.3 meminta nomor passage dalam kurung siku. False refusal turun dari 5 menjadi 3 dari 13 pertanyaan answerable, dan klaim yang diturunkan menjadi 0.
+3. B4 v1.3 meminta nomor passage dalam kurung siku. Pada smoke set, false refusal turun dari 5 menjadi 3 dari 13 pertanyaan answerable, dan klaim yang diturunkan menjadi 0.
 4. Verifier versi lama menandai `contradicted` ketika passage hanya tidak menyebut klaim. Sekarang `contradicted` wajib punya `evidence_ids`, sedangkan ketiadaan informasi menjadi `unknown`.
-5. Evidence checker masih menilai bukti kurang pada 14 dari 15 pertanyaan. Retry juga tidak menambah passage baru karena query-nya sama. Akibatnya retry hanya memanggil model dua kali pada konteks yang identik.
+5. Evidence checker masih menilai bukti kurang pada banyak pertanyaan. Retry bukti tidak menambah passage baru karena query-nya sama, jadi hanya memanggil model dua kali pada konteks yang identik. Ini berbeda dari retry jawaban di bagian 2k, yang mengulang jawaban pada konteks yang sudah ada dan terbukti menurunkan false refusal.
 6. Model 1,5B masih salah fakta. Contoh: B0 menempatkan Malioboro di Surabaya, dan B4 menjawab "tidak" untuk ketersediaan kamar yang tidak ada di korpus.
 7. B4 dengan reranker tidak muat di VRAM 6 GB bersama model jawaban. Solusi sementara: hybrid tanpa reranker untuk beberapa run.
 8. Variasi antar seed besar pada B0, yang menjawab 6 sampai 13 dari 25 pertanyaan. B1, B2, dan B3 stabil di verdict, sedangkan B4 berfluktuasi pada false answer. Perbandingan konfigurasi sebaiknya memakai rata-rata tiga seed, bukan satu run.
@@ -400,13 +399,13 @@ Seed 14 dan 15 signifikan, seed 13 tidak berbeda. Gabungan setara 4 false refusa
 
 | Config | Isi | Status |
 |---|---|---|
-| B0 | Direct LLM baseline | ✅ smoke |
-| B1 | Structured prompt + abstain | ✅ smoke, few-shot v1.3 |
-| B2 | Naive RAG | ✅ smoke |
-| B3 | Hybrid RAG + reranker | ✅ smoke |
-| B4 | Planner, verifier, retry | ✅ smoke, ⚠️ 3 false refusal |
+| B0 | Direct LLM baseline | ✅ test 7B, satu seed |
+| B1 | Structured prompt + abstain | ✅ test 7B, few-shot v1.3 |
+| B2 | Naive RAG | ✅ test 7B, satu seed |
+| B3 | Hybrid RAG + reranker | ✅ test 7B, satu seed, paling seimbang |
+| B4 | Planner, verifier, retry jawaban | ✅ test 7B, tiga seed, retry aktif |
 | B5 | B4 + LoRA/QLoRA | ✅ adapter dilatih, ⚠️ belum unggul |
-| B6 | Agentic tools | ✅ smoke dev, ⚠️ tool belum memberi keunggulan |
+| B6 | Agentic tools | ⚠️ test 7B, tool belum memberi keunggulan, dihentikan |
 
 ## 5. Status ablation
 
@@ -422,23 +421,24 @@ Seed 14 dan 15 signifikan, seed 13 tidak berbeda. Gabungan setara 4 false refusa
 
 Raw run sudah ada. Metrik A1, A6, dan A7 belum bisa dihitung karena 100 query retrieval itu belum punya qrels. A2 di test sudah bisa dihitung terhadap qrels tersegel.
 
+Catatan penomoran: label A6 di tabel ini berarti adaptive retrieval. Retry jawaban B4 juga pernah ditulis sebagai "A6" di bagian 2k, padahal itu ablation berbeda. Di bagian 2k sekarang ditulis tanpa kode agar tidak bentrok.
+
 ## 6. Yang belum selesai
 
 ### Ian
 
-- B5: dataset 174 contoh, QLoRA, adapter, dan A4 sudah. Hasilnya setara B4 tanpa verifier. Yang belum: memperbesar dan memperbaiki dataset, lalu mengulang A4.
-- B6: agent loop, gating tool, dan smoke dev sudah. A5 menunjukkan tool belum memberi keunggulan pada model 1,5B. Yang belum: penegakan timeout dan keputusan lanjut tuning atau berhenti.
-- B4: false refusal 3 dari 13, dan satu jawaban tanpa bukti. Evidence checker perlu diperbaiki atau diganti model lebih besar.
-- Retry B4: putuskan dihapus atau dirancang ulang, karena sekarang tidak menambah passage.
+- B5: dataset 174 contoh, QLoRA, adapter, dan A4 sudah. Hasilnya setara B4 tanpa verifier. Diagnosis ada di bagian 2f. Yang belum: memperbesar dan memperbaiki dataset, lalu mengulang A4.
+- B6: agent loop, gating tool, dan A5 sudah. Tool dihentikan, lihat ADR 0005. Yang belum: penegakan timeout bila tool dibuka lagi.
+- B4: pada test tanpa retry, false refusal 5 dan false answer 2. Retry jawaban menurunkan false refusal tanpa menambah false answer, lihat ADR 0004. Sisa false refusal menumpuk di chunk listing; varian prompt listing (B4L) dan penjaga destinasi (B4G) sudah dibuat. Varian listing sudah diuji di test seed 13: false refusal 5 ke 4, akurasi temporal 0,765 ke 0,882, dan citation precision naik tipis, tetapi muncul satu false refusal baru (q021) yang sebenarnya menggantikan jawaban yang salah isi. Penjaga menutup dua false answer secara deterministik. Yang belum: seed 14 dan 15 untuk memastikan arah efek, lalu memutuskan B4 final.
 - `stages/planner.py` dan `stages/verifier.py` masih kerangka, sedangkan logikanya ada di `adaptive.py`.
-- 3 run per konfigurasi dan test lock.
-- Metrik A1, A2, A6, A7 menunggu qrels.
+- 3 run per konfigurasi: B4 sudah tiga seed, B0-B3 dan B6 baru satu seed.
+- Metrik A1, A6, dan A7 (retrieval) menunggu qrels.
 
 ### Nad
 
 Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels dev sudah dibentuk dengan voting mayoritas di `data/benchmark/qrels_dev.jsonl`.
 
-- Dari 120 chunk, 117 sudah final dan 3 menunggu adjudikasi: q056, q070, dan q093.
+- (Selesai) 120 chunk sudah punya label final. q056, q070, dan q093 yang tadinya menunggu adjudikasi sudah masuk `qrels_dev.jsonl`.
 - Kesepakatan tiga arah: 82 item bulat, 35 mayoritas 2 lawan 1, 3 item ketiganya berbeda.
 - Fleiss kappa 0,533. Per slice: easy 0,515 (93 item), multi_hop 0,536 (8), no_evidence 0,440 (19). Fleiss kappa adalah ukuran kesepakatan untuk lebih dari dua penilai.
 - Distribusi label final: 85 nol, 11 satu, 21 dua.
@@ -448,20 +448,20 @@ Status: dev 25 sudah dianotasi blind oleh Ian, Nad, dan Jim, 120 chunk. Qrels de
 - 64 dari 125 pertanyaan test memakai fakta listing yang tidak ada di chunk `fixed`. Kalau B2/B3 tetap memakai `fixed`, pertanyaan itu tidak akan pernah menemukan bukti. Unit indeks sudah diputuskan: test memakai indeks `combined`.
 - Hash `questions_150.draft.jsonl` (6d9c8c) sudah cocok dengan `question_sha256` di `split.json`. Hash dev, test, dan packet juga cocok.
 - Dev tidak punya slice temporal: 20 mudah, 2 multi-hop, 0 temporal, 3 tanpa bukti.
-- Kandidat qrels memakai chunk listing, sedangkan B2/B3 memakai chunk fixed. Granularitas harus disamakan.
-- Label blind ada di `data/annotations/blind/` yang masuk `.gitignore`, dan salinan di root juga belum diarsipkan di Git.
+- (Selesai) Test memakai indeks `combined`, jadi kandidat qrels listing sudah sepadan dengan indeks. Dev masih memakai `fixed`, jadi ketidaksesuaian granularitas hanya tersisa sebagai batasan dev, bukan test.
+- (Belum) Label blind ada di `data/annotations/blind/` yang masuk `.gitignore`, dan salinan di root juga belum diarsipkan di Git.
 
 ### Jimly
 
-- Rekaman demo belum ada.
-- Config B6 sekarang bisa dipanggil, tetapi belum di-smoke.
-- UI sekarang memuat Google Fonts dari internet, padahal sebelumnya tanpa dependensi eksternal.
+- (Belum) Folder `artifacts/jimly/demo_recording/` sudah dibuat tetapi masih kosong; rekaman demo belum ada.
+- (Selesai) Config B6 sudah di-smoke di dev dan test dengan generator 7B.
+- (Belum) UI masih memuat Google Fonts dari internet, padahal sebelumnya tanpa dependensi eksternal.
 
 ### Elias
 
-- Menambah pasangan revisi konflik.
-- Menjalankan dense retrieval pada 300 dokumen dan melaporkan hasilnya.
-- Menyediakan reranker yang lebih kecil atau konfigurasi GPU yang cukup untuk B4.
+- (Belum) Pasangan revisi konflik masih satu (`data/conflict_pairs.csv`: Yogyakarta saja).
+- (Selesai) Dense retrieval sudah dijalankan (100 run di `data/retrieval_runs.jsonl`) dan dievaluasi Nad di `artifacts/nad/error_analysis_A2-dense-fixed.md`.
+- (Selesai) Reranker dijalankan di CPU (`retrieval.reranker_device: cpu`) sebagai solusi sementara untuk B3, B4, dan B6.
 
 ## 7. Next step paling dekat
 
@@ -487,69 +487,36 @@ Minggu berikutnya:
 
 | Risiko | Dampak | Tindakan |
 |---|---|---|
-| B4 false refusal 3 dari 13 | Pertanyaan yang bisa dijawab ikut ditolak | Perbaiki evidence checker atau pakai model lebih besar |
-| Satu jawaban tanpa bukti | Sistem menjawab hal yang tidak ada di korpus | Tambah uji abstain pada dev |
+| B4 false refusal di test | Pertanyaan yang bisa dijawab ikut ditolak | Retry jawaban menurunkannya (ADR 0004); sisa menumpuk di chunk listing, diserang prompt listing |
+| B4 false answer di test | Sistem menjawab hal yang tidak ada di korpus | Penjaga destinasi menutup q110 dan q146 secara deterministik |
 | q067/q095 no_evidence berlabel 1 | Slice no_evidence menilai soal yang sebenarnya punya bukti | Turunkan label 1 ke 0 atau keluarkan dari no_evidence |
 | Test fixed lawan listing | 64 pertanyaan tidak bisa dijawab dengan indeks fixed | Test memakai indeks combined terpisah |
-| Dev dan test beda indeks | Angka dev dan test tidak sepenuhnya setara | Tulis sebagai batasan, dan jangan tuning ulang di test |
-| Retry tidak efektif | Token dan latensi terbuang | Hapus atau rancang ulang |
+| Dev dan test beda indeks | Angka dev dan test tidak sepenuhnya setara | Ditulis sebagai batasan, dan tidak tuning ulang di test |
+| Retry menambah panggilan model | Latensi dan token naik; citation precision turun sekitar 0,02 | Retry hanya dipakai di B4, dan hasil retry diambil hanya bila menambah klaim supported |
 | Konflik hanya 1 pasang | Slice temporal lemah | Tambah artikel dengan dua revisi |
 | Qrels listing, retrieval fixed | Metrik evidence dan sitasi salah | Samakan granularitas chunk |
 | Anotasi blind tidak diarsipkan | Label bisa hilang | Buat jalur arsip |
 | VRAM 6 GB | B4 dengan reranker OOM | Reranker lebih kecil atau GPU lebih besar |
 
-## 9. B4 dan B5 sudah tercapai
+## 9. Ringkasan status test
 
 | Target | Status | Syarat |
 |---|---|---|
-| B4 implementasi | ✅ | Sudah jalan |
-| B4 smoke 15 pertanyaan | ✅ | 11 dijawab, 3 false refusal |
-| A3 smoke verifier | ✅ | Sudah jalan, efek grounding kecil |
-| B6 agent loop | ✅ | 4 tool, gating, batas panggilan, smoke dev, A5 |
-| B4 dengan metrik qrels | ⚠️ | Qrels dev ada, menunggu tiga adjudikasi |
+| B0 sampai B6 jalan di test 125 | ✅ | Generator ollama 7B, indeks combined |
+| B4 tiga seed | ✅ | Seed 13, 14, 15 |
+| Retry jawaban B4 | ✅ | Menurunkan false refusal, dipertahankan (ADR 0004) |
+| A5 tool vs tanpa tool | ✅ | Tool belum unggul, jalur dihentikan (ADR 0005) |
+| A4 adapter vs tanpa adapter | ✅ | Adapter setara B4 tanpa verifier |
+| B4 dengan metrik qrels | ✅ | Dihitung terhadap qrels test tersegel |
 | A3 dengan klaim terlabel | ❌ | Butuh anotasi claim |
-| B5 QLoRA | ✅ | Adapter dilatih, hasil setara B4 tanpa verifier |
+| Tiga seed B0-B3 dan B6 | ⚠️ | Seed 14 dan 15 belum |
 
-Qrels dev sudah final. Test 125 sudah final dengan paket 625 baris, dan test memakai indeks combined. Qrels test sudah disegel 5 Desember 2026. Dev juga tidak punya pertanyaan temporal.
+Qrels dev sudah final. Test 125 sudah final dengan paket 625 baris, dan test memakai indeks combined. Qrels test sudah disegel 5 Desember 2026. Dev tidak punya pertanyaan temporal, sehingga akurasi temporal hanya bisa dihitung dari test.
 
 ## 10. Bahan slide
 
-Slide 1: Judul dan status
-- Wikiwisata: asisten rencana perjalanan berbasis RAG.
-- Status: B0 sampai B5 sudah smoke, API dan UI sudah merged, B6 sudah ada tetapi belum unggul.
-
-Slide 2: Satu menit
-- 321 snapshot, 320 judul, 100 query.
-- B0 sampai B4 end-to-end, 64 tes lulus, parse 100 persen.
-- Temuan: false refusal B4 turun ke 3 dari 13, model 1,5B masih salah fakta.
-
-Slide 3: Arsitektur
-- Korpus, chunk, indeks, retriever, prompt, model, parser dan verifier, jawaban dan sitasi.
-- B2/B3 memakai retriever. B4 menambah planner dan verifier. Serving menambah API, UI, dan trace.
-
-Slide 4: Hasil smoke
-- Tabel B0 sampai B4: parse rate, dijawab, abstain, false refusal.
-- Sebutkan 15 pertanyaan dan empat slice.
-
-Slide 5: Temuan
-- Normalisasi parser menaikkan parse rate ke 100 persen.
-- B4 menurunkan klaim tanpa bukti, tetapi masih ada 3 false refusal dan satu jawaban tanpa bukti.
-- Model 1,5B masih salah fakta.
-
-Slide 6: Korpus dan retrieval
-- 321 snapshot, 3 strategi chunk, 3 index hash.
-- 1.100 raw retrieval run untuk A1, A2, A6, A7.
-- Metrik menunggu qrels.
-
-Slide 7: Yang belum
-- B5 lebih baik, B6 lebih baik, qrels test, 3 run final.
-
-Slide 8: Rencana
-- Adjudikasi qrels dev.
-- B6 agent loop.
-- Perbaikan B4.
-- B5 dataset lebih besar.
+Ringkasan slide minggu ini ada di deck HTML terpisah, dibuat dari angka bagian 2j, 2c, 2f, dan 2k. Delapan judul slide lama di bawah sudah tidak dipakai.
 
 ## 11. Kalimat singkat untuk presentasi
 
-"Kami sudah menyelesaikan B0 sampai B4, API, dan UI. Normalisasi output menaikkan parse rate ke 100 persen, dan false refusal B4 turun dari 5 menjadi 3 dari 13 pertanyaan answerable. Temuan utamanya, model 1,5B masih salah fakta dan qrels dev belum ada, jadi evaluasi final belum bisa dihitung."
+"B0 sampai B6 sudah dijalankan di test 125 dengan generator 7B terhadap qrels tersegel. B3 paling seimbang, B4 paling sedikit false answer. Retry jawaban menurunkan false refusal B4 rata-rata dari 8,7 ke 4,7 tanpa menambah false answer, dan penjaga destinasi menutup dua false answer secara deterministik. B6 tool dan adapter B5 belum memberi keunggulan, jadi keduanya dilaporkan sebagai hasil negatif. Yang belum: seed 14 dan 15 untuk B0-B3 dan B6."

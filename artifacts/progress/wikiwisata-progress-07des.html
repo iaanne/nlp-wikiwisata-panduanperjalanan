@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wikiwisata - Progress 7 Desember 2026</title>
+<style>
+  :root{
+    --navy:#1f3a5f; --teal:#2a7f7f; --orange:#e08a3c;
+    --ink:#20232a; --muted:#5b6470; --line:#dfe4ea;
+    --good:#2e6b4f; --bad:#9b3a2e; --warn:#a06a1f; --bg:#f7f8fa;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;}
+  .slide{background:#fff;max-width:1040px;margin:24px auto;padding:44px 52px;
+    border:1px solid var(--line);border-radius:10px;position:relative;
+    min-height:560px;}
+  .slide .num{position:absolute;top:18px;right:24px;color:var(--muted);
+    font-size:12px;letter-spacing:.08em;}
+  h1{font-size:34px;color:var(--navy);margin:0 0 6px;}
+  h2{font-size:25px;color:var(--navy);margin:0 0 4px;}
+  .kicker{color:var(--teal);font-weight:600;text-transform:uppercase;
+    letter-spacing:.1em;font-size:12px;margin-bottom:14px;}
+  .lead{color:var(--muted);font-size:16px;margin:0 0 18px;}
+  ul{margin:8px 0;padding-left:20px;}
+  li{margin:7px 0;}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;}
+  th{background:#eef2f6;color:var(--navy);font-weight:600;}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;}
+  tr.hl td{background:#f0f7f4;}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0;}
+  .card{background:#f2f5f8;border:1px solid var(--line);border-radius:8px;
+    padding:14px;text-align:center;}
+  .card .big{font-size:26px;color:var(--navy);font-weight:700;}
+  .card .lab{font-size:12px;color:var(--muted);margin-top:4px;}
+  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;
+    border:1px solid var(--line);margin-right:6px;}
+  .tag.good{color:var(--good);border-color:#bcd8ca;background:#eef7f1;}
+  .tag.bad{color:var(--bad);border-color:#e6c4bd;background:#fbeeeb;}
+  .tag.warn{color:var(--warn);border-color:#ecd9b6;background:#fbf4e6;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .note{font-size:13px;color:var(--muted);margin-top:10px;}
+  .footer{color:var(--muted);font-size:12px;margin-top:16px;}
+  code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:13px;}
+  @media print{
+    body{background:#fff;}
+    .slide{margin:0;border:0;border-radius:0;page-break-after:always;
+      min-height:auto;padding:32px 40px;}
+  }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <span class="num">01 / 12</span>
+  <div class="kicker">Progress minggu ini</div>
+  <h1>Wikiwisata</h1>
+  <p class="lead">Asisten rencana perjalanan berbasis RAG. B0 sampai B6 sudah dijalankan di test 125 soal terhadap qrels tersegel dengan generator 7B.</p>
+  <div class="cards">
+    <div class="card"><div class="big">321</div><div class="lab">snapshot korpus</div></div>
+    <div class="card"><div class="big">125</div><div class="lab">soal test</div></div>
+    <div class="card"><div class="big">7</div><div class="lab">konfigurasi B0-B6</div></div>
+    <div class="card"><div class="big">99</div><div class="lab">tes lulus</div></div>
+  </div>
+  <p class="note">Tanggal: 7 Desember 2026. Qrels test disegel 5 Desember 2026. RAG adalah retrieval-augmented generation, yaitu menjawab dengan mengambil bukti dari korpus lebih dulu.</p>
+</section>
+
+<section class="slide">
+  <span class="num">02 / 12</span>
+  <div class="kicker">Satu menit</div>
+  <h2>Ringkasan</h2>
+  <ul>
+    <li><b>B3 paling seimbang di test</b>: retrieval terbaik, false refusal rendah (2).</li>
+    <li><b>B4 false answer paling sedikit</b> (2, seri dengan B6) dan claim support tinggi (0,878), tetapi paling banyak abstain (11).</li>
+    <li><b>Retry jawaban B4</b> menurunkan false refusal rata-rata dari 8,7 ke 4,7 di tiga seed tanpa menambah false answer.</li>
+    <li><b>Prompt listing B4L</b> (seed 13) menaikkan akurasi temporal dari 0,765 ke 0,882; penjaga destinasi menutup dua false answer.</li>
+    <li><b>B6 tool belum berguna</b>: hanya 2 dari 125 soal memakai tool, hasilnya sama dengan B6 tanpa tool.</li>
+    <li><b>B5 belum unggul</b>: adapter LoRA pada 174 contoh setara B4 tanpa verifier.</li>
+  </ul>
+  <p class="note">False refusal adalah soal yang bisa dijawab tetapi sistem abstain. False answer adalah soal yang seharusnya abstain tetapi sistem menjawab.</p>
+</section>
+
+<section class="slide">
+  <span class="num">03 / 12</span>
+  <div class="kicker">Arsitektur</div>
+  <h2>Tujuh varian yang diuji</h2>
+  <table>
+    <tr><th>Config</th><th>Isi</th></tr>
+    <tr><td>B0</td><td>Baseline LLM langsung, tanpa retrieval</td></tr>
+    <tr><td>B1</td><td>Prompt terstruktur + abstain, tanpa retrieval</td></tr>
+    <tr><td>B2</td><td>Naive RAG: dense retrieval</td></tr>
+    <tr><td>B3</td><td>Hybrid RAG + reranker</td></tr>
+    <tr class="hl"><td>B4</td><td>Planner, evidence check, verifier, retry jawaban</td></tr>
+    <tr><td>B5</td><td>B4 + adapter LoRA/QLoRA</td></tr>
+    <tr><td>B6</td><td>Agentic tools read-only di atas B4</td></tr>
+  </table>
+  <p class="note">Planner memecah pertanyaan menjadi sub-query, plan adalah rancangan pencarian. Verifier adalah pemeriksa bukti per klaim. Test memakai indeks combined 6.559 chunk; dev memakai indeks fixed 1.021 chunk.</p>
+</section>
+
+<section class="slide">
+  <span class="num">04 / 12</span>
+  <div class="kicker">Hasil test, seed 13</div>
+  <h2>Verdict B0 sampai B6 pada 125 soal</h2>
+  <table>
+    <tr><th>Config</th><th class="n">Dijawab</th><th class="n">Abstain</th><th class="n">FR</th><th class="n">FA</th><th class="n">CiteP</th><th class="n">Claim</th></tr>
+    <tr><td>B0</td><td class="n">121</td><td class="n">4</td><td class="n">1</td><td class="n">5</td><td class="n">-</td><td class="n">0,530</td></tr>
+    <tr><td>B1</td><td class="n">104</td><td class="n">21</td><td class="n">16</td><td class="n">3</td><td class="n">-</td><td class="n">0,000</td></tr>
+    <tr><td>B2</td><td class="n">116</td><td class="n">8</td><td class="n">4</td><td class="n">3</td><td class="n">0,746</td><td class="n">0,784</td></tr>
+    <tr class="hl"><td>B3</td><td class="n">118</td><td class="n">5</td><td class="n">2</td><td class="n">4</td><td class="n">0,809</td><td class="n">0,894</td></tr>
+    <tr class="hl"><td>B4</td><td class="n">114</td><td class="n">11</td><td class="n">5</td><td class="n">2</td><td class="n">0,680</td><td class="n">0,878</td></tr>
+    <tr><td>B6</td><td class="n">111</td><td class="n">10</td><td class="n">8</td><td class="n">2</td><td class="n">0,683</td><td class="n">0,873</td></tr>
+    <tr><td>B6 tanpa tool</td><td class="n">110</td><td class="n">11</td><td class="n">9</td><td class="n">2</td><td class="n">0,688</td><td class="n">0,859</td></tr>
+  </table>
+  <p class="note">CiteP adalah citation precision, proporsi sitasi yang menunjuk chunk relevan. Claim adalah claim support rate, proporsi klaim yang didukung bukti. B0 dan B1 tidak punya sitasi. Baru satu seed untuk B0-B3 dan B6; B4 sudah tiga seed.</p>
+</section>
+
+<section class="slide">
+  <span class="num">05 / 12</span>
+  <div class="kicker">Metrik baru</div>
+  <h2>Abstain precision/recall dan akurasi temporal</h2>
+  <table>
+    <tr><th>Config</th><th class="n">Abstain precision</th><th class="n">Abstain recall</th><th class="n">Akurasi temporal</th></tr>
+    <tr><td>B0</td><td class="n">0,750</td><td class="n">0,375</td><td class="n">1,000</td></tr>
+    <tr><td>B1</td><td class="n">0,238</td><td class="n">0,625</td><td class="n">0,824</td></tr>
+    <tr><td>B2</td><td class="n">0,556</td><td class="n">0,625</td><td class="n">1,000</td></tr>
+    <tr><td>B3</td><td class="n">0,667</td><td class="n">0,500</td><td class="n">1,000</td></tr>
+    <tr><td>B4</td><td class="n">0,545</td><td class="n">0,750</td><td class="n">0,765</td></tr>
+    <tr><td>B6</td><td class="n">0,429</td><td class="n">0,750</td><td class="n">0,824</td></tr>
+    <tr><td>B6 tanpa tool</td><td class="n">0,400</td><td class="n">0,750</td><td class="n">0,824</td></tr>
+  </table>
+  <p class="note">Abstain precision = abstain benar dibagi (abstain benar + false refusal); makin tinggi makin sedikit penolakan keliru. Abstain recall = abstain benar dibagi (abstain benar + false answer); makin tinggi makin sedikit jawaban keliru. Akurasi temporal dihitung pada slice temporal_conflict (17 soal). B0, B2, B3 sempurna di temporal, B4 justru turun ke 0,765.</p>
+</section>
+
+<section class="slide">
+  <span class="num">06 / 12</span>
+  <div class="kicker">Perbaikan A6</div>
+  <h2>Retry jawaban B4, tiga seed</h2>
+  <table>
+    <tr><th>Seed</th><th class="n">FR tanpa retry</th><th class="n">FR retry</th><th class="n">Dijawab tanpa retry</th><th class="n">Dijawab retry</th></tr>
+    <tr><td>13</td><td class="n">5</td><td class="n">5</td><td class="n">114</td><td class="n">114</td></tr>
+    <tr class="hl"><td>14</td><td class="n">12</td><td class="n">6</td><td class="n">107</td><td class="n">113</td></tr>
+    <tr class="hl"><td>15</td><td class="n">9</td><td class="n">3</td><td class="n">110</td><td class="n">116</td></tr>
+    <tr><td>Rata-rata</td><td class="n">8,7</td><td class="n">4,7</td><td class="n">110,3</td><td class="n">114,3</td></tr>
+  </table>
+  <p class="lead">Uji paired bootstrap 10.000 resampel atas false refusal per soal: seed 14 p=0,0050 dan seed 15 p=0,0048 signifikan; seed 13 tidak berbeda. Gabungan 375 pasangan selisih 0,0320, CI 95% [0,0133, 0,0533], p=0,0010.</p>
+  <p class="note">False answer tetap 2 di keenam run. Retry diterima di 12 soal; 8 di antaranya tadinya false refusal menjadi jawaban benar. Biaya: satu panggilan model tambahan dan citation precision turun sekitar 0,02.</p>
+</section>
+
+<section class="slide">
+  <span class="num">07 / 12</span>
+  <div class="kicker">Ablation A5</div>
+  <h2>Tool B6 belum memberi manfaat</h2>
+  <table>
+    <tr><th>Varian</th><th class="n">Dijawab</th><th class="n">FR</th><th class="n">FA</th><th class="n">Claim</th><th class="n">Item pakai tool</th></tr>
+    <tr><td>B6</td><td class="n">111</td><td class="n">8</td><td class="n">2</td><td class="n">0,873</td><td class="n">2 dari 125</td></tr>
+    <tr><td>B6 tanpa tool</td><td class="n">110</td><td class="n">9</td><td class="n">2</td><td class="n">0,859</td><td class="n">0</td></tr>
+  </table>
+  <p class="lead">Retrieval keduanya sama (MRR 0,8068). Hanya 5 panggilan <code>search_places</code> di seluruh test, dan selisih hasil ada dalam variasi antar run.</p>
+  <p><span class="tag bad">Keputusan</span> Hentikan tuning tool untuk B6. Tool menambah latensi dan menurunkan parse rate ke 96,8 persen. Dilaporkan sebagai ablasi negatif, bukan sistem final. (ADR 0005)</p>
+</section>
+
+<section class="slide">
+  <span class="num">08 / 12</span>
+  <div class="kicker">Ablation A4</div>
+  <h2>Adapter B5 belum unggul</h2>
+  <table>
+    <tr><th>Varian</th><th class="n">Dijawab</th><th class="n">FR</th><th class="n">FA</th><th class="n">CiteP</th><th class="n">Claim</th></tr>
+    <tr><td>B4 tanpa verifier</td><td class="n">23,3</td><td class="n">0,0</td><td class="n">1,3</td><td class="n">0,900</td><td class="n">0,927</td></tr>
+    <tr><td>B5 tanpa verifier</td><td class="n">23,0</td><td class="n">0,3</td><td class="n">1,3</td><td class="n">0,814</td><td class="n">0,920</td></tr>
+  </table>
+  <p class="lead">Diagnosis: dataset latih 174 contoh dari 113 artikel, satu epoch, hanya 22 langkah optimizer. Semua contoh punya tepat satu klaim supported dengan <code>evidence_ids [1]</code>.</p>
+  <p class="note">Tidak ada kebocoran data: source_doc_id latih tidak beririsan dengan test, dev, maupun draft 150 (overlap 0). Penyebabnya skala kecil, target seragam, dan label silver berbasis tumpang tindih kata.</p>
+</section>
+
+<section class="slide">
+  <span class="num">09 / 12</span>
+  <div class="kicker">Perbaikan B4</div>
+  <h2>Prompt baca listing dan penjaga destinasi</h2>
+  <div class="two">
+    <div>
+      <h3 style="color:var(--teal);margin:0 0 6px;">Prompt listing (B4L)</h3>
+      <p style="margin:0;">Tiga dari lima false refusal B4 ada di chunk listing: <code>Jam: 8AM</code> dan <code>Harga: ¥3.000</code> ada, tetapi model menyatakan tidak ada. Prompt v1.4 menambah aturan membaca field <code>Nama</code>, <code>Alamat</code>, <code>Jam</code>, <code>Harga</code> dan mencocokkan nama entitas.</p>
+    </div>
+    <div>
+      <h3 style="color:var(--teal);margin:0 0 6px;">Penjaga destinasi (B4G)</h3>
+      <p style="margin:0;">Dua false answer berasal dari soal no_evidence "Alergi" dan "Astronomi" yang dianggap destinasi. Penjaga mendeteksi subjek bukan destinasi lalu abstain sebelum menjawab.</p>
+    </div>
+  </div>
+  <table style="margin-top:16px;">
+    <tr><th>Metrik</th><th class="n">B4</th><th class="n">B4L</th><th class="n">B4L + penjaga</th></tr>
+    <tr><td>False refusal</td><td class="n">5</td><td class="n">4</td><td class="n">4</td></tr>
+    <tr><td>False answer</td><td class="n">2</td><td class="n">2</td><td class="n" style="color:var(--good);font-weight:700;">0</td></tr>
+    <tr><td>Akurasi temporal</td><td class="n">0,765</td><td class="n">0,882</td><td class="n">0,882</td></tr>
+    <tr><td>Citation precision</td><td class="n">0,680</td><td class="n">0,691</td><td class="n">0,703</td></tr>
+  </table>
+  <p class="note">Penjaga hanya menyala di q110 dan q146 (nol di soal lain), jadi efeknya deterministik, tidak perlu run GPU. B4L sudah diuji di test seed 13: q083 (jam) dan q087 (harga) berubah dari false refusal menjadi jawaban benar, tetapi muncul satu false refusal baru q021, pertanyaan jebakan yang chunk relevannya tidak pernah terambil oleh run mana pun.</p>
+</section>
+
+<section class="slide">
+  <span class="num">10 / 12</span>
+  <div class="kicker">Temuan analisis kesalahan</div>
+  <h2>Mengapa B4 salah</h2>
+  <ul>
+    <li><b>Chunk listing gagal dibaca.</b> q083 (<code>Jam</code>), q087 (<code>Harga</code>) menyatakan informasi tidak ada padahal field-nya ada.</li>
+    <li><b>Salah pilih entitas.</b> q074 memakai alamat restoran sebagai alamat balai kota; q084 memilih feri mobil, bukan feri ekspres.</li>
+    <li><b>Verifier terlalu hati-hati.</b> q132 sudah tahu Bamiyan kota di Afghanistan, tetapi menandai klaimnya unknown lalu pipeline memaksa abstain.</li>
+    <li><b>Subjek bukan destinasi.</b> q110 "Alergi" dan q146 "Astronomi" dijawab dari artikel umum.</li>
+  </ul>
+  <p class="note">Rincian 5 false refusal dan 2 false answer ada di <code>artifacts/ian/eval/verdict_analysis_b4-retry-test-ollama.md</code>.</p>
+</section>
+
+<section class="slide">
+  <span class="num">11 / 12</span>
+  <div class="kicker">Keterbatasan</div>
+  <h2>Yang harus dibaca hati-hati</h2>
+  <ul>
+    <li><b>Satu seed.</b> B0-B3 dan B6 baru satu seed; B0 paling tidak stabil. Angka baru kuat untuk B4 (tiga seed).</li>
+    <li><b>Dev dan test beda indeks.</b> Dev memakai fixed, test memakai combined. Tidak sepenuhnya setara.</li>
+    <li><b>Qrels pooled.</b> Hanya 120 kandidat dinilai per pertanyaan, chunk lain dianggap tidak relevan, sehingga recall cenderung optimistis.</li>
+    <li><b>Slice temporal lemah.</b> Hanya satu pasang revisi konflik nyata, sebagian besar soal temporal bukan konflik revisi asli.</li>
+    <li><b>Varian listing dan penjaga belum masuk angka utama.</b> Keduanya baru diuji/dihitung pada seed 13; penjaga dihitung deterministik.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <span class="num">12 / 12</span>
+  <div class="kicker">Rencana</div>
+  <h2>Berikutnya</h2>
+  <ul>
+    <li><b>Run seed 14 dan 15</b> untuk B0-B3, B6, dan B6 tanpa tool agar semua punya tiga seed.</li>
+    <li><b>Uji varian listing di seed 14 dan 15</b>; kalau arah efek tetap dan q021 tidak berulang, jadikan B4 final bersama penjaga.</li>
+    <li><b>B5</b>: perbesar dataset ke 1.000 sampai 2.000 contoh, tambah contoh abstain, ulang A4.</li>
+    <li><b>Metrik retrieval A1, A6, A7</b> menunggu qrels 100 query.</li>
+    <li><b>Draf laporan</b> dari angka yang sudah ada, tandai jelas mana satu seed dan mana tiga seed.</li>
+  </ul>
+  <p class="footer">Wikiwisata - ringkasan progress 7 Desember 2026. Sumber angka: <code>artifacts/ian/runs/*/answer_metrics.json</code> dan PROGRESS.md.</p>
+</section>
+
+</body>
+</html>

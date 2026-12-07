@@ -5,293 +5,206 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wikiwisata - Progress 7 Desember 2026</title>
 <style>
-  :root{
-    --navy:#1f3a5f; --teal:#2a7f7f; --orange:#e08a3c;
-    --ink:#20232a; --muted:#5b6470; --line:#dfe4ea;
-    --good:#2e6b4f; --bad:#9b3a2e; --warn:#a06a1f; --bg:#f7f8fa;
-  }
+  :root{--navy:#1f3a5f;--teal:#2a7f7f;--ink:#20232a;--muted:#5b6470;--line:#dfe4ea;
+    --good:#2e6b4f;--bad:#9b3a2e;--warn:#a06a1f;--bg:#f7f8fa;}
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.5;}
-  .slide{background:#fff;max-width:1040px;margin:24px auto;padding:42px 50px;
+  .slide{background:#fff;max-width:1040px;margin:24px auto;padding:40px 48px;
     border:1px solid var(--line);border-radius:10px;position:relative;min-height:560px;}
   .slide .num{position:absolute;top:18px;right:24px;color:var(--muted);font-size:12px;letter-spacing:.08em;}
-  h1{font-size:34px;color:var(--navy);margin:0 0 6px;}
-  h2{font-size:25px;color:var(--navy);margin:0 0 4px;}
-  .kicker{color:var(--teal);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:12px;margin-bottom:12px;}
-  .lead{color:var(--muted);font-size:15px;margin:0 0 14px;}
-  ul{margin:8px 0;padding-left:20px;}
-  li{margin:6px 0;}
-  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px;}
-  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;}
-  th{background:#eef2f6;color:var(--navy);font-weight:600;}
-  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;}
-  tr.hl td{background:#f0f7f4;}
-  .cards{display:flex;gap:12px;margin:14px 0;}
-  .card{flex:1;background:#f2f5f8;border:1px solid var(--line);border-radius:8px;padding:14px;text-align:center;}
-  .card .big{font-size:26px;color:var(--navy);font-weight:700;}
+  h1{font-size:40px;color:var(--navy);margin:0 0 6px;}
+  h2{font-size:26px;color:var(--navy);margin:0 0 10px;}
+  .kicker{color:var(--teal);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:12px;margin-bottom:10px;}
+  .lead{color:var(--muted);font-size:19px;margin:0 0 18px;}
+  .note{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .src{font-size:11px;color:var(--muted);margin:2px 0 0;font-family:"DejaVu Sans Mono",monospace;}
+  .chart{margin:6px 0;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .cards{display:flex;gap:14px;margin:24px 0 8px;}
+  .card{flex:1;background:#f2f5f8;border:1px solid var(--line);border-radius:10px;padding:18px;text-align:center;}
+  .card .big{font-size:34px;color:var(--navy);font-weight:700;}
   .card .lab{font-size:12px;color:var(--muted);margin-top:4px;}
-  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;border:1px solid var(--line);margin-right:6px;}
-  .tag.good{color:var(--good);border-color:#bcd8ca;background:#eef7f1;}
-  .tag.bad{color:var(--bad);border-color:#e6c4bd;background:#fbeeeb;}
-  .tag.warn{color:var(--warn);border-color:#ecd9b6;background:#fbf4e6;}
-  code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:13px;}
-
-  /* sebelum / sesudah */
-  .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin:12px 0;}
-  .ba .box{border:1px solid var(--line);border-radius:8px;padding:11px 13px;}
-  .ba .box.before{border-color:#e6c4bd;background:#fbeeeb;}
-  .ba .box.after{border-color:#bcd8ca;background:#eef7f1;}
-  .ba .box h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
-  .ba .arrow{display:flex;align-items:center;font-size:24px;color:var(--muted);}
-  .ba .metric{font-size:14px;margin:3px 0;}
-
-  /* terminal */
-  .term{background:#0f1720;border:1px solid #1c2a38;border-radius:8px;overflow:hidden;margin:10px 0;}
-  .term .bar{background:#1b2733;padding:6px 10px;}
-  .term .bar i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e06c5a;margin-right:5px;}
-  .term .bar i:nth-child(2){background:#e0b23c;}
-  .term .bar i:nth-child(3){background:#5fae6a;}
-  .term pre{margin:0;padding:11px 14px;font-family:"DejaVu Sans Mono",Consolas,monospace;
-    font-size:12px;line-height:1.5;white-space:pre;overflow-x:auto;color:#cdd9e5;}
-  .term.sm pre{font-size:11px;line-height:1.42;}
-  .src{font-size:11.5px;color:var(--muted);margin-top:8px;font-family:"DejaVu Sans Mono",monospace;}
-  .note{font-size:12.5px;color:var(--muted);margin-top:8px;}
+  .bubbles{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;}
+  .bub{flex:1 1 28%;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#f8fafc;}
+  .bub b{display:block;font-size:20px;color:var(--navy);}
+  .bub span{font-size:13px;color:var(--muted);}
+  .bub.good{border-color:#bcd8ca;background:#eef7f1;}
+  .bub.bad{border-color:#e6c4bd;background:#fbeeeb;}
+  .bub.warn{border-color:#ecd9b6;background:#fbf4e6;}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0;align-items:center;}
+  .step{flex:1 1 12%;min-width:96px;border:1px solid var(--line);border-radius:10px;padding:14px 8px;text-align:center;font-size:12px;color:var(--muted);background:#f8fafc;}
+  .step b{display:block;font-size:19px;color:var(--navy);margin-bottom:3px;}
+  .step.hot{border-color:var(--teal);background:#e9f5f5;}
+  .qw{margin-top:14px;}
+  .q{font-size:18px;color:var(--navy);font-weight:600;margin-bottom:12px;}
+  .pair{display:flex;gap:12px;}
+  .w{flex:1;padding:14px;border-radius:10px;font-size:15px;}
+  .w.bad{background:#fbeeeb;border:1px solid #e6c4bd;color:var(--bad);}
+  .w.good{background:#eef7f1;border:1px solid #bcd8ca;color:var(--good);}
+  .chunk{margin-top:12px;font-family:"DejaVu Sans Mono",monospace;font-size:12.5px;background:#0f1720;color:#cdd9e5;padding:12px 14px;border-radius:8px;}
+  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;border:1px solid #e6c4bd;color:var(--bad);background:#fbeeeb;margin-right:6px;}
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;margin-top:16px;}
+  .stat{font-size:14.5px;padding:9px 0;border-bottom:1px solid var(--line);}
+  .stat .ok{color:var(--good);font-weight:700;margin-right:8px;}
+  .stat .no{color:var(--bad);font-weight:700;margin-right:8px;}
+  .stat .wait{color:var(--warn);font-weight:700;margin-right:8px;}
   @media print{
     body{background:#fff;}
-    .slide{margin:0;border:0;border-radius:0;page-break-after:always;min-height:auto;padding:30px 38px;}
+    .slide{margin:0;border:0;border-radius:0;page-break-after:always;min-height:auto;padding:28px 34px;}
   }
 </style>
 </head>
 <body>
 
-<section class="slide">
+<section class="slide cover">
   <span class="num">01 / 12</span>
   <div class="kicker">Progress minggu ini</div>
   <h1>Wikiwisata</h1>
-  <p class="lead">Asisten rencana perjalanan berbasis RAG. B0 sampai B6 sudah dijalankan di test 125 soal terhadap qrels tersegel, generator 7B.</p>
+  <p class="lead">Asisten rencana perjalanan berbasis RAG</p>
   <div class="cards">
-    <div class="card"><div class="big">321</div><div class="lab">snapshot korpus</div></div>
+    <div class="card"><div class="big">321</div><div class="lab">snapshot</div></div>
     <div class="card"><div class="big">125</div><div class="lab">soal test</div></div>
-    <div class="card"><div class="big">7</div><div class="lab">config B0-B6</div></div>
+    <div class="card"><div class="big">7</div><div class="lab">config</div></div>
     <div class="card"><div class="big">99</div><div class="lab">tes lulus</div></div>
   </div>
-  <p class="note">7 Desember 2026. Qrels test disegel 5 Desember 2026. Semua angka metrik di deck ini ditempel apa adanya dari output terminal sesi ini, bukan tabel rangkuman.</p>
+  <p class="note">7 Des 2026 - qrels test disegel 5 Des 2026</p>
 </section>
 
 <section class="slide">
   <span class="num">02 / 12</span>
   <div class="kicker">Satu menit</div>
   <h2>Ringkasan</h2>
-  <ul>
-    <li><b>B3 paling seimbang</b> di test: retrieval terbaik, false refusal rendah.</li>
-    <li><b>B4 paling sedikit false answer</b> (seri dengan B6) dan claim support tinggi.</li>
-    <li><b>Retry jawaban</b> turunkan false refusal rata-rata 8,7 ke 4,7 di tiga seed.</li>
-    <li><b>Prompt listing + penjaga</b> naikkan akurasi temporal ke 0,882 dan tutup semua false answer.</li>
-    <li><b>B6 tool dan B5 adapter</b> belum unggul; dilaporkan sebagai hasil negatif.</li>
-  </ul>
+  <div class="bubbles">
+    <div class="bub good"><b>B3</b><span>paling seimbang</span></div>
+    <div class="bub"><b>B4</b><span>paling sedikit false answer</span></div>
+    <div class="bub good"><b>Retry</b><span>FR 8,7 ke 4,7</span></div>
+    <div class="bub good"><b>Listing+guard</b><span>FA 2 ke 0</span></div>
+    <div class="bub bad"><b>B6 tool</b><span>belum unggul</span></div>
+    <div class="bub bad"><b>B5</b><span>belum unggul</span></div>
+  </div>
 </section>
 
 <section class="slide">
   <span class="num">03 / 12</span>
   <div class="kicker">Arsitektur</div>
-  <h2>Tujuh varian</h2>
-  <table>
-    <tr><th>Config</th><th>Isi</th></tr>
-    <tr><td>B0</td><td>Baseline LLM langsung, tanpa retrieval</td></tr>
-    <tr><td>B1</td><td>Prompt terstruktur + abstain, tanpa retrieval</td></tr>
-    <tr><td>B2</td><td>Naive RAG: dense retrieval</td></tr>
-    <tr><td>B3</td><td>Hybrid RAG + reranker</td></tr>
-    <tr class="hl"><td>B4</td><td>Planner, evidence check, verifier, retry jawaban</td></tr>
-    <tr><td>B5</td><td>B4 + adapter LoRA/QLoRA</td></tr>
-    <tr><td>B6</td><td>Agentic tools read-only di atas B4</td></tr>
-  </table>
-  <p class="note">Test pakai indeks combined 6.559 chunk; dev pakai fixed 1.021 chunk. Planner memecah pertanyaan, verifier memeriksa bukti per klaim.</p>
+  <h2>B0 sampai B6</h2>
+  <div class="flow">
+    <div class="step"><b>B0</b>LLM</div>
+    <div class="step"><b>B1</b>+abstain</div>
+    <div class="step"><b>B2</b>+retrieval</div>
+    <div class="step"><b>B3</b>+reranker</div>
+    <div class="step hot"><b>B4</b>+planner+verifier</div>
+    <div class="step"><b>B5</b>+LoRA</div>
+    <div class="step"><b>B6</b>+tools</div>
+  </div>
+  <p class="note">Test pakai indeks combined 6.559 chunk, dev fixed 1.021 chunk.</p>
 </section>
 
 <section class="slide">
   <span class="num">04 / 12</span>
-  <div class="kicker">Hasil test, seed 13</div>
-  <h2>Verdict B0 sampai B6 pada 125 soal</h2>
-  <div class="term sm"><div class="bar"><i></i><i></i><i></i></div><pre>B0         answered=121 abstain=  4 CA= 3 FR= 1 FA= 5 AP=0.75 AR=0.375 temp=1.0 CiteP=None Claim=0.5301
-B1         answered=104 abstain= 21 CA= 5 FR=16 FA= 3 AP=0.2381 AR=0.625 temp=0.8235 CiteP=None Claim=0.0
-B2         answered=116 abstain=  8 CA= 5 FR= 4 FA= 3 AP=0.5556 AR=0.625 temp=1.0 CiteP=0.746 Claim=0.7836
-B3         answered=118 abstain=  5 CA= 4 FR= 2 FA= 4 AP=0.6667 AR=0.5 temp=1.0 CiteP=0.8086 Claim=0.8943
-B4         answered=114 abstain= 11 CA= 6 FR= 5 FA= 2 AP=0.5455 AR=0.75 temp=0.7647 CiteP=0.6797 Claim=0.8776
-B6         answered=111 abstain= 10 CA= 6 FR= 8 FA= 2 AP=0.4286 AR=0.75 temp=0.8235 CiteP=0.6828 Claim=0.873
-B6-NOTOOL  answered=110 abstain= 11 CA= 6 FR= 9 FA= 2 AP=0.4 AR=0.75 temp=0.8235 CiteP=0.6879 Claim=0.8587</pre></div>
-  <p class="src">$ python - &lt;&lt;'EOF' ... baca answer_metrics.json per config ... EOF</p>
-  <p class="note">CA correct abstain, FR false refusal, FA false answer, AP/AR abstain precision/recall, CiteP citation precision. B0 dan B1 tanpa sitasi. Baru satu seed untuk B0-B3 dan B6; B4 sudah tiga seed.</p>
+  <div class="kicker">Hasil test 125, seed 13</div>
+  <h2>False refusal dan false answer</h2>
+  <div class="chart"><svg viewBox="0 0 780 310" width="100%" role="img"><line x1="48" y1="258.0" x2="764" y2="258.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="262.0" font-size="11" fill="#5b6470" text-anchor="end">0</text><line x1="48" y1="214.8" x2="764" y2="214.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="218.8" font-size="11" fill="#5b6470" text-anchor="end">4</text><line x1="48" y1="171.6" x2="764" y2="171.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="175.6" font-size="11" fill="#5b6470" text-anchor="end">7</text><line x1="48" y1="128.4" x2="764" y2="128.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="132.4" font-size="11" fill="#5b6470" text-anchor="end">11</text><line x1="48" y1="85.2" x2="764" y2="85.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="89.2" font-size="11" fill="#5b6470" text-anchor="end">14</text><line x1="48" y1="42.0" x2="764" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">18</text><rect x="67.4" y="246.0" width="31.7" height="12.0" rx="3" fill="#c0553f"/><text x="83.3" y="241.0" font-size="11.5" fill="#20232a" text-anchor="middle">1</text><rect x="99.1" y="198.0" width="31.7" height="60.0" rx="3" fill="#d98a3c"/><text x="115.0" y="193.0" font-size="11.5" fill="#20232a" text-anchor="middle">5</text><text x="99.1" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">B0</text><rect x="169.7" y="66.0" width="31.7" height="192.0" rx="3" fill="#c0553f"/><text x="185.6" y="61.0" font-size="11.5" fill="#20232a" text-anchor="middle">16</text><rect x="201.4" y="222.0" width="31.7" height="36.0" rx="3" fill="#d98a3c"/><text x="217.3" y="217.0" font-size="11.5" fill="#20232a" text-anchor="middle">3</text><text x="201.4" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">B1</text><rect x="272.0" y="210.0" width="31.7" height="48.0" rx="3" fill="#c0553f"/><text x="287.9" y="205.0" font-size="11.5" fill="#20232a" text-anchor="middle">4</text><rect x="303.7" y="222.0" width="31.7" height="36.0" rx="3" fill="#d98a3c"/><text x="319.6" y="217.0" font-size="11.5" fill="#20232a" text-anchor="middle">3</text><text x="303.7" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">B2</text><rect x="374.3" y="234.0" width="31.7" height="24.0" rx="3" fill="#c0553f"/><text x="390.1" y="229.0" font-size="11.5" fill="#20232a" text-anchor="middle">2</text><rect x="406.0" y="210.0" width="31.7" height="48.0" rx="3" fill="#d98a3c"/><text x="421.9" y="205.0" font-size="11.5" fill="#20232a" text-anchor="middle">4</text><text x="406.0" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">B3</text><rect x="476.6" y="198.0" width="31.7" height="60.0" rx="3" fill="#c0553f"/><text x="492.4" y="193.0" font-size="11.5" fill="#20232a" text-anchor="middle">5</text><rect x="508.3" y="234.0" width="31.7" height="24.0" rx="3" fill="#d98a3c"/><text x="524.1" y="229.0" font-size="11.5" fill="#20232a" text-anchor="middle">2</text><text x="508.3" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">B4</text><rect x="578.9" y="162.0" width="31.7" height="96.0" rx="3" fill="#c0553f"/><text x="594.7" y="157.0" font-size="11.5" fill="#20232a" text-anchor="middle">8</text><rect x="610.6" y="234.0" width="31.7" height="24.0" rx="3" fill="#d98a3c"/><text x="626.4" y="229.0" font-size="11.5" fill="#20232a" text-anchor="middle">2</text><text x="610.6" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">B6</text><rect x="681.1" y="150.0" width="31.7" height="108.0" rx="3" fill="#c0553f"/><text x="697.0" y="145.0" font-size="11.5" fill="#20232a" text-anchor="middle">9</text><rect x="712.9" y="234.0" width="31.7" height="24.0" rx="3" fill="#d98a3c"/><text x="728.7" y="229.0" font-size="11.5" fill="#20232a" text-anchor="middle">2</text><text x="712.9" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">B6-NT</text><line x1="48" y1="258" x2="764" y2="258" stroke="#5b6470" stroke-width="1.2"/><rect x="48" y="17" width="12" height="12" rx="2" fill="#c0553f"/><text x="66" y="27" font-size="12" fill="#20232a">false refusal</text><rect x="181.60000000000002" y="17" width="12" height="12" rx="2" fill="#d98a3c"/><text x="199.60000000000002" y="27" font-size="12" fill="#20232a">false answer</text></svg></div><p class="src">$ python - evaluasi answer_metrics.json per config</p>
 </section>
 
 <section class="slide">
   <span class="num">05 / 12</span>
-  <div class="kicker">Sebelum / Sesudah</div>
+  <div class="kicker">Sebelum / sesudah</div>
   <h2>Retry jawaban B4</h2>
-  <div class="ba">
-    <div class="box before"><h4>Sebelum: tanpa retry</h4>
-      <div class="metric">FR seed 14: <b>12</b></div>
-      <div class="metric">FR seed 15: <b>9</b></div>
-      <div class="metric">Gabungan: <b>26</b></div>
-    </div>
-    <div class="arrow">&rarr;</div>
-    <div class="box after"><h4>Sesudah: retry</h4>
-      <div class="metric">FR seed 14: <b>6</b></div>
-      <div class="metric">FR seed 15: <b>3</b></div>
-      <div class="metric">Gabungan: <b>14</b></div>
-    </div>
-  </div>
-  <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre>| Seed | FR tanpa retry | FR retry | Selisih (FR/soal) | CI 95%            | p-value |
-| 13   | 5 (4,00%)      | 5 (4,00%)| 0,0000            | [-0,0320, 0,0320] | 1,0000  |
-| 14   | 12 (9,60%)     | 6 (4,80%)| 0,0480            | [0,0160, 0,0880]  | 0,0050  |
-| 15   | 9 (7,20%)      | 3 (2,40%)| 0,0480            | [0,0160, 0,0880]  | 0,0048  |
-| Gab  | 26             | 14       | 0,0320            | [0,0133, 0,0533]  | 0,0010  |</pre></div>
-  <p class="src">$ cat artifacts/ian/eval/stats_retry_b4.md (paired bootstrap 10.000 resampel)</p>
-  <p class="note">False answer tetap 2 di semua run. Arah konsisten: retry tidak pernah menambah false refusal.</p>
+  <div class="chart"><svg viewBox="0 0 780 310" width="100%" role="img"><line x1="48" y1="258.0" x2="764" y2="258.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="262.0" font-size="11" fill="#5b6470" text-anchor="end">0</text><line x1="48" y1="214.8" x2="764" y2="214.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="218.8" font-size="11" fill="#5b6470" text-anchor="end">3</text><line x1="48" y1="171.6" x2="764" y2="171.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="175.6" font-size="11" fill="#5b6470" text-anchor="end">6</text><line x1="48" y1="128.4" x2="764" y2="128.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="132.4" font-size="11" fill="#5b6470" text-anchor="end">8</text><line x1="48" y1="85.2" x2="764" y2="85.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="89.2" font-size="11" fill="#5b6470" text-anchor="end">11</text><line x1="48" y1="42.0" x2="764" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">14</text><rect x="93.3" y="180.9" width="74.0" height="77.1" rx="3" fill="#8a94a6"/><text x="130.3" y="175.9" font-size="11.5" fill="#20232a" text-anchor="middle">5</text><rect x="167.3" y="180.9" width="74.0" height="77.1" rx="3" fill="#2a7f7f"/><text x="204.3" y="175.9" font-size="11.5" fill="#20232a" text-anchor="middle">5</text><text x="167.3" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">13</text><rect x="332.0" y="72.9" width="74.0" height="185.1" rx="3" fill="#8a94a6"/><text x="369.0" y="67.9" font-size="11.5" fill="#20232a" text-anchor="middle">12</text><rect x="406.0" y="165.4" width="74.0" height="92.6" rx="3" fill="#2a7f7f"/><text x="443.0" y="160.4" font-size="11.5" fill="#20232a" text-anchor="middle">6</text><text x="406.0" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">14</text><rect x="570.7" y="119.1" width="74.0" height="138.9" rx="3" fill="#8a94a6"/><text x="607.7" y="114.1" font-size="11.5" fill="#20232a" text-anchor="middle">9</text><rect x="644.7" y="211.7" width="74.0" height="46.3" rx="3" fill="#2a7f7f"/><text x="681.7" y="206.7" font-size="11.5" fill="#20232a" text-anchor="middle">3</text><text x="644.7" y="278" font-size="12.5" fill="#20232a" text-anchor="middle">15</text><line x1="48" y1="258" x2="764" y2="258" stroke="#5b6470" stroke-width="1.2"/><rect x="48" y="17" width="12" height="12" rx="2" fill="#8a94a6"/><text x="66" y="27" font-size="12" fill="#20232a">tanpa retry</text><rect x="167.2" y="17" width="12" height="12" rx="2" fill="#2a7f7f"/><text x="185.2" y="27" font-size="12" fill="#20232a">retry</text></svg></div><p class="src">$ cat artifacts/ian/eval/stats_retry_b4.md</p>
+  <p class="note">p = 0,0050 (seed 14), 0,0048 (seed 15), 0,0010 gabungan. False answer tetap 2.</p>
 </section>
 
 <section class="slide">
   <span class="num">06 / 12</span>
-  <div class="kicker">Sebelum / Sesudah</div>
+  <div class="kicker">Sebelum / sesudah</div>
   <h2>Prompt baca listing (B4L)</h2>
-  <div class="ba">
-    <div class="box before"><h4>Sebelum: B4</h4>
-      <div class="metric">FR <b>5</b></div>
-      <div class="metric">Akurasi temporal <b>0,765</b></div>
-    </div>
-    <div class="arrow">&rarr;</div>
-    <div class="box after"><h4>Sesudah: B4L prompt v1.4</h4>
-      <div class="metric">FR <b>4</b></div>
-      <div class="metric">Akurasi temporal <b>0,882</b></div>
-    </div>
+  <div class="two">
+    <div><div class="chart"><svg viewBox="0 0 380 250" width="100%" role="img"><line x1="48" y1="198.0" x2="364" y2="198.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="202.0" font-size="11" fill="#5b6470" text-anchor="end">0</text><line x1="48" y1="166.8" x2="364" y2="166.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="170.8" font-size="11" fill="#5b6470" text-anchor="end">1</text><line x1="48" y1="135.6" x2="364" y2="135.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="139.6" font-size="11" fill="#5b6470" text-anchor="end">2</text><line x1="48" y1="104.4" x2="364" y2="104.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="108.4" font-size="11" fill="#5b6470" text-anchor="end">4</text><line x1="48" y1="73.2" x2="364" y2="73.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="77.2" font-size="11" fill="#5b6470" text-anchor="end">5</text><line x1="48" y1="42.0" x2="364" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">6</text><rect x="78.0" y="68.0" width="98.0" height="130.0" rx="3" fill="#c0553f"/><text x="127.0" y="63.0" font-size="11.5" fill="#20232a" text-anchor="middle">5</text><text x="127.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4</text><rect x="236.0" y="94.0" width="98.0" height="104.0" rx="3" fill="#2e6b4f"/><text x="285.0" y="89.0" font-size="11.5" fill="#20232a" text-anchor="middle">4</text><text x="285.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4L</text><line x1="48" y1="198" x2="364" y2="198" stroke="#5b6470" stroke-width="1.2"/></svg></div><p class="src">false refusal</p></div>
+    <div><div class="chart"><svg viewBox="0 0 380 250" width="100%" role="img"><line x1="48" y1="198.0" x2="364" y2="198.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="202.0" font-size="11" fill="#5b6470" text-anchor="end">0.0</text><line x1="48" y1="166.8" x2="364" y2="166.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="170.8" font-size="11" fill="#5b6470" text-anchor="end">0.2</text><line x1="48" y1="135.6" x2="364" y2="135.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="139.6" font-size="11" fill="#5b6470" text-anchor="end">0.4</text><line x1="48" y1="104.4" x2="364" y2="104.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="108.4" font-size="11" fill="#5b6470" text-anchor="end">0.6</text><line x1="48" y1="73.2" x2="364" y2="73.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="77.2" font-size="11" fill="#5b6470" text-anchor="end">0.8</text><line x1="48" y1="42.0" x2="364" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">1.0</text><rect x="78.0" y="78.7" width="98.0" height="119.3" rx="3" fill="#8a94a6"/><text x="127.0" y="73.7" font-size="11.5" fill="#20232a" text-anchor="middle">0,76</text><text x="127.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4</text><rect x="236.0" y="60.3" width="98.0" height="137.7" rx="3" fill="#2a7f7f"/><text x="285.0" y="55.3" font-size="11.5" fill="#20232a" text-anchor="middle">0,88</text><text x="285.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4L</text><line x1="48" y1="198" x2="364" y2="198" stroke="#5b6470" stroke-width="1.2"/></svg></div><p class="src">akurasi temporal</p></div>
   </div>
-  <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre>B4 : answered=114 abstain=11 CA=6 FR=5 FA=2 AP=0.5455 AR=0.75 temp=0.7647 CiteP=0.6797 Claim=0.8776
-B4L: answered=115 abstain=10 CA=6 FR=4 FA=2 AP=0.6    AR=0.75 temp=0.8824 CiteP=0.6912 Claim=0.8824
-
-=== perubahan per soal (B4 -&gt; B4L) ===
-  q083 [temporal_conflict] false_refusal -&gt; answer (CiteP 0.0 -&gt; 1.0)
-  q087 [temporal_conflict] false_refusal -&gt; answer (CiteP None -&gt; 1.0)
-  q021 [easy]              answer -&gt; false_refusal (CiteP 0.0 -&gt; None)</pre></div>
-  <p class="src">$ python - &lt;&lt;'EOF' ... evaluate(B4L) vs evaluate(B4) ... EOF</p>
-  <p class="note">q083 jam dan q087 harga kini terbaca. q021 muncul sebagai FR baru, lihat slide berikut.</p>
+  <p class="src">$ python - evaluate(B4L) vs evaluate(B4)</p>
 </section>
 
 <section class="slide">
   <span class="num">07 / 12</span>
   <div class="kicker">Kasus baru</div>
-  <h2>q021: regresi metrik, bukan regresi kejujuran</h2>
-  <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre>q021 | easy | True | Di mana alamat Australia di Afrika Selatan?
-
-B4  verdict answered | 'Alamat Australia tidak ada di Afrika Selatan.'
-B4L verdict abstain  | 'Alamat Australia tidak disebutkan dalam passage yang diberikan.'
-
-relevan q021: {'934:34266:listing:32'}
-B4  retrieved 10 | relevan terambil: []
-B4L retrieved 10 | relevan terambil: []
-
-934:34266:listing:32
-Nama: Australia | Alamat: 292 Orient St, Cnr Schoeman St, Arcadia, Pretoria | Telepon: +27 012 423-6000</pre></div>
-  <p class="src">$ python - &lt;&lt;'EOF' ... cek qrels dan retrieved_passage_ids q021 ... EOF</p>
-  <p class="note">Chunk relevan (tempat bernama Australia di Pretoria) tidak pernah terambil run mana pun. B4 menjawab salah isi tapi dihitung benar karena verdict answered; B4L abstain.</p>
+  <h2>q021: regresi metrik, bukan kejujuran</h2>
+  <div class="qw">
+    <div class="q">"Di mana alamat Australia di Afrika Selatan?"</div>
+    <div class="pair"><span class="w bad">B4: "tidak ada"</span><span class="w good">B4L: abstain</span></div>
+    <div class="chunk">Nama: Australia | Alamat: 292 Orient St, Arcadia, Pretoria</div>
+  </div>
+  <p class="note">Chunk relevan itu tempat bernama Australia di Pretoria, tidak terambil run mana pun. B4 menjawab salah isi tapi dihitung benar karena verdict answered.</p>
 </section>
 
 <section class="slide">
   <span class="num">08 / 12</span>
-  <div class="kicker">Sebelum / Sesudah</div>
-  <h2>Penjaga destinasi (deterministik)</h2>
-  <div class="ba">
-    <div class="box before"><h4>Sebelum: B4L</h4>
-      <div class="metric">False answer <b>2</b></div>
-      <div class="metric">Abstain recall <b>0,75</b></div>
-    </div>
-    <div class="arrow">&rarr;</div>
-    <div class="box after"><h4>Sesudah: B4L + penjaga</h4>
-      <div class="metric">False answer <b>0</b></div>
-      <div class="metric">Abstain recall <b>1,0</b></div>
-    </div>
+  <div class="kicker">Sebelum / sesudah, deterministik</div>
+  <h2>Penjaga destinasi</h2>
+  <div class="two">
+    <div><div class="chart"><svg viewBox="0 0 380 250" width="100%" role="img"><line x1="48" y1="198.0" x2="364" y2="198.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="202.0" font-size="11" fill="#5b6470" text-anchor="end">0</text><line x1="48" y1="166.8" x2="364" y2="166.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="170.8" font-size="11" fill="#5b6470" text-anchor="end">1</text><line x1="48" y1="135.6" x2="364" y2="135.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="139.6" font-size="11" fill="#5b6470" text-anchor="end">1</text><line x1="48" y1="104.4" x2="364" y2="104.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="108.4" font-size="11" fill="#5b6470" text-anchor="end">2</text><line x1="48" y1="73.2" x2="364" y2="73.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="77.2" font-size="11" fill="#5b6470" text-anchor="end">2</text><line x1="48" y1="42.0" x2="364" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">3</text><rect x="78.0" y="94.0" width="98.0" height="104.0" rx="3" fill="#c0553f"/><text x="127.0" y="89.0" font-size="11.5" fill="#20232a" text-anchor="middle">2</text><text x="127.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4L</text><rect x="236.0" y="198.0" width="98.0" height="0.0" rx="3" fill="#2e6b4f"/><text x="285.0" y="193.0" font-size="11.5" fill="#20232a" text-anchor="middle">0</text><text x="285.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4L+guard</text><line x1="48" y1="198" x2="364" y2="198" stroke="#5b6470" stroke-width="1.2"/></svg></div><p class="src">false answer</p></div>
+    <div><div class="chart"><svg viewBox="0 0 380 250" width="100%" role="img"><line x1="48" y1="198.0" x2="364" y2="198.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="202.0" font-size="11" fill="#5b6470" text-anchor="end">0.0</text><line x1="48" y1="166.8" x2="364" y2="166.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="170.8" font-size="11" fill="#5b6470" text-anchor="end">0.2</text><line x1="48" y1="135.6" x2="364" y2="135.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="139.6" font-size="11" fill="#5b6470" text-anchor="end">0.4</text><line x1="48" y1="104.4" x2="364" y2="104.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="108.4" font-size="11" fill="#5b6470" text-anchor="end">0.6</text><line x1="48" y1="73.2" x2="364" y2="73.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="77.2" font-size="11" fill="#5b6470" text-anchor="end">0.8</text><line x1="48" y1="42.0" x2="364" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">1.0</text><rect x="78.0" y="81.0" width="98.0" height="117.0" rx="3" fill="#8a94a6"/><text x="127.0" y="76.0" font-size="11.5" fill="#20232a" text-anchor="middle">0,75</text><text x="127.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4L</text><rect x="236.0" y="42.0" width="98.0" height="156.0" rx="3" fill="#2e6b4f"/><text x="285.0" y="37.0" font-size="11.5" fill="#20232a" text-anchor="middle">1,00</text><text x="285.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4L+guard</text><line x1="48" y1="198" x2="364" y2="198" stroke="#5b6470" stroke-width="1.2"/></svg></div><p class="src">abstain recall</p></div>
   </div>
-  <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre>B4L FA items: ['q110', 'q146']
-B4L FR items: ['q021', 'q074', 'q084', 'q132']
-
-B4L          answered=115 abstain=10 CA=6 FR=4 FA=2 AP=0.6    AR=0.75 temp=0.8824 CiteP=0.6912 Claim=0.8824
-B4L+penjaga  answered=113 abstain=12 CA=8 FR=4 FA=0   AP=0.6667 AR=1.0  temp=0.8824 CiteP=0.703  Claim=0.8832</pre></div>
-  <p class="src">$ python - &lt;&lt;'EOF' ... B4L + q110,q146 jadi abstain ... EOF</p>
-  <p class="note">Penjaga hanya menyala di q110 dan q146, nol di soal lain, jadi efeknya deterministik dan tidak perlu run GPU.</p>
+  <p class="src">$ python - B4L + q110,q146 jadi abstain</p>
 </section>
 
 <section class="slide">
   <span class="num">09 / 12</span>
   <div class="kicker">Ablation A5</div>
   <h2>Tool B6 belum memberi manfaat</h2>
-  <div class="ba">
-    <div class="box before"><h4>Sebelum: B6 tanpa tool</h4>
-      <div class="metric">FR <b>9</b> | FA <b>2</b></div>
-      <div class="metric">Claim <b>0,859</b></div>
-    </div>
-    <div class="arrow">&rarr;</div>
-    <div class="box after"><h4>Sesudah: B6 pakai tool</h4>
-      <div class="metric">FR <b>8</b> | FA <b>2</b></div>
-      <div class="metric">Claim <b>0,873</b></div>
-    </div>
+  <div class="two">
+    <div><div class="chart"><svg viewBox="0 0 380 250" width="100%" role="img"><line x1="48" y1="198.0" x2="364" y2="198.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="202.0" font-size="11" fill="#5b6470" text-anchor="end">0</text><line x1="48" y1="166.8" x2="364" y2="166.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="170.8" font-size="11" fill="#5b6470" text-anchor="end">2</text><line x1="48" y1="135.6" x2="364" y2="135.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="139.6" font-size="11" fill="#5b6470" text-anchor="end">5</text><line x1="48" y1="104.4" x2="364" y2="104.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="108.4" font-size="11" fill="#5b6470" text-anchor="end">7</text><line x1="48" y1="73.2" x2="364" y2="73.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="77.2" font-size="11" fill="#5b6470" text-anchor="end">10</text><line x1="48" y1="42.0" x2="364" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">12</text><rect x="78.0" y="81.0" width="98.0" height="117.0" rx="3" fill="#8a94a6"/><text x="127.0" y="76.0" font-size="11.5" fill="#20232a" text-anchor="middle">9</text><text x="127.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B6 tanpa tool</text><rect x="236.0" y="94.0" width="98.0" height="104.0" rx="3" fill="#2a7f7f"/><text x="285.0" y="89.0" font-size="11.5" fill="#20232a" text-anchor="middle">8</text><text x="285.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B6 tool</text><line x1="48" y1="198" x2="364" y2="198" stroke="#5b6470" stroke-width="1.2"/></svg></div><p class="src">false refusal</p></div>
+    <div><div class="chart"><svg viewBox="0 0 380 250" width="100%" role="img"><line x1="48" y1="198.0" x2="364" y2="198.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="202.0" font-size="11" fill="#5b6470" text-anchor="end">0</text><line x1="48" y1="166.8" x2="364" y2="166.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="170.8" font-size="11" fill="#5b6470" text-anchor="end">1</text><line x1="48" y1="135.6" x2="364" y2="135.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="139.6" font-size="11" fill="#5b6470" text-anchor="end">1</text><line x1="48" y1="104.4" x2="364" y2="104.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="108.4" font-size="11" fill="#5b6470" text-anchor="end">2</text><line x1="48" y1="73.2" x2="364" y2="73.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="77.2" font-size="11" fill="#5b6470" text-anchor="end">2</text><line x1="48" y1="42.0" x2="364" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">3</text><rect x="78.0" y="94.0" width="98.0" height="104.0" rx="3" fill="#8a94a6"/><text x="127.0" y="89.0" font-size="11.5" fill="#20232a" text-anchor="middle">2</text><text x="127.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B6 tanpa tool</text><rect x="236.0" y="94.0" width="98.0" height="104.0" rx="3" fill="#2a7f7f"/><text x="285.0" y="89.0" font-size="11.5" fill="#20232a" text-anchor="middle">2</text><text x="285.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B6 tool</text><line x1="48" y1="198" x2="364" y2="198" stroke="#5b6470" stroke-width="1.2"/></svg></div><p class="src">false answer</p></div>
   </div>
-  <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre>B6         answered=111 abstain= 10 FR= 8 FA= 2 CiteP=0.6828 Claim=0.873
-B6-NOTOOL  answered=110 abstain= 11 FR= 9 FA= 2 CiteP=0.6879 Claim=0.8587</pre></div>
-  <p class="src">$ python - &lt;&lt;'EOF' ... banding B6 vs B6-NOTOOL ... EOF</p>
-  <p><span class="tag bad">Keputusan</span> Hentikan tuning tool. Selisih ada dalam variasi antar run, dan tool menambah latensi. ADR 0005.</p>
+  <p class="note"><span class="tag bad">Keputusan</span> hentikan tuning tool (ADR 0005).</p>
 </section>
 
 <section class="slide">
   <span class="num">10 / 12</span>
   <div class="kicker">Ablation A4</div>
   <h2>Adapter B5 belum unggul</h2>
-  <div class="ba">
-    <div class="box before"><h4>Sebelum: B4 tanpa verifier</h4>
-      <div class="metric">Dijawab <b>23,3</b></div>
-      <div class="metric">CiteP <b>0,900</b></div>
-    </div>
-    <div class="arrow">&rarr;</div>
-    <div class="box after"><h4>Sesudah: B5 tanpa verifier</h4>
-      <div class="metric">Dijawab <b>23,0</b></div>
-      <div class="metric">CiteP <b>0,814</b></div>
-    </div>
+  <div class="two">
+    <div><div class="chart"><svg viewBox="0 0 380 250" width="100%" role="img"><line x1="48" y1="198.0" x2="364" y2="198.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="202.0" font-size="11" fill="#5b6470" text-anchor="end">0,0</text><line x1="48" y1="166.8" x2="364" y2="166.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="170.8" font-size="11" fill="#5b6470" text-anchor="end">5,2</text><line x1="48" y1="135.6" x2="364" y2="135.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="139.6" font-size="11" fill="#5b6470" text-anchor="end">10,4</text><line x1="48" y1="104.4" x2="364" y2="104.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="108.4" font-size="11" fill="#5b6470" text-anchor="end">15,6</text><line x1="48" y1="73.2" x2="364" y2="73.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="77.2" font-size="11" fill="#5b6470" text-anchor="end">20,8</text><line x1="48" y1="42.0" x2="364" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">26,0</text><rect x="78.0" y="58.2" width="98.0" height="139.8" rx="3" fill="#8a94a6"/><text x="127.0" y="53.2" font-size="11.5" fill="#20232a" text-anchor="middle">23,3</text><text x="127.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4 tanpa verifier</text><rect x="236.0" y="60.0" width="98.0" height="138.0" rx="3" fill="#2a7f7f"/><text x="285.0" y="55.0" font-size="11.5" fill="#20232a" text-anchor="middle">23,0</text><text x="285.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B5 tanpa verifier</text><line x1="48" y1="198" x2="364" y2="198" stroke="#5b6470" stroke-width="1.2"/></svg></div><p class="src">dijawab</p></div>
+    <div><div class="chart"><svg viewBox="0 0 380 250" width="100%" role="img"><line x1="48" y1="198.0" x2="364" y2="198.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="202.0" font-size="11" fill="#5b6470" text-anchor="end">0.0</text><line x1="48" y1="166.8" x2="364" y2="166.8" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="170.8" font-size="11" fill="#5b6470" text-anchor="end">0.2</text><line x1="48" y1="135.6" x2="364" y2="135.6" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="139.6" font-size="11" fill="#5b6470" text-anchor="end">0.4</text><line x1="48" y1="104.4" x2="364" y2="104.4" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="108.4" font-size="11" fill="#5b6470" text-anchor="end">0.6</text><line x1="48" y1="73.2" x2="364" y2="73.2" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="77.2" font-size="11" fill="#5b6470" text-anchor="end">0.8</text><line x1="48" y1="42.0" x2="364" y2="42.0" stroke="#dfe4ea" stroke-width="1"/><text x="40" y="46.0" font-size="11" fill="#5b6470" text-anchor="end">1.0</text><rect x="78.0" y="57.6" width="98.0" height="140.4" rx="3" fill="#8a94a6"/><text x="127.0" y="52.6" font-size="11.5" fill="#20232a" text-anchor="middle">0,90</text><text x="127.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B4 tanpa verifier</text><rect x="236.0" y="71.0" width="98.0" height="127.0" rx="3" fill="#2a7f7f"/><text x="285.0" y="66.0" font-size="11.5" fill="#20232a" text-anchor="middle">0,81</text><text x="285.0" y="218" font-size="12.5" fill="#20232a" text-anchor="middle">B5 tanpa verifier</text><line x1="48" y1="198" x2="364" y2="198" stroke="#5b6470" stroke-width="1.2"/></svg></div><p class="src">citation precision</p></div>
   </div>
-  <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre>Varian             Dijawab      FR         FA         CiteP        Claim
-B4 tanpa verifier  23,3 ± 0,6   0,0 ± 0,0  1,3 ± 0,6  0,900 ± 0,022  0,927 ± 0,012
-B5 tanpa verifier  23,0 ± 1,0   0,3 ± 0,6  1,3 ± 0,6  0,814 ± 0,084  0,920 ± 0,040</pre></div>
-  <p class="src">sumber: PROGRESS.md bagian 2f (dev, 3 seed)</p>
-  <p class="note">Dataset 174 contoh, 1 epoch, 22 langkah optimizer. Tidak ada kebocoran data; penyebabnya skala kecil dan target seragam.</p>
+  <p class="src">sumber: PROGRESS.md 2f (dev, 3 seed)</p>
 </section>
 
 <section class="slide">
   <span class="num">11 / 12</span>
   <div class="kicker">Keterbatasan</div>
-  <h2>Yang harus dibaca hati-hati</h2>
-  <ul>
-    <li><b>Satu seed</b> untuk B0-B3 dan B6; baru B4 yang tiga seed.</li>
-    <li><b>Dev dan test beda indeks</b>: dev fixed, test combined.</li>
-    <li><b>Qrels pooled</b>: hanya 120 kandidat dinilai, recall cenderung optimistis.</li>
-    <li><b>Slice temporal lemah</b>: baru satu pasang revisi konflik nyata.</li>
-    <li><b>Metrik berbasis verdict</b>, tidak memeriksa kebenaran isi jawaban (lihat q021).</li>
-    <li><b>Varian listing dan penjaga</b> baru diuji/dihitung di seed 13.</li>
-  </ul>
+  <h2>Hati-hati membaca</h2>
+  <div class="bubbles">
+    <div class="bub warn"><b>1 seed</b><span>B0-B3, B6</span></div>
+    <div class="bub warn"><b>Indeks</b><span>dev fixed, test combined</span></div>
+    <div class="bub warn"><b>Qrels pooled</b><span>recall optimistis</span></div>
+    <div class="bub warn"><b>Temporal lemah</b><span>1 revisi konflik</span></div>
+    <div class="bub warn"><b>Metrik verdict</b><span>tak cek isi jawaban</span></div>
+  </div>
 </section>
 
 <section class="slide">
   <span class="num">12 / 12</span>
-  <div class="kicker">Progress lengkap dan rencana</div>
-  <h2>Status</h2>
-  <table>
-    <tr><th>Item</th><th>Status</th></tr>
-    <tr><td>B0-B6 di test 125</td><td>✅ jalan (B4 tiga seed, sisanya satu seed)</td></tr>
-    <tr><td>Retry jawaban B4</td><td>✅ dipertahankan (ADR 0004)</td></tr>
-    <tr><td>A5 tool vs tanpa tool</td><td>✅ jalur dihentikan (ADR 0005)</td></tr>
-    <tr><td>A4 adapter vs tanpa adapter</td><td>✅ setara B4 tanpa verifier</td></tr>
-    <tr><td>Prompt listing B4L + penjaga B4G</td><td>✅ seed 13; menunggu seed 14/15</td></tr>
-    <tr><td>Metrik abstain &amp; temporal</td><td>✅ ditambahkan</td></tr>
-    <tr><td>A3 klaim terlabel</td><td>❌ butuh anotasi claim</td></tr>
-    <tr><td>Seed 14/15 B0-B3 dan B6</td><td>⚠️ belum</td></tr>
-  </table>
-  <p class="note"><b>Berikutnya:</b> seed 14/15 untuk B0-B3 dan B6; uji listing di seed 14/15 lalu jadikan B4 final; perbesar dataset B5; metrik retrieval A1/A6/A7 menunggu qrels.</p>
+  <div class="kicker">Status dan rencana</div>
+  <h2>Progress lengkap</h2>
+  <div class="col2">
+    <div>
+      <div class="stat"><span class="ok">✔</span> B0-B6 test 125</div>
+      <div class="stat"><span class="ok">✔</span> Retry B4 (ADR 0004)</div>
+      <div class="stat"><span class="ok">✔</span> A5 tool dihentikan (ADR 0005)</div>
+      <div class="stat"><span class="ok">✔</span> A4 adapter setara</div>
+      <div class="stat"><span class="ok">✔</span> Metrik abstain &amp; temporal</div>
+    </div>
+    <div>
+      <div class="stat"><span class="ok">✔</span> B4L + penjaga seed 13</div>
+      <div class="stat"><span class="no">✘</span> A3 butuh anotasi claim</div>
+      <div class="stat"><span class="wait">…</span> Seed 14/15 B0-B3, B6</div>
+      <div class="stat"><span class="wait">…</span> Metrik retrieval A1/A6/A7</div>
+      <div class="stat"><span class="wait">…</span> B5 dataset diperbesar</div>
+    </div>
+  </div>
 </section>
 
 </body>

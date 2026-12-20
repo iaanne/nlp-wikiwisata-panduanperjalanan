@@ -2,23 +2,51 @@
 
 from __future__ import annotations
 
+from html import escape
+
 
 def render_ui_html(default_config: str = "B4") -> str:
     """Bangun halaman HTML chat UI Wikiwisata sesuai palet & tata letak referensi."""
-    configs = [
-        ("B0", "Konfigurasi B0"),
-        ("B1", "Konfigurasi B1"),
-        ("B2", "Konfigurasi B2"),
-        ("B3", "Konfigurasi B3"),
-        ("B4", "Konfigurasi B4"),
-        ("B4-NOVERIFY", "B4 tanpa verifier"),
-        ("B5", "Konfigurasi B5"),
-        ("B5-NOVERIFY", "B5 tanpa verifier"),
-        ("B6", "Konfigurasi B6"),
-    ]
+    configs = {
+        "B0": ("B0 · Jawaban langsung", "Model menjawab dari pengetahuannya sendiri tanpa mencari sumber."),
+        "B1": (
+            "B1 · Prompt terstruktur",
+            "Model mengikuti format jawaban dan aturan kapan harus menahan jawaban, tanpa mencari sumber.",
+        ),
+        "B2": (
+            "B2 · RAG dasar",
+            "Model mencari potongan Wikiwisata yang maknanya mirip dengan pertanyaan dan memakainya untuk menjawab.",
+        ),
+        "B3": (
+            "B3 · RAG hybrid",
+            "Pencarian menggabungkan kata kunci dan kemiripan makna, lalu menyaring dan mengurutkan ulang hasilnya.",
+        ),
+        "B4": (
+            "B4 · RAG adaptif",
+            "Sistem menyesuaikan pencarian dengan pertanyaan, lalu mengecek apakah sumber mendukung klaim jawaban.",
+        ),
+        "B4-NOVERIFY": (
+            "B4 tanpa verifier",
+            "Kontrol pembanding dengan pencarian adaptif dan pemeriksaan klaim dimatikan.",
+        ),
+        "B5": (
+            "B5 · Adaptasi QLoRA",
+            "B4 memakai QLoRA untuk menyesuaikan model dengan tugas Wikiwisata.",
+        ),
+        "B5-NOVERIFY": (
+            "B5 tanpa verifier",
+            "Kontrol pembanding dengan adapter QLoRA aktif dan pemeriksaan klaim dimatikan.",
+        ),
+        "B6": (
+            "B6 · Alat bantu",
+            "Sistem dapat memakai alat seperti pencarian tempat, hitung jarak, dan konversi kurs.",
+        ),
+    }
+    default_description = configs.get(default_config, configs["B0"])[1]
     options = "\n".join(
-        f'<option value="{cfg}"{" selected" if cfg == default_config else ""}>{label}</option>'
-        for cfg, label in configs
+        f'<option value="{cfg}"{" selected" if cfg == default_config else ""} '
+        f'data-description="{escape(description)}">{escape(label)}</option>'
+        for cfg, (label, description) in configs.items()
     )
 
     return f"""<!DOCTYPE html>
@@ -162,6 +190,7 @@ def render_ui_html(default_config: str = "B4") -> str:
     .nav-config-pill {{
       appearance: none;
       -webkit-appearance: none;
+      max-width: 100%;
       background-color: var(--nav-pill-bg);
       color: #2A281E;
       border: none;
@@ -210,6 +239,7 @@ def render_ui_html(default_config: str = "B4") -> str:
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       margin-bottom: 22px;
       flex-shrink: 0;
     }}
@@ -243,6 +273,14 @@ def render_ui_html(default_config: str = "B4") -> str:
       font-size: 13.5px;
       font-weight: 400;
       color: var(--text-subtitle);
+    }}
+
+    .assistant-titles .config-description {{
+      margin-top: 6px;
+      max-width: 64ch;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text-dark);
     }}
 
     .clear-chat-btn {{
@@ -499,14 +537,19 @@ def render_ui_html(default_config: str = "B4") -> str:
 
     @media (max-width: 680px) {{
       .navbar {{
-        padding: 0 18px;
-        height: 66px;
+        padding: 8px 18px;
+        height: auto;
+        min-height: 66px;
+        flex-wrap: wrap;
+        gap: 8px 16px;
       }}
       .brand-name {{
         font-size: 18px;
       }}
       .nav-controls {{
         gap: 10px;
+        flex-wrap: wrap;
+        max-width: 100%;
       }}
       .bubble.bot, .bubble.user {{
         max-width: 90%;
@@ -545,7 +588,8 @@ def render_ui_html(default_config: str = "B4") -> str:
       </div>
 
       <!-- Dropdown Konfigurasi (posisi pill HelloLocal Guide) -->
-      <select id="config_id" class="nav-config-pill" aria-label="Konfigurasi Sistem">
+      <select id="config_id" class="nav-config-pill" aria-label="Konfigurasi Sistem"
+              aria-describedby="config-description">
         {options}
       </select>
     </div>
@@ -583,6 +627,7 @@ def render_ui_html(default_config: str = "B4") -> str:
           <div class="assistant-titles">
             <h1>Wikiwisata</h1>
             <p>Asisten rencana perjalanan</p>
+            <p id="config-description" class="config-description" aria-live="polite">{escape(default_description)}</p>
           </div>
         </div>
 
@@ -635,6 +680,7 @@ def render_ui_html(default_config: str = "B4") -> str:
     const dateSelect = document.getElementById("travel_date_select");
     const customDateInput = document.getElementById("travel_date");
     const configSelect = document.getElementById("config_id");
+    const configDescription = document.getElementById("config-description");
     const clearChatBtn = document.getElementById("clear-chat-btn");
     const chipButtons = document.querySelectorAll(".chip-btn");
     let requestPending = false;
@@ -655,6 +701,10 @@ def render_ui_html(default_config: str = "B4") -> str:
       }}
       return dateSelect.value;
     }}
+
+    configSelect.addEventListener("change", () => {{
+      configDescription.textContent = configSelect.selectedOptions[0].dataset.description;
+    }});
 
     dateSelect.addEventListener("change", () => {{
       if (dateSelect.value === "custom") {{

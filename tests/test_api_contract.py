@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 from wikiwisata.experiments.schema import validate
 from wikiwisata.serving.api import load_api_config, predict
@@ -18,7 +20,7 @@ def test_load_api_config_defaults() -> None:
     cfg = load_api_config()
     assert cfg["host"] == "127.0.0.1"
     assert int(cfg["port"]) == 8000
-    assert cfg["default_config"] == "B4-NOVERIFY"
+    assert cfg["default_config"] == "B4"
 
 
 def test_fallback_response_matches_answer_schema() -> None:
@@ -73,3 +75,186 @@ def test_ui_html_contains_required_elements() -> None:
     assert 'id="config_id"' in html_doc
     assert 'id="chat-thread"' in html_doc
     assert 'value="B4" selected' in html_doc
+
+
+def test_predict_b2_uses_real_pipeline_retrieval_wiring(tmp_path, monkeypatch):
+    from wikiwisata.experiments import pipeline
+    from wikiwisata.experiments.generate import Generation
+    from wikiwisata.serving import api
+
+    class Retriever:
+        _encoder = None
+        _reranker = None
+
+        def search(self, question, **kwargs):
+            assert question == "Jam buka?"
+            return [{"passage_id": "p-test", "text": "PENANDA_EVIDENCE jam 09.00",
+                     "title": "Fixture", "doc_id": "1:1", "revision_id": 1}]
+
+    called = []
+    def retriever_for_config(config):
+        assert config["retrieval"]["enabled"]
+        called.append(config["id"])
+        return Retriever()
+
+    def generate(prompt, config, seed=None):
+        assert "PENANDA_EVIDENCE" in prompt
+        response = build_fallback_response(reason="fixture", config_id="B2")
+        return Generation(json.dumps(response), 50, 20, 1)
+
+    monkeypatch.setattr(pipeline, "_retriever_for_config", retriever_for_config)
+    monkeypatch.setattr(pipeline, "generate", generate)
+    trace = tmp_path / "trace.jsonl"
+    result = api.predict("Jam buka?", "2026-12-01", config_id="B2", trace_log_path=trace)
+    assert called == ["B2"]
+    assert result["meta"]["fallback"] is False
+    assert json.loads(trace.read_text())["prompt_tokens"] == 50
+    assert "pipeline_ms" in json.loads(trace.read_text())["stages_ms"]
+
+
+def test_predict_adaptive_delegates_config_to_pipeline(tmp_path, monkeypatch):
+    from wikiwisata.experiments import adaptive, pipeline
+    from wikiwisata.serving import api
+
+    sentinel = object()
+    monkeypatch.setattr(pipeline, "_retriever_for_config", lambda config: sentinel)
+    called = []
+    def run_item(item, config, retriever, seed, config_id, prompt_id, prompt_version, repair):
+        assert retriever is sentinel
+        assert config["planner"]["enabled"] and config["verification"]["enabled"]
+        called.append(item["question"])
+        return {"id": item["id"], "slice": item["slice"], "answerable": None,
+                "parse_error": None, "output": build_fallback_response(reason="fixture", config_id=config_id),
+                "prompt_tokens": 2, "output_tokens": 3, "latency_ms": 1,
+                "retrieved_passage_ids": [], "normalized": []}
+
+    monkeypatch.setattr(adaptive, "run_item", run_item)
+    response = api.predict("Jam buka?", "2026-12-01", config_id="B4", trace_log_path=tmp_path / "trace")
+    assert called == ["Jam buka?"]
+    assert response["meta"]["fallback"] is False
+
+
+def test_predict_rejects_impossible_calendar_date_without_loading_model(tmp_path, monkeypatch):
+    from wikiwisata.serving import api
+
+    monkeypatch.setattr(api, "load_config", lambda *a: (_ for _ in ()).throw(AssertionError("model/config dipanggil")))
+    result = api.predict("Jam buka?", "2026-02-30", config_id="B4", trace_log_path=tmp_path / "trace")
+    assert result["meta"]["fallback"] is True
+    assert json.loads((tmp_path / "trace").read_text())["fallback_reason"] == "invalid_travel_date"
+
+
+def test_predict_pipeline_parse_error_is_traced_as_fallback(tmp_path, monkeypatch):
+    from wikiwisata.experiments import pipeline
+    from wikiwisata.serving import api
+
+    monkeypatch.setattr(pipeline, "_retriever_for_config", lambda *a: None)
+    monkeypatch.setattr(pipeline, "run_items", lambda *a, **k: {"items": [
+        {"parse_error": "truncated JSON", "output": None, "prompt_tokens": 10, "output_tokens": 5}]})
+    result = api.predict("Jam buka?", "2026-12-01", config_id="B2", trace_log_path=tmp_path / "trace")
+    assert result["meta"]["fallback"] is True
+    trace = json.loads((tmp_path / "trace").read_text())
+    assert trace["fallback_reason"] == "inference_or_parse_error"
+    assert "truncated JSON" in trace["error"]
+    assert trace["prompt_tokens"] == 10
+
+
+
+def test_serving_serializes_inference_but_not_guardrail(tmp_path, monkeypatch):
+    from wikiwisata.experiments import pipeline
+    from wikiwisata.serving import api
+
+    first_started = Event()
+    release_first = Event()
+    second_waiting = Event()
+    calls = []
+    original_start = api.RequestTracer.start_stage
+
+    def start_stage(tracer):
+        if tracer.question == "Pertanyaan kedua":
+            second_waiting.set()
+        return original_start(tracer)
+
+    def run_items(config, items, seed, **kwargs):
+        question = items[0]["question"]
+        calls.append(question)
+        if question == "Pertanyaan pertama":
+            first_started.set()
+            assert release_first.wait(10)
+        return {"items": [{
+            "parse_error": None, "output": build_fallback_response(reason="fixture", config_id="B0"),
+            "prompt_tokens": 3, "output_tokens": 2,
+        }]}
+
+    monkeypatch.setattr(api.RequestTracer, "start_stage", start_stage)
+    monkeypatch.setattr(pipeline, "_retriever_for_config", lambda config: None)
+    monkeypatch.setattr(pipeline, "run_items", run_items)
+    trace_path = tmp_path / "trace.jsonl"
+
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        def submit(question, travel_date="2026-12-13"):
+            return executor.submit(api.predict, question, travel_date, "B0", trace_log_path=trace_path)
+
+        first = submit("Pertanyaan pertama")
+        try:
+            assert first_started.wait(10)
+            second = submit("Pertanyaan kedua")
+            assert second_waiting.wait(10)
+            guardrail = submit("Tanggal invalid", "2026-02-30").result(timeout=5)
+            assert guardrail["meta"]["fallback"] is True
+            assert calls == ["Pertanyaan pertama"]
+        finally:
+            release_first.set()
+        assert first.result(timeout=5)["meta"]["fallback"] is False
+        assert second.result(timeout=5)["meta"]["fallback"] is False
+
+    traces = {row["question"]: row for row in map(json.loads, trace_path.read_text().splitlines())}
+    assert traces["Tanggal invalid"]["stages_ms"] == {}
+    assert calls == ["Pertanyaan pertama", "Pertanyaan kedua"]
+    assert traces["Pertanyaan kedua"]["stages_ms"]["queue_ms"] > 0
+    assert traces["Pertanyaan kedua"]["stages_ms"]["pipeline_ms"] >= 0
+
+
+
+def test_serving_queue_timeout_returns_traced_fallback(tmp_path, monkeypatch):
+    from wikiwisata.experiments import pipeline
+    from wikiwisata.serving import api
+
+    monkeypatch.setattr(api, "load_api_config", lambda: {"timeout_seconds": 0.01})
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("pipeline called after queue timeout")
+
+    monkeypatch.setattr(pipeline, "_retriever_for_config", forbidden)
+    trace = tmp_path / "timeout.jsonl"
+    with api._INFERENCE_LOCK:
+        result = api.predict("Jam buka?", "2026-12-01", "B0", trace_log_path=trace)
+        assert api._INFERENCE_LOCK.locked()
+
+    validate(result, SCHEMA_PATH)
+    assert result["meta"]["fallback"]
+    record = json.loads(trace.read_text())
+    assert record["request_id"] == result["meta"]["request_id"]
+    assert record["fallback_reason"] == "inference_queue_timeout"
+    assert set(record["stages_ms"]) == {"queue_ms"}
+
+
+def test_predict_verifier_failure_hides_unverified_answer_and_records_cause(tmp_path, monkeypatch):
+    from wikiwisata.experiments import pipeline
+    from wikiwisata.serving import api
+
+    monkeypatch.setattr(pipeline, "_retriever_for_config", lambda *_: None)
+    parsed = build_fallback_response(reason="Verifikasi klaim gagal.", config_id="B4")
+    parsed["answer"] = "Teks dari model sebelum verifikasi"
+    monkeypatch.setattr(pipeline, "run_items", lambda *a, **k: {"items": [{
+        "parse_error": None, "output": parsed, "prompt_tokens": 100, "output_tokens": 60,
+        "claim_verification": {"status": "verification_failed"},
+    }]})
+    path = tmp_path / "trace.jsonl"
+    response = api.predict("Jam buka?", "2026-12-16", config_id="B4", trace_log_path=path)
+    assert response["verdict"] == "abstain"
+    assert response["meta"]["claim_verification"] == {"status": "verification_failed"}
+    assert parsed["answer"] not in response["answer"]
+    assert response["claims"] == response["citations"] == []
+    record = json.loads(path.read_text())
+    assert record["fallback_reason"] == "verification_failed"
+    assert record["output_tokens"] == 60

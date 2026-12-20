@@ -5,10 +5,12 @@ from __future__ import annotations
 import csv
 import json
 import math
-import re
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import date
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import jsonschema
 
@@ -23,6 +25,11 @@ TOOL_SCHEMAS = {
     "check_freshness": "freshness.schema.json",
     "search_places": "search.schema.json",
 }
+
+# Wikivoyage listing templates in the local index. "unknown" is unclassified,
+# so it cannot safely stand in for a requested listing category.
+SEARCH_CATEGORIES = ("buy", "do", "drink", "eat", "go", "see", "sleep")
+SEARCH_CATEGORY_ALIASES = {"accommodation": "sleep", "transportation": "go"}
 
 TOOL_ALIASES = {
     "currency": "convert_currency",
@@ -204,17 +211,65 @@ def call_tool(
             "message": str(schema_path),
         }
 
+    # jsonschema.validate tidak mengaktifkan pemeriksaan format tanggal, dan
+    # float non-finite Python dapat lolos perbandingan minimum/maximum.
+    for key, value in arguments.items():
+        if isinstance(value, (int, float)):
+            try:
+                finite = math.isfinite(value)
+            except OverflowError:
+                finite = False
+            if not finite:
+                return {"ok": False, "tool": tool_name, "error": "invalid_args",
+                        "message": f"Argumen {key} harus berupa angka berhingga."}
+        if schema.get("properties", {}).get(key, {}).get("format") == "date":
+            try:
+                if date.fromisoformat(value).isoformat() != value:
+                    raise ValueError("Format tanggal bukan YYYY-MM-DD")
+            except (TypeError, ValueError):
+                return {"ok": False, "tool": tool_name, "error": "invalid_args",
+                        "message": f"Argumen {key} harus berupa tanggal kalender yang sah."}
+
+    settings = (config or {}).get("tools", {})
+    effective_arguments = arguments
+    trace_metadata = {}
+    if tool_name == "search_places" and settings.get("search_category_policy") == "canonical":
+        category = arguments["category"].strip().casefold()
+        canonical = SEARCH_CATEGORY_ALIASES.get(category, category)
+        if canonical not in SEARCH_CATEGORIES:
+            return {
+                "ok": False, "tool": tool_name, "error": "invalid_args",
+                "message": f"Kategori pencarian harus salah satu dari: {', '.join(SEARCH_CATEGORIES)}.",
+            }
+        effective_arguments = {**arguments, "category": canonical}
+        trace_metadata = {"effective_arguments": effective_arguments}
+
+    timeout = float(settings.get("timeout_seconds", 5))
+    pool = ThreadPoolExecutor(max_workers=1)
+    future = pool.submit(TOOL_FUNCTIONS[tool_name], effective_arguments)
     try:
-        result = TOOL_FUNCTIONS[tool_name](arguments)
-    except (KeyError, TypeError, ValueError) as exc:
+        result = future.result(timeout=timeout)
+    except FutureTimeout:
+        pool.shutdown(wait=False, cancel_futures=True)
         return {
             "ok": False,
             "tool": tool_name,
+            **trace_metadata,
+            "error": "timeout",
+            "message": f"Tool melebihi {timeout} detik.",
+        }
+    except (KeyError, TypeError, ValueError) as exc:
+        pool.shutdown(wait=False, cancel_futures=True)
+        return {
+            "ok": False,
+            "tool": tool_name,
+            **trace_metadata,
             "error": "tool_failed",
             "message": str(exc),
         }
+    pool.shutdown(wait=False)
 
     if isinstance(result, dict) and result.get("error"):
-        return {"ok": False, "tool": tool_name, **result}
+        return {"ok": False, "tool": tool_name, **trace_metadata, **result}
 
-    return {"ok": True, "tool": tool_name, "result": result}
+    return {"ok": True, "tool": tool_name, "result": result, **trace_metadata}

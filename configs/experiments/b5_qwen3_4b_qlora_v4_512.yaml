@@ -1,0 +1,23 @@
+id: B5Q3V4-512
+name: b4_plus_qwen3_4b_qlora_v4
+extends: b4_combined.yaml
+model:
+  id: /home/archian/models/Qwen3-4B-Instruct-2507-Transformers
+  source_repo: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  dtype: bfloat16
+  quantization: nf4
+adapter:
+  enabled: true
+  path: artifacts/ian/adapters/b5-qwen3-4b-v4-512
+training:
+  data: data/training/b5_sft_qwen3_v4_512.jsonl
+  epochs: 1
+  lr: 0.0002
+  max_length: 512
+  train_max_sequence: 512
+  gpu_max_memory_gib: 4
+  grad_accum: 32
+  lora_r: 4
+  lora_alpha: 8
+  lora_dropout: 0.05

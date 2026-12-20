@@ -75,7 +75,7 @@ def test_evaluate_computes_evidence_and_verdict(tmp_path: Path) -> None:
     overall = result["overall"]
 
     assert overall["items"] == 4
-    assert overall["correct_answer"] == 1
+    assert overall["answerable_answered"] == 1
     assert overall["correct_abstain"] == 1
     assert overall["false_refusal"] == 1
     assert overall["false_answer"] == 1
@@ -99,7 +99,7 @@ def test_evaluate_computes_evidence_and_verdict(tmp_path: Path) -> None:
     assert set(result["per_slice"]) == {"easy", "no_evidence"}
 
 
-def test_evaluate_computes_temporal_accuracy(tmp_path: Path) -> None:
+def test_evaluate_computes_temporal_verdict_accuracy(tmp_path: Path) -> None:
     run_dir = tmp_path / "run"
     run_dir.mkdir()
     _write(
@@ -136,8 +136,10 @@ def test_evaluate_computes_temporal_accuracy(tmp_path: Path) -> None:
     )
 
     result = evaluate(run_dir, qrels, questions)
-    # q1 benar, q2 false refusal, q3 benar abstain.
-    assert result["overall"]["temporal_accuracy"] == 0.6667
+    # q1 menjawab, q2 false refusal, q3 abstain tepat; fakta belum dinilai.
+    assert result["overall"]["temporal_verdict_accuracy"] == 0.6667
+    assert result["overall"]["temporal_accuracy"] is None
+    assert result["overall"]["correct_answer"] is None
     assert result["overall"]["abstain_precision"] == 0.5
     assert result["overall"]["abstain_recall"] == 1.0
 
@@ -171,3 +173,66 @@ def test_evaluate_ignores_unresolved_qrels(tmp_path: Path) -> None:
     result = evaluate(run_dir, qrels, questions)
     assert result["overall"]["evidence_recall"] == 0.0
     assert result["overall"]["must_recall"] == 0.0
+
+
+def test_wrong_or_partial_answers_and_self_support_do_not_establish_correctness(tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    outputs = [
+        {"id": name, "output": {"verdict": "answered", "answer": text,
+         "claims": [{"status": "supported"}], "citations": [{"passage_id": "A"}]}}
+        for name, text in [("wrong", "Kota khayalan"), ("partial", "Hanya alamat"),
+                           ("hallucination", "Harga 999 tanpa bukti")]
+    ]
+    _write(run / "outputs.jsonl", outputs)
+    questions = _write(tmp_path / "questions.jsonl", [
+        {"id": x["id"], "answerable": True} for x in outputs])
+    qrels = _write(tmp_path / "qrels.jsonl", [
+        {"question_id": x["id"], "chunk_id": "A", "relevance": 2} for x in outputs])
+    result = evaluate(run, qrels, questions)
+    assert result["metric_schema_version"] == 2
+    assert result["content_assessment"]["status"] == "not_assessed"
+    assert result["overall"]["answerable_answered"] == 3
+    assert result["overall"]["correct_answer"] is None
+    assert result["overall"]["answer_correctness"] is None
+    assert result["overall"]["citation_precision"] == 1.0
+    assert result["overall"]["claim_support_rate"] == 1.0
+
+
+def test_parse_failures_are_not_false_refusals_or_false_answers(tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    _write(run / "outputs.jsonl", [
+        {"id": "a", "output": None, "parse_error": "invalid JSON"},
+        {"id": "b", "output": None, "parse_error": "invalid JSON"},
+        {"id": "c", "output": {"verdict": "invalid"}},
+        {"id": "d", "output": {"verdict": "abstain"}},
+    ])
+    questions = _write(tmp_path / "questions.jsonl", [
+        {"id": k, "answerable": k in {"a", "c"}} for k in "abcd"])
+    qrels = _write(tmp_path / "qrels.jsonl", [])
+    overall = evaluate(run, qrels, questions)["overall"]
+    assert overall["parse_failures"] == 2
+    assert overall["invalid_verdict"] == 1
+    assert overall["false_refusal"] == overall["false_answer"] == 0
+    assert overall["correct_abstain"] == 1
+    assert overall["abstain_precision"] == 1.0
+    assert overall["abstain_recall"] == 0.5  # all unanswerable items, including a parse failure
+    assert overall["verdict_accuracy"] == 0.25  # failures stay in this denominator
+
+
+def test_rejects_duplicate_or_unknown_ids_and_missing_answerability(tmp_path):
+    import pytest
+
+    run = tmp_path / "run"
+    run.mkdir()
+    qrels = _write(tmp_path / "qrels.jsonl", [])
+    questions = _write(tmp_path / "questions.jsonl", [{"id": "a", "answerable": True}])
+    for rows in [[{"id": "a"}, {"id": "a"}], [{"id": "unknown"}]]:
+        _write(run / "outputs.jsonl", rows)
+        with pytest.raises(ValueError):
+            evaluate(run, qrels, questions)
+    _write(questions, [{"id": "a"}])
+    _write(run / "outputs.jsonl", [{"id": "a"}])
+    with pytest.raises(TypeError, match="answerable"):
+        evaluate(run, qrels, questions)

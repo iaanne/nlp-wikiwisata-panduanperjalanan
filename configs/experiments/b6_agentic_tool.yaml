@@ -1,29 +1,40 @@
 id: B6
 name: guarded_agentic
 extends: ../base.yaml
-parent: B4  # ganti ke B5 kalau menang di dev
-parent_policy: best_on_dev
-prompt: b6_tool_system
+parent: B4
+parent_policy: provisional_until_human_dev_evaluation
+prompt: q3_agent
 prompt_modules:
-  - query_planner
-  - evidence_check
-  - claim_verifier
+- query_planner
+- evidence_check
+- claim_verifier_strict
+- tool_plan
 retrieval:
   enabled: true
   backend: hybrid_rerank
   chunking: fixed
   top_k: 5
   metadata_filter: true
+  reranker_model: /home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+  rerank_adaptive: true
+  reranker_device: cuda
+  reranker_batch_size: 2
+  reranker_offload: true
 planner:
   enabled: true
 verification:
   enabled: true
+  claim_prompt: claim_verifier_strict
+  short_evidence_ids: true
+  claim_max_repair: 1
   max_retries: 1
   max_repair: 1
+  answer_retry: false
 tools:
   enabled: true
   max_calls: 4
   timeout_seconds: 5
+  search_category_policy: canonical
 adapter:
   enabled: false
 abstain:

@@ -1,0 +1,5 @@
+id: A6-FIXED
+name: a6_fixed_retrieval_ollama
+extends: b4_combined_ollama.yaml
+planner:
+  enabled: false

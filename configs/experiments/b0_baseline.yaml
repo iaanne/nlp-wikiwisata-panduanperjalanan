@@ -2,7 +2,7 @@ id: B0
 name: direct_llm_baseline
 extends: ../base.yaml
 parent: null
-prompt: b0_default
+prompt: q3_plain
 prompt_modules: []
 retrieval:
   enabled: false

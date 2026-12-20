@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-import json
+from copy import deepcopy
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from wikiwisata.evaluation.decision_provenance import decision_provenance
 from wikiwisata.experiments.destination_guard import non_destination_subject
 from wikiwisata.experiments.generate import Generation, generate
-from wikiwisata.experiments.parse import (
-    extract_json,
-    parse_answer_with_normalization,
-)
-from wikiwisata.experiments.prompt_manager import read_prompt
+from wikiwisata.experiments.parse import parse_answer_with_normalization
+from wikiwisata.experiments.prompt_manager import get_entry, read_prompt, render_few_shot
 from wikiwisata.experiments.retrieval import (
     dedupe_passages,
     ensure_citations,
@@ -20,18 +19,20 @@ from wikiwisata.experiments.retrieval import (
     normalize_citations,
     normalize_evidence,
     search,
+    truncate_passages,
 )
 from wikiwisata.experiments.stages.agent import run_tool_loop
+from wikiwisata.experiments.stages.planner import plan
+from wikiwisata.experiments.stages.verifier import (
+    apply_verification,
+    check_evidence,
+    verify_claims,
+    verify_claims_in_context,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PROMPTS_DIR = REPO_ROOT / "prompts"
 SCHEMA_PATH = REPO_ROOT / "schemas/answer.schema.json"
-
-STATUS_ALIASES = {
-    "unsupported": "unknown",
-    "not_supported": "unknown",
-    "refuted": "contradicted",
-}
 
 
 def _fill(template: str, values: dict[str, Any]) -> str:
@@ -39,108 +40,6 @@ def _fill(template: str, values: dict[str, Any]) -> str:
     for key, value in values.items():
         result = result.replace("{" + key + "}", str(value))
     return result
-
-
-def _json(text: str) -> dict[str, Any] | None:
-    try:
-        data = extract_json(text)
-    except Exception:
-        return None
-    return data if isinstance(data, dict) else None
-
-
-def _plan(
-    question: str,
-    config: dict[str, Any],
-    seed: int,
-) -> tuple[list[str], Generation]:
-    prompt = read_prompt(PROMPTS_DIR, "query_planner")
-    prompt = prompt + f"\n\nPertanyaan: {question}"
-    generation = generate(prompt, config, seed=seed)
-    data = _json(generation.text)
-    if not data or not isinstance(data.get("sub_questions"), list):
-        return [question], generation
-
-    sub_questions = []
-    for item in data["sub_questions"]:
-        if not isinstance(item, dict):
-            continue
-        text = str(item.get("text", "")).strip()
-        needs_retrieval = item.get("needs_retrieval", True)
-        if text and needs_retrieval:
-            sub_questions.append(text)
-    return sub_questions or [question], generation
-
-
-def _check_evidence(
-    question: str,
-    passages_text: str,
-    config: dict[str, Any],
-    seed: int,
-) -> tuple[dict[str, Any], Generation]:
-    prompt = read_prompt(PROMPTS_DIR, "evidence_check")
-    prompt = (
-        prompt
-        + f"\n\nPertanyaan: {question}\n\nPassage:\n{passages_text}"
-    )
-    generation = generate(prompt, config, seed=seed)
-    data = _json(generation.text)
-    if not isinstance(data, dict) or "sufficient" not in data:
-        return {
-            "sufficient": passages_text != "(tidak ada passage)",
-            "missing": [],
-            "reason": "",
-        }, generation
-
-    sufficient = data.get("sufficient")
-    if isinstance(sufficient, str):
-        sufficient = sufficient.strip().lower() in {"true", "yes", "ya", "cukup"}
-    data["sufficient"] = bool(sufficient)
-    return data, generation
-
-
-def _verify_claims(
-    question: str,
-    parsed: dict[str, Any],
-    passages_text: str,
-    config: dict[str, Any],
-    seed: int,
-) -> tuple[dict[str, Any], Generation]:
-    claims = parsed.get("claims", [])
-    prompt = read_prompt(PROMPTS_DIR, "claim_verifier")
-    prompt = (
-        prompt
-        + f"\n\nPertanyaan: {question}"
-        + f"\n\nKlaim:\n{json.dumps(claims, ensure_ascii=False)}"
-        + f"\n\nPassage:\n{passages_text}"
-    )
-    generation = generate(prompt, config, seed=seed)
-    data = _json(generation.text)
-
-    if isinstance(data, dict) and isinstance(data.get("claims"), list):
-        by_id = {
-            str(item.get("claim_id")): item
-            for item in data["claims"]
-            if isinstance(item, dict)
-        }
-        for claim in claims:
-            update = by_id.get(str(claim.get("claim_id")))
-            if not update:
-                continue
-            status = str(update.get("status", "")).strip().lower()
-            status = STATUS_ALIASES.get(status, status)
-            new_evidence = update.get("evidence_ids")
-            has_evidence = isinstance(new_evidence, list) and bool(new_evidence)
-            if status == "contradicted" and not has_evidence:
-                # Kontradiksi adalah tuduhan yang butuh bukti dari verifier.
-                continue
-            if has_evidence:
-                claim["evidence_ids"] = new_evidence
-            if status in {"supported", "unknown", "contradicted"}:
-                claim["status"] = status
-
-    parsed["claims"] = claims
-    return parsed, generation
 
 
 def _parse_answer(
@@ -158,7 +57,7 @@ def _parse_answer(
     try:
         parsed, normalized = parse_answer_with_normalization(raw, SCHEMA_PATH)
         return parsed, normalized, None, None, None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - output model bisa rusak atau gagal validasi
         error = f"{type(exc).__name__}: {exc}"
 
     repair_prompt = _fill(
@@ -171,7 +70,7 @@ def _parse_answer(
             repaired.text, SCHEMA_PATH
         )
         return parsed, normalized, None, repaired, error
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - sama seperti percobaan pertama
         return (
             None,
             [],
@@ -213,6 +112,19 @@ def _supported_claims(parsed: dict[str, Any] | None) -> list[dict[str, Any]]:
     ]
 
 
+def enforce_claim_support(
+    parsed: dict[str, Any] | None, verification: dict[str, Any] | None,
+) -> str | None:
+    if parsed is None or parsed.get("verdict") != "answered" or _supported_claims(parsed):
+        return None
+    parsed["verdict"] = "abstain"
+    if verification and verification["status"] == "verification_failed":
+        parsed["abstain_reason"] = "Verifikasi klaim gagal."
+        return "verification_failed"
+    parsed["abstain_reason"] = "Tidak ada klaim yang didukung passage."
+    return "no_supported_claims"
+
+
 def _needs_answer_retry(parsed: dict[str, Any] | None) -> bool:
     """Ulangi jawaban bila gagal parse, abstain, atau menjawab tanpa klaim didukung."""
     if parsed is None:
@@ -238,6 +150,13 @@ def _answer_attempt(
 ) -> dict[str, Any]:
     """Satu percobaan jawab: generate, parse, normalisasi, verifikasi."""
     answer_template = read_prompt(PROMPTS_DIR, prompt_id)
+    examples = ""
+    entry = get_entry(PROMPTS_DIR, prompt_id)
+    if entry.get("few_shot"):
+        examples = render_few_shot(
+            PROMPTS_DIR / entry["few_shot"], prompt_id=prompt_id,
+            prompt_version=prompt_version, config_id=config_id,
+        )
     answer_prompt = _fill(
         answer_template,
         {
@@ -245,6 +164,7 @@ def _answer_attempt(
             "travel_date": item.get("travel_date", ""),
             "passages": passages_text,
             "tool_results": tool_results_text or "(tidak ada)",
+            "examples": examples,
         },
     )
     if extra_instruction:
@@ -256,6 +176,8 @@ def _answer_attempt(
     citations_dropped: list[str] = []
     claims_downgraded = 0
     verifier_generation = None
+    verifier_repair = None
+    claim_verification = None
     if parsed is not None:
         parsed["meta"]["config_id"] = config_id
         parsed["meta"]["prompt_id"] = prompt_id
@@ -263,14 +185,22 @@ def _answer_attempt(
         parsed["tool_calls"] = tool_calls
         parsed, citations_dropped = normalize_citations(parsed, passages)
         parsed, first_downgrade = normalize_evidence(parsed, passages)
-        if config.get("verification", {}).get("enabled", True):
-            parsed, verifier_generation = _verify_claims(
-                str(item.get("question", "")), parsed, passages_text, config, seed
-            )
-            parsed, second_downgrade = normalize_evidence(parsed, passages)
-            claims_downgraded = first_downgrade + second_downgrade
-        else:
-            claims_downgraded = first_downgrade
+        claims_downgraded = first_downgrade
+        verification = config.get("verification", {})
+        if verification.get("enabled", True):
+            if verification.get("claim_prompt"):
+                claim_verification, generations = verify_claims_in_context(
+                    str(item.get("question", "")), parsed["claims"], passages, config, seed,
+                )
+                apply_verification(parsed, claim_verification)
+                verifier_generation = generations[0] if generations else None
+                verifier_repair = generations[1] if len(generations) > 1 else None
+            else:
+                parsed, verifier_generation = verify_claims(
+                    str(item.get("question", "")), parsed, passages_text, config, seed
+                )
+                parsed, second_downgrade = normalize_evidence(parsed, passages)
+                claims_downgraded += second_downgrade
         parsed = ensure_citations(parsed, passages)
     return {
         "parsed": parsed,
@@ -280,6 +210,8 @@ def _answer_attempt(
         "repair_generation": repair_generation,
         "repair_error": repair_error,
         "verifier_generation": verifier_generation,
+        "verifier_repair": verifier_repair,
+        "claim_verification": claim_verification,
         "citations_dropped": citations_dropped,
         "claims_downgraded": claims_downgraded,
     }
@@ -295,8 +227,12 @@ def run_item(
     prompt_version: str,
     repair_template: str,
 ) -> dict[str, Any]:
+    rerank_calls_before = getattr(retriever, "reranker_calls", 0)
     question = str(item.get("question", ""))
-    sub_questions, planner_generation = _plan(question, config, seed)
+    if config.get("planner", {}).get("enabled", True):
+        sub_questions, planner_generation = plan(question, config, seed)
+    else:
+        sub_questions, planner_generation = [question], None
 
     passages = []
     queries = list(dict.fromkeys([question, *sub_questions]))
@@ -310,13 +246,17 @@ def run_item(
                     "city": item.get("city"),
                     "category": item.get("category"),
                 },
-                force_rerank=False,
+                force_rerank=(None if config.get("retrieval", {}).get("rerank_adaptive") else False),
             )
         )
     passages = dedupe_passages(passages)
+    if config.get("budget", {}).get("truncate_context"):
+        passages = truncate_passages(
+            passages, int(config.get("budget", {}).get("max_context_tokens", 0))
+        )
     passages_text = format_passages(passages)
 
-    evidence, evidence_generation = _check_evidence(
+    evidence, evidence_generation = check_evidence(
         question, passages_text, config, seed
     )
     evidence_generations = [evidence_generation]
@@ -325,10 +265,14 @@ def run_item(
 
     if not evidence.get("sufficient") and max_retries > 0:
         retry_count = 1
-        more = search(retriever, config, item, force_rerank=False)
+        more = search(retriever, config, item, force_rerank=(None if config.get("retrieval", {}).get("rerank_adaptive") else False))
         passages = dedupe_passages(passages + more)
+        if config.get("budget", {}).get("truncate_context"):
+            passages = truncate_passages(
+                passages, int(config.get("budget", {}).get("max_context_tokens", 0))
+            )
         passages_text = format_passages(passages)
-        evidence, evidence_generation = _check_evidence(
+        evidence, evidence_generation = check_evidence(
             question, passages_text, config, seed
         )
         evidence_generations.append(evidence_generation)
@@ -340,12 +284,17 @@ def run_item(
     repair_generation = None
     repair_error = None
     verifier_generation = None
+    verifier_repair = None
+    claim_verification = None
     tool_calls: list[dict[str, Any]] = []
+    tool_plan_trace: list[dict[str, Any]] = []
     tool_results_text = ""
     tool_generations: list[Generation] = []
     citations_dropped: list[str] = []
     claims_downgraded = 0
     answer_retry = False
+    answer_attempts = []
+    answer_retry_attempted = False
     forced_abstain = False
     abstain_cause = None
     verification_enabled = bool(
@@ -387,6 +336,7 @@ def run_item(
                 passages_text,
                 config,
                 seed,
+                trace=tool_plan_trace,
             )
         attempt = _answer_attempt(
             item,
@@ -401,10 +351,12 @@ def run_item(
             tool_calls,
             tool_results_text,
         )
+        answer_attempts.append(deepcopy(attempt))
         answer_retry_enabled = bool(
             config.get("verification", {}).get("answer_retry", False)
         )
         if answer_retry_enabled and _needs_answer_retry(attempt["parsed"]):
+            answer_retry_attempted = True
             nudge = (
                 "Passage di atas kemungkinan memuat jawaban. Jangan abstain bila "
                 "ada passage relevan. Tulis klaim yang didukung passage dan isi "
@@ -425,6 +377,7 @@ def run_item(
                 tool_results_text,
                 extra_instruction=nudge,
             )
+            answer_attempts.append(deepcopy(retry_attempt))
             if len(_supported_claims(retry_attempt["parsed"])) > len(
                 _supported_claims(attempt["parsed"])
             ):
@@ -438,27 +391,26 @@ def run_item(
         repair_generation = attempt["repair_generation"]
         repair_error = attempt["repair_error"]
         verifier_generation = attempt["verifier_generation"]
+        verifier_repair = attempt["verifier_repair"]
+        claim_verification = attempt["claim_verification"]
         citations_dropped = attempt["citations_dropped"]
         claims_downgraded = attempt["claims_downgraded"]
 
-        if (
-            parsed is not None
-            and parsed.get("verdict") == "answered"
-            and not _supported_claims(parsed)
-        ):
-            parsed["verdict"] = "abstain"
-            parsed["abstain_reason"] = "Tidak ada klaim yang didukung passage."
-            abstain_cause = "no_supported_claims"
+        abstain_cause = enforce_claim_support(parsed, claim_verification)
 
-    generations = [planner_generation, *evidence_generations, *tool_generations]
+    generations = [*evidence_generations, *tool_generations]
+    if planner_generation is not None:
+        generations.insert(0, planner_generation)
     if answer_generation is not None:
         generations.append(answer_generation)
     if verifier_generation is not None:
         generations.append(verifier_generation)
+    if verifier_repair is not None:
+        generations.append(verifier_repair)
     if repair_generation is not None:
         generations.append(repair_generation)
 
-    return {
+    result = {
         "id": item.get("id"),
         "slice": item.get("slice"),
         "answerable": item.get("answerable"),
@@ -494,17 +446,51 @@ def run_item(
         "abstain_cause": abstain_cause,
         "retry_count": retry_count,
         "answer_retry": answer_retry,
+        "answer_retry_attempted": answer_retry_attempted,
+        "answer_attempts": [
+            {"selected": index == (1 if answer_retry else 0),
+             "answer": asdict(entry["answer_generation"]),
+             "repair": asdict(entry["repair_generation"]) if entry["repair_generation"] else None,
+             "verifier": asdict(entry["verifier_generation"]) if entry["verifier_generation"] else None,
+             "verifier_repair": asdict(entry["verifier_repair"]) if entry["verifier_repair"] else None,
+             "claim_verification": entry["claim_verification"],
+             "normalized": entry["normalized"], "parse_error": entry["parse_error"],
+             "parsed": entry["parsed"]}
+            for index, entry in enumerate(answer_attempts)
+        ],
         "tool_calls": tool_calls,
+        "tool_plan_trace": tool_plan_trace,
         "sub_questions": sub_questions,
-        "planner_raw": planner_generation.text,
+        "planner_raw": planner_generation.text if planner_generation else None,
         "evidence_raw": evidence_generation.text,
         "verifier_raw": verifier_generation.text if verifier_generation else None,
+        "claim_verification": claim_verification,
         "evidence": evidence,
         "evidence_sufficient": evidence_sufficient,
         "verification_enabled": verification_enabled,
-        "rerank_used": False,
+        "rerank_requested": bool(config.get("retrieval", {}).get("rerank_adaptive")
+                                 and config.get("retrieval", {}).get("backend") == "hybrid_rerank"),
+        "rerank_used": getattr(retriever, "reranker_calls", 0) > rerank_calls_before,
+        "rerank_calls": getattr(retriever, "reranker_calls", 0) - rerank_calls_before,
         "prompt_tokens": sum(item.prompt_tokens for item in generations),
         "output_tokens": sum(item.output_tokens for item in generations),
         "latency_ms": round(sum(item.latency_ms for item in generations), 1),
         "seed": seed,
     }
+
+    result["decision_provenance"] = decision_provenance(result)
+    all_generations = [*evidence_generations, *tool_generations]
+    if planner_generation is not None:
+        all_generations.append(planner_generation)
+    for entry in answer_attempts:
+        all_generations.extend(entry[key] for key in
+                               ("answer_generation", "repair_generation",
+                                "verifier_generation", "verifier_repair")
+                               if entry[key] is not None)
+    result["generation_totals_all_attempts"] = {
+        "prompt_tokens": sum(g.prompt_tokens for g in all_generations),
+        "output_tokens": sum(g.output_tokens for g in all_generations),
+        "generation_latency_ms": sum(g.latency_ms for g in all_generations),
+        "scope": "all recorded generations including discarded retry; excludes retrieval/wall overhead",
+    }
+    return result

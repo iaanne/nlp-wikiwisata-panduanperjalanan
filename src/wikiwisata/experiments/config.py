@@ -15,6 +15,37 @@ SPLIT_FILES = {
 }
 
 
+def adapter_weights(config: dict[str, Any], repo_root: Path) -> Path | None:
+    """Resolve the weights for an enabled PEFT adapter before evaluation."""
+    adapter = config.get("adapter", {})
+    if not adapter.get("enabled"):
+        return None
+    model = config["model"]
+    if model.get("backend", "transformers") != "transformers" or str(
+        model["id"]
+    ).endswith(".gguf"):
+        raise ValueError("Backend ini tidak mendukung adapter PEFT proyek.")
+    directory = repo_root / str(adapter.get("path", "artifacts/ian/adapters/b5"))
+    if not (directory / "adapter_config.json").is_file():
+        raise FileNotFoundError(f"Konfigurasi adapter tidak ditemukan: {directory}")
+    for filename in ("adapter_model.safetensors", "adapter_model.bin"):
+        weights = directory / filename
+        if weights.is_file():
+            if model.get("registry"):
+                import json
+
+                manifest_path = directory / "adapter_manifest.json"
+                if not manifest_path.is_file():
+                    raise FileNotFoundError(f"Manifest adapter canonical tidak ada: {directory}")
+                manifest = json.loads(manifest_path.read_text())
+                accepted_bases = {str(model["id"]), str(model.get("local_path", ""))}
+                if (manifest.get("base_model") not in accepted_bases
+                    or manifest.get("revision") != model.get("revision")):
+                    raise ValueError("Adapter tidak cocok dengan base/revisi canonical")
+            return weights
+    raise FileNotFoundError(f"Bobot adapter tidak ditemukan: {directory}")
+
+
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     result = deepcopy(base)
     for key, value in override.items():
@@ -34,7 +65,7 @@ def load_config(path: str | Path) -> dict[str, Any]:
     config_path = Path(path).resolve()
     data = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
     if not isinstance(data, dict):
-        raise ValueError(f"Config harus berupa mapping: {config_path}")
+        raise ValueError(f"Config harus berupa mapping: {config_path}")  # noqa: TRY004 - preserve caller contract
 
     parent = data.pop("extends", None)
     if parent is None:

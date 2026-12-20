@@ -2,23 +2,32 @@ id: B4
 name: adaptive_rag
 extends: ../base.yaml
 parent: B3
-prompt: b4_answer
+prompt: q3_structured
 prompt_modules:
-  - query_planner
-  - evidence_check
-  - claim_verifier
+- query_planner
+- evidence_check
+- claim_verifier_strict
 retrieval:
   enabled: true
   backend: hybrid_rerank
   chunking: fixed
   top_k: 5
   metadata_filter: true
+  reranker_model: /home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+  rerank_adaptive: true
+  reranker_device: cuda
+  reranker_batch_size: 2
+  reranker_offload: true
 planner:
   enabled: true
 verification:
   enabled: true
+  claim_prompt: claim_verifier_strict
+  short_evidence_ids: true
+  claim_max_repair: 1
   max_retries: 1
   max_repair: 1
+  answer_retry: false
 tools:
   enabled: false
 adapter:

@@ -52,6 +52,8 @@ class Retriever:
         dense_vectors: Any = None,
         reranker_model: str | None = None,
         reranker_device: str | None = None,
+        reranker_batch_size: int | None = None,
+        reranker_offload: bool = False,
         cache_path: str | Path = "data/retrieval_cache.jsonl",
     ) -> None:
         self.chunks = chunks
@@ -60,9 +62,12 @@ class Retriever:
         self.dense_vectors = dense_vectors
         self.reranker_model = reranker_model
         self.reranker_device = reranker_device
+        self.reranker_batch_size = reranker_batch_size
+        self.reranker_offload = reranker_offload
         self.cache_path = Path(cache_path)
         self._encoder = None
         self._reranker = None
+        self.reranker_calls = 0
         self._hash = _canonical_hash(
             chunks, embedding_model, embedding_model_revision
         )
@@ -97,7 +102,8 @@ class Retriever:
             if self._reranker is None:
                 if self.reranker_device:
                     self._reranker = CrossEncoder(
-                        self.reranker_model, device=self.reranker_device
+                        self.reranker_model,
+                        device="cpu" if self.reranker_offload else self.reranker_device,
                     )
                 else:
                     self._reranker = CrossEncoder(self.reranker_model)
@@ -193,6 +199,7 @@ class Retriever:
         category: str | None = None,
         rerank: bool = False,
         candidate_k: int = 20,
+        use_cache: bool = True,
     ) -> list[Passage]:
         if top_k is not None:
             k = top_k
@@ -215,10 +222,15 @@ class Retriever:
             "rerank": rerank,
             "candidate_k": candidate_k,
         }
+        if rerank:
+            if not self.reranker_model:
+                raise ValueError("Set a reranker_model before requesting reranking.")
+            cache_payload["reranker_model"] = self.reranker_model
+            cache_payload["reranker_device"] = self.reranker_device
         cache_key = hashlib.sha256(
             json.dumps(cache_payload, ensure_ascii=False, sort_keys=True).encode()
         ).hexdigest()
-        cached = self._read_cache(cache_key)
+        cached = self._read_cache(cache_key) if use_cache else None
         if cached is not None:
             return cached
 
@@ -263,7 +275,21 @@ class Retriever:
         if rerank:
             reranker = self._model(reranker=True)
             pairs = [(query, self.chunks[index]["text"]) for index in ranked]
-            rerank_scores = [float(score) for score in reranker.predict(pairs)]
+            predict_options = (
+                {"batch_size": self.reranker_batch_size}
+                if self.reranker_batch_size is not None else {}
+            )
+            if self.reranker_offload:
+                reranker.model.to(self.reranker_device)
+            try:
+                rerank_scores = [float(score) for score in reranker.predict(pairs, **predict_options)]
+                self.reranker_calls += 1
+            finally:
+                if self.reranker_offload:
+                    import torch
+
+                    reranker.model.to("cpu")
+                    torch.cuda.empty_cache()
             reranked = sorted(
                 zip(rerank_scores, ranked), key=lambda pair: pair[0], reverse=True
             )
@@ -283,5 +309,6 @@ class Retriever:
                 "lon": chunk.get("lon") or chunk.get("longitude") or listing.get("longitude"),
             }
             results.append(passage)
-        self._write_cache(cache_key, results)
+        if use_cache:
+            self._write_cache(cache_key, results)
         return results

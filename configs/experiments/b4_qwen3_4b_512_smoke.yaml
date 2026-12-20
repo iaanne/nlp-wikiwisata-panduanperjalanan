@@ -1,0 +1,11 @@
+id: B4Q3V4-SMOKE
+name: b4_qwen3_4b_qlora_v4_control
+extends: b4_combined.yaml
+model:
+  id: /home/archian/models/Qwen3-4B-Instruct-2507-Transformers
+  source_repo: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+  dtype: bfloat16
+  quantization: nf4
+adapter:
+  enabled: false

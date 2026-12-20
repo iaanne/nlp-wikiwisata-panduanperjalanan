@@ -16,16 +16,18 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 INDEX_DIR = REPO_ROOT / "data/indexes"
 CACHE_PATH = REPO_ROOT / "data/retrieval_cache.jsonl"
 PIPELINE_CONFIG = REPO_ROOT / "configs/pipeline.yaml"
-_RETRIEVER_CACHE: dict[tuple[str, str | None], Retriever] = {}
+_RETRIEVER_CACHE: dict[tuple, Retriever] = {}
 
 
 def load_retriever(
     strategy: str,
     reranker_model: str | None = None,
     reranker_device: str | None = None,
+    reranker_batch_size: int | None = None,
+    reranker_offload: bool = False,
 ) -> Retriever:
     """Muat indeks dari disk dan periksa hash-nya."""
-    cache_key = (strategy, reranker_model, reranker_device)
+    cache_key = (strategy, reranker_model, reranker_device, reranker_batch_size, reranker_offload)
     if cache_key in _RETRIEVER_CACHE:
         return _RETRIEVER_CACHE[cache_key]
 
@@ -50,6 +52,8 @@ def load_retriever(
         dense_vectors=vectors,
         reranker_model=reranker_model,
         reranker_device=reranker_device,
+        reranker_batch_size=reranker_batch_size,
+        reranker_offload=reranker_offload,
         cache_path=CACHE_PATH,
     )
     if retriever.index_hash() != metadata["index_hash"]:
@@ -74,7 +78,7 @@ def search(
     retrieval = config.get("retrieval", {})
     backend = str(retrieval.get("backend", "dense"))
     top_k = int(retrieval.get("top_k", 5))
-    method = "dense" if backend == "dense" else "hybrid"
+    method = backend if backend in {"dense", "bm25"} else "hybrid"
     rerank = (
         force_rerank
         if force_rerank is not None
@@ -94,6 +98,9 @@ def search(
         k=top_k,
         filters=filters,
         rerank=rerank,
+        # Final timings must not depend on retrieval results cached by a prior run.
+        use_cache=bool(retrieval.get("use_cache", True))
+        and not (rerank and retrieval.get("reranker_model")),
     )
     return dedupe_passages(results)
 
@@ -131,6 +138,27 @@ def format_passages(passages: list[Passage]) -> str:
     return "\n\n".join(blocks)
 
 
+def truncate_passages(
+    passages: list[Passage], max_tokens: int
+) -> list[Passage]:
+    """Pertahankan passage dari awal sampai perkiraan token <= max_tokens.
+
+    Perkiraan token memakai 4 karakter per token. Selalu menyisakan minimal
+    satu passage agar konteks tidak kosong.
+    """
+    if not passages or not max_tokens or max_tokens <= 0:
+        return passages
+    kept: list[Passage] = []
+    total = 0
+    for passage in passages:
+        estimate = max(1, len(format_passages([passage])) // 4)
+        if kept and total + estimate > max_tokens:
+            break
+        kept.append(passage)
+        total += estimate
+    return kept or passages[:1]
+
+
 def passage_map(passages: list[Passage]) -> dict[str, Passage]:
     return {str(passage["passage_id"]): passage for passage in passages}
 
@@ -151,7 +179,7 @@ def _resolve_passage_id(
         if 1 <= index <= len(passages):
             return str(passages[index - 1]["passage_id"])
 
-    match = re.fullmatch(r"(?:e|evidence|p|passage)[_-]?(\d+)", candidate, re.I)
+    match = re.fullmatch(r"(?:e|evidence|p|passage)[_-]?(\d+)", candidate, re.IGNORECASE)
     if match:
         index = int(match.group(1))
         if 1 <= index <= len(passages):

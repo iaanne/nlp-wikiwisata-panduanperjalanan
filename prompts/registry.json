@@ -92,6 +92,16 @@
       "sha256": "3b6441eefd163781b824e496b2fd0c6896ed7f782f91a6939da26afaeb005831"
     },
     {
+      "id": "claim_verifier_strict",
+      "version": "2.0.0",
+      "file": "modules/claim_verifier_v2.0.txt",
+      "created_at": "2026-12-16",
+      "author": "OpenBot",
+      "change_note": "satu JSON lengkap; dukungan parsial eksplisit dan bukti harus merujuk passage yang tersedia",
+      "few_shot": null,
+      "sha256": "437db2b4a821723340f7da1cb49281cae316698216364280912fb99b0f2b818b"
+    },
+    {
       "id": "format_repair",
       "version": "1.0.0",
       "file": "modules/format_repair_v1.0.txt",
@@ -100,6 +110,36 @@
       "change_note": "perbaikan format satu kali",
       "few_shot": null,
       "sha256": "78fa4a603e534b8a971845b205c8e8c63818bbdbadb40b0e6db9bdb48398afee"
+    },
+    {
+      "id": "q3_structured",
+      "version": "1.0.0",
+      "file": "system/q3_structured_v1.0.txt",
+      "created_at": "2026-12-13",
+      "author": "ian",
+      "change_note": "canonical Qwen3 dev compact schema candidate under ADR 0007",
+      "few_shot": "few_shot/b1_examples.jsonl",
+      "sha256": "f7c0a3f6ed4a7b849668983f414ecb5152df2fba28a4c100d4eb66b1ba2f7cb2"
+    },
+    {
+      "id": "q3_plain",
+      "version": "1.0.0",
+      "file": "system/q3_plain_v1.0.txt",
+      "created_at": "2026-12-13",
+      "author": "ian",
+      "change_note": "canonical Qwen3 dev compact schema candidate under ADR 0007",
+      "few_shot": null,
+      "sha256": "92e2d4aa9fe9e610d64e9275ba3d09f6f9b18906b2eee8c7e70974bbde8e1fc8"
+    },
+    {
+      "id": "q3_agent",
+      "version": "1.0.0",
+      "file": "system/q3_agent_v1.0.txt",
+      "created_at": "2026-12-13",
+      "author": "ian",
+      "change_note": "canonical Qwen3 dev compact schema candidate under ADR 0007",
+      "few_shot": "few_shot/b1_examples.jsonl",
+      "sha256": "36acf878d7f19432ac718197548bda47cdfd8f24da4a3153a54c27a785cb0bff"
     }
   ]
 }

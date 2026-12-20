@@ -1,8 +1,9 @@
 import json
+import time
 
 from wikiwisata.experiments import adaptive
 from wikiwisata.experiments.generate import Generation
-from wikiwisata.experiments.stages import agent
+from wikiwisata.experiments.stages import agent, planner, tools, verifier
 
 PASSAGE = {
     "passage_id": "1111:22222:fixed:0",
@@ -76,6 +77,8 @@ def test_b6_run_item_executes_tool_and_records_it(monkeypatch) -> None:
 
     monkeypatch.setattr(adaptive, "generate", fake_generate)
     monkeypatch.setattr(agent, "generate", fake_generate)
+    monkeypatch.setattr(planner, "generate", fake_generate)
+    monkeypatch.setattr(verifier, "generate", fake_generate)
     monkeypatch.setattr(
         agent,
         "call_tool",
@@ -116,3 +119,20 @@ def test_b6_run_item_executes_tool_and_records_it(monkeypatch) -> None:
     assert output["tool_calls"][0]["status"] == "ok"
     assert output["tool_calls"][0]["result"] == {"converted": 160000}
     assert output["citations"][0]["passage_id"] == PASSAGE["passage_id"]
+
+
+def test_call_tool_timeout(monkeypatch) -> None:
+    def slow(arguments):
+        time.sleep(0.4)
+        return {"distance_km": 1.0}
+
+    monkeypatch.setitem(tools.TOOL_FUNCTIONS, "haversine_distance", slow)
+
+    outcome = tools.call_tool(
+        "haversine_distance",
+        {"lat1": 0.0, "lon1": 0.0, "lat2": 0.0, "lon2": 0.0},
+        {"tools": {"timeout_seconds": 0.05}},
+    )
+
+    assert outcome["ok"] is False
+    assert outcome["error"] == "timeout"

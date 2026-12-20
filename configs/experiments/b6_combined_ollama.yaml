@@ -2,7 +2,7 @@ id: B6
 name: guarded_agentic_combined_ollama
 extends: b6_combined.yaml
 model:
-  id: qwen2.5:7b-instruct-q4_K_M
+  id: qwen3:4b
   backend: ollama
   ollama_format: json
 decoding:

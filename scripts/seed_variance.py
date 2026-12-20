@@ -31,7 +31,9 @@ def load_runs(runs_dir: Path) -> dict[tuple[str, int], dict[str, Any]]:
         match = RUN_PATTERN.match(path.name)
         if not match:
             continue
-        metrics_path = path / "answer_metrics.json"
+        metrics_path = path / "answer_metrics.v2.json"
+        if not metrics_path.exists():
+            metrics_path = path / "answer_metrics.json"
         if not metrics_path.exists():
             continue
         key = (match.group("config"), int(match.group("seed")))

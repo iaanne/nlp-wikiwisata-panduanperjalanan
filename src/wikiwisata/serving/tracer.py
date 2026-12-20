@@ -6,9 +6,11 @@ import json
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from wikiwisata.serving.fallback import redact_pii
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_TRACE_LOG_PATH = REPO_ROOT / "artifacts" / "jimly" / "sample_logs_and_traces.jsonl"
@@ -51,10 +53,12 @@ class RequestTracer:
         log_path: str | Path = DEFAULT_TRACE_LOG_PATH,
     ) -> None:
         self.request_id = str(uuid.uuid4())
-        self.timestamp = datetime.now(timezone.utc).isoformat()
+        self.timestamp = datetime.now(UTC).isoformat()
         self.source = source
         self.config_id = config_id
-        self.question = question
+        self.question, self.question_redacted = redact_pii(
+            question, force_personal_contact_redaction=True
+        )
         self.travel_date = travel_date
         self.log_path = Path(log_path)
         self._started = time.perf_counter()
@@ -90,7 +94,7 @@ class RequestTracer:
             verdict=verdict,
             fallback_used=fallback_used,
             fallback_reason=fallback_reason,
-            pii_redacted=pii_redacted,
+            pii_redacted=pii_redacted or self.question_redacted,
             prompt_tokens=prompt_tokens,
             output_tokens=output_tokens,
             stages_ms=dict(self._stages_ms),

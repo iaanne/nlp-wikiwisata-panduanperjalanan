@@ -10,7 +10,7 @@ from typing import Any
 from wikiwisata.experiments.generate import Generation, generate
 from wikiwisata.experiments.parse import extract_json
 from wikiwisata.experiments.prompt_manager import read_prompt
-from wikiwisata.experiments.stages.tools import call_tool, list_tools
+from wikiwisata.experiments.stages.tools import SEARCH_CATEGORIES, call_tool, list_tools
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 PROMPTS_DIR = REPO_ROOT / "prompts"
@@ -60,19 +60,25 @@ def _fill(template: str, values: dict[str, Any]) -> str:
     return result
 
 
-def tool_catalog(names: list[str] | None = None) -> str:
+def tool_catalog(
+    names: list[str] | None = None, *, canonical_search: bool = False,
+) -> str:
     """Daftar tool beserta argumen wajibnya untuk prompt."""
     selected = names if names is not None else list_tools()
-    return "\n".join(
-        f"- {name}: {TOOL_HINTS.get(name, 'lihat schema')}" for name in selected
-    )
+    hints = TOOL_HINTS
+    if canonical_search:
+        hints = {**hints, "search_places": (
+            f"city, category ({', '.join(SEARCH_CATEGORIES)}), keyword (opsional); "
+            "sleep untuk penginapan, go untuk transportasi"
+        )}
+    return "\n".join(f"- {name}: {hints.get(name, 'lihat schema')}" for name in selected)
 
 
 def parse_tool_calls(text: str) -> list[dict[str, Any]]:
     """Ambil daftar tool call dari output model."""
     try:
         data = extract_json(text)
-    except Exception:
+    except ValueError:
         return []
     calls = data.get("tool_calls")
     if not isinstance(calls, list):
@@ -94,9 +100,13 @@ def run_tool_loop(
     passages_text: str,
     config: dict[str, Any],
     seed: int,
+    *,
+    trace: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], str, list[Generation]]:
     """Jalankan siklus pilih tool, eksekusi, lalu ulangi sampai batas."""
-    max_calls = int(config.get("tools", {}).get("max_calls", 4))
+    settings = config.get("tools", {})
+    max_calls = int(settings.get("max_calls", 4))
+    canonical_search = settings.get("search_category_policy") == "canonical"
     available = allowed_tools(question)
     if not available:
         return [], "", []
@@ -107,10 +117,12 @@ def run_tool_loop(
     results_text = ""
 
     for _ in range(max_calls):
+        if len(executed) >= max_calls:
+            break
         prompt = _fill(
             template,
             {
-                "tools": tool_catalog(available),
+                "tools": tool_catalog(available, canonical_search=canonical_search),
                 "max_calls": max_calls,
                 "question": question,
                 "travel_date": travel_date,
@@ -121,11 +133,20 @@ def run_tool_loop(
         generation = generate(prompt, config, seed=seed)
         generations.append(generation)
 
-        calls = [
-            call
-            for call in parse_tool_calls(generation.text)
-            if call["tool"] in available
-        ]
+        proposed = parse_tool_calls(generation.text)
+        calls = [call for call in proposed if call["tool"] in available]
+        remaining = max_calls - len(executed)
+        record = {
+            "round": len(generations),
+            "raw_output": generation.text,
+            "proposed_calls": proposed,
+            "rejected_not_allowed": [call for call in proposed if call["tool"] not in available],
+            "over_budget_proposals": max(0, len(calls) - remaining),
+            "executed_calls": [],
+        }
+        if trace is not None:
+            trace.append(record)
+        before = len(executed)
         if not calls:
             break
 
@@ -149,8 +170,13 @@ def run_tool_loop(
                     "result": result,
                 }
             )
+            if "effective_arguments" in outcome:
+                record.setdefault("effective_arguments", {})[str(len(executed) - before)] = (
+                    outcome["effective_arguments"]
+                )
             added += 1
 
+        record["executed_calls"] = executed[before:]
         if added == 0:
             break
         results_text = "\n".join(

@@ -3,10 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from wikiwisata.cli import main as cli_main
 from wikiwisata.corpus.chunking import chunk_article
 from wikiwisata.corpus.parsing import parse_article, parse_listings
 from wikiwisata.retrieval import Retriever
-from wikiwisata.cli import main as cli_main
 
 
 class ParsingTests(unittest.TestCase):
@@ -174,3 +174,87 @@ class RepositoryMetadataTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_rerank_cache_does_not_cross_models(tmp_path, monkeypatch):
+    class Ranker:
+        def __init__(self, predictions):
+            self.predictions = predictions
+
+        def predict(self, _pairs):
+            return self.predictions
+
+    chunks = [{"chunk_id": "a", "text": "museum kota"}, {"chunk_id": "b", "text": "museum desa"}]
+    cache = tmp_path / "ranked.jsonl"
+    first = Retriever(chunks, reranker_model="ranker-a", cache_path=cache)
+    second = Retriever(chunks, reranker_model="ranker-b", cache_path=cache)
+    monkeypatch.setattr(first, "_model", lambda reranker: Ranker([2, 1]))
+    monkeypatch.setattr(second, "_model", lambda reranker: Ranker([1, 2]))
+    assert first.search("museum", method="bm25", k=1, rerank=True)[0]["chunk_id"] == "a"
+    assert second.search("museum", method="bm25", k=1, rerank=True)[0]["chunk_id"] == "b"
+    previous_cache = cache.read_bytes()
+    monkeypatch.setattr(first, "_model", lambda reranker: Ranker([1, 2]))
+    fresh = first.search("museum", method="bm25", k=1, rerank=True, use_cache=False)
+    assert fresh[0]["chunk_id"] == "b"
+    assert cache.read_bytes() == previous_cache
+
+
+def test_reranker_offloads_after_success_and_failure(tmp_path, monkeypatch):
+    import pytest
+    import torch
+
+    class Model:
+        def __init__(self):
+            self.device = "cpu"
+            self.moves = []
+
+        def to(self, device):
+            self.device = device
+            self.moves.append(device)
+
+    class Ranker:
+        def __init__(self):
+            self.model = Model()
+            self.fail = False
+
+        def predict(self, pairs, **kwargs):
+            assert self.model.device == "cuda"
+            assert kwargs == {"batch_size": 2}
+            if self.fail:
+                raise RuntimeError("controlled prediction failure")
+            return [1.0] * len(pairs)
+
+    ranker = Ranker()
+    retriever = Retriever(
+        [{"chunk_id": "a", "text": "museum kota"}], reranker_model="fixture",
+        reranker_device="cuda", reranker_batch_size=2, reranker_offload=True,
+        cache_path=tmp_path / "cache.jsonl",
+    )
+    monkeypatch.setattr(retriever, "_model", lambda reranker: ranker)
+    released = []
+    monkeypatch.setattr(torch.cuda, "empty_cache", lambda: released.append(True))
+    assert retriever.search("museum", method="bm25", rerank=True, use_cache=False)
+    assert ranker.model.moves == ["cuda", "cpu"]
+    assert retriever.reranker_calls == 1
+    ranker.fail = True
+    with pytest.raises(RuntimeError, match="controlled prediction"):
+        retriever.search("museum", method="bm25", rerank=True, use_cache=False)
+    assert ranker.model.moves == ["cuda", "cpu", "cuda", "cpu"]
+    assert released == [True, True]
+    assert retriever.reranker_calls == 1
+
+
+def test_repeatability_config_bypasses_shared_retrieval_cache(monkeypatch):
+    from wikiwisata.experiments.retrieval import search
+
+    calls = []
+
+    def record(self, *args, **kwargs):
+        calls.append(kwargs["use_cache"])
+        return []
+
+    monkeypatch.setattr(Retriever, "search", record)
+    retriever = Retriever([])
+    for settings in ({}, {"use_cache": False}):
+        assert search(retriever, {"retrieval": settings}, {"question": "museum"}) == []
+    assert calls == [True, False]

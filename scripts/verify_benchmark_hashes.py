@@ -23,6 +23,14 @@ def file_hash(path: Path) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def matching_custody_alias(bench: Path, relative: Path, expected: str) -> Path | None:
+    """Resolve only the documented qrels alias by exact sealed LF hash, not filename guess."""
+    if relative.name != "qrels_test.locked.jsonl":
+        return None
+    candidate = bench / "qrels_test.adjudicated.jsonl"
+    return candidate if candidate.exists() and file_hash(candidate) == expected else None
+
+
 def read_jsonl(path: Path) -> list[dict]:
     return [
         json.loads(line)
@@ -42,6 +50,9 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Ikut periksa qrels test dan jawaban acuan yang dipegang Nad.",
     )
+    parser.add_argument("--resolve-custody-aliases", action="store_true",
+                        help="Terima byte qrels adjudicated dengan hash tersegel identik; "
+                             "tidak mengklaim path canonical/custody manusia tersedia.")
     args = parser.parse_args(argv)
 
     split_path = BENCH / "split.json"
@@ -89,6 +100,12 @@ def main(argv: list[str] | None = None) -> int:
         if recorded is None:
             _check(results, False, f"{key}: tidak dicatat di split.json")
             continue
+        if not path.exists() and args.resolve_custody_aliases:
+            alias = matching_custody_alias(BENCH, relative, recorded)
+            if alias is not None:
+                _check(results, True, f"{key}: byte tersegel cocok pada alias {alias.name}; "
+                       f"path {relative.name} tetap tidak ada, custody manusia belum terbukti")
+                continue
         if not path.exists():
             _check(results, False, f"{key}: file {relative.name} tidak ada")
             continue

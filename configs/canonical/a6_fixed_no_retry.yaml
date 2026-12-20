@@ -1,0 +1,4 @@
+extends: a6_fixed.yaml
+id: Q3-A6-FIXED-NORETRY
+verification:
+  max_retries: 0

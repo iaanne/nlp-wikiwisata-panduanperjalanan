@@ -1,6 +1,6 @@
 # ADR 0001: Base generator Qwen2.5-1.5B-Instruct
 
-Status: accepted
+Status: superseded untuk pemilihan model oleh [ADR 0007](0007-qwen3-canonical.md), 13 Desember 2026. Keputusan dan bukti historis di bawah dipertahankan.
 Tanggal: 2026-11-21
 Pemilik: Ian
 

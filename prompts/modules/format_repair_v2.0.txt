@@ -1,0 +1,19 @@
+Perbaiki hanya format JSON di bawah. Kembalikan satu objek JSON minified.
+Pertahankan teks answer, teks klaim, verdict, dan ID bukti yang sudah lengkap.
+Jangan melanjutkan nilai teks yang terpotong atau menambahkan fakta baru.
+Field wajib tepat answer, claims, citations, verdict, abstain_reason, tool_calls, meta.
+answer harus string.
+claims harus array objek dengan claim_id string, text string, status
+supported/unknown/contradicted, evidence_ids array string.
+citations harus [] karena metadata sitasi diisi sistem dari evidence_ids.
+verdict harus answered atau abstain. Jika abstain, alasan harus string tidak kosong.
+abstain_reason boleh null jika answered. tool_calls harus [].
+meta wajib berisi config_id, prompt_id, prompt_version string. Jika hilang,
+isi string "unknown" agar pipeline dapat mengisinya dengan identitas run.
+Jangan menyisipkan field tambahan atau markdown.
+
+Kesalahan parser
+{error}
+
+Keluaran sumber
+{raw_output}

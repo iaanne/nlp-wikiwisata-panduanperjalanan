@@ -1,8 +1,8 @@
 id: B1
 name: structured_prompted_llm_ollama
-extends: b1_structured_abstain.yaml
+extends: ../historical/b1_structured_abstain.yaml
 model:
-  id: qwen2.5:7b-instruct-q4_K_M
+  id: qwen3:4b
   backend: ollama
   ollama_format: json
 decoding:

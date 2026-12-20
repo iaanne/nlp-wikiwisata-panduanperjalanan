@@ -1,8 +1,8 @@
 id: B6
 name: guarded_agentic_ollama
-extends: b6_agentic_tool.yaml
+extends: ../historical/b6_agentic_tool.yaml
 model:
-  id: qwen2.5:7b-instruct-q4_K_M
+  id: qwen3:4b
   backend: ollama
   ollama_format: json
 decoding:

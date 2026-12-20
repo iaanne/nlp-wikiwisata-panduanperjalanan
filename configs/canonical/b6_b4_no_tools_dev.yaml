@@ -1,0 +1,4 @@
+extends: b6_b4_dev.yaml
+id: Q3-B6-B4-NOTOOLS-DEV
+tools:
+  enabled: false

@@ -2,7 +2,7 @@ id: B2
 name: naive_rag
 extends: ../base.yaml
 parent: B1
-prompt: b1_structured_abstain
+prompt: q3_structured
 prompt_modules: []
 retrieval:
   enabled: true

@@ -145,3 +145,24 @@ def test_run_tool_loop_skips_without_signal(monkeypatch) -> None:
     assert calls == []
     assert results == ""
     assert generations == []
+
+
+def test_tool_trace_preserves_rejected_and_over_budget_proposals(monkeypatch):
+    proposals = [{"tool": "search_places", "arguments": {"city": str(i), "category": "sleep"}}
+                 for i in range(10)] + [{"tool": "book_hotel", "arguments": {}}]
+    raw = json.dumps({"tool_calls": proposals})
+    monkeypatch.setattr(agent, "generate", lambda *a, **k: _generation(raw))
+    executed = []
+    def call_tool(name, arguments, config):
+        executed.append((name, arguments))
+        return {"ok": True, "tool": name, "result": {"count": 0}}
+    monkeypatch.setattr(agent, "call_tool", call_tool)
+    trace = []
+    calls, _, _ = agent.run_tool_loop("Cari hotel di 10 kota lalu pesan hotel", "2026-12-01", "",
+                                     {"tools": {"max_calls": 4}}, 13, trace=trace)
+    assert len(calls) == len(executed) == 4
+    assert len(trace) == 1
+    assert trace[0]["raw_output"] == raw
+    assert trace[0]["rejected_not_allowed"] == [{"tool": "book_hotel", "arguments": {}}]
+    assert trace[0]["over_budget_proposals"] == 6
+    assert len(trace[0]["executed_calls"]) == 4

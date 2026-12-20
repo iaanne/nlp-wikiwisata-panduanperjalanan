@@ -5,16 +5,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from datetime import date
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 import yaml
 
 from wikiwisata.experiments.config import load_config
-from wikiwisata.experiments.parse import parse_answer_with_normalization
-from wikiwisata.experiments.prompt_manager import get_entry, read_prompt
 from wikiwisata.experiments.schema import validate
 from wikiwisata.serving.fallback import (
     build_fallback_response,
@@ -29,6 +29,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 API_CONFIG_PATH = REPO_ROOT / "configs" / "serving" / "api.yaml"
 PROMPTS_DIR = REPO_ROOT / "prompts"
 SCHEMA_PATH = REPO_ROOT / "schemas" / "answer.schema.json"
+
+# Local inference shares the model cache, GPU and global sampling seed.
+_INFERENCE_LOCK = Lock()
 
 CONFIG_FILES: dict[str, Path] = {
     "B0": REPO_ROOT / "configs" / "experiments" / "b0_baseline.yaml",
@@ -64,7 +67,7 @@ def _stage_unready_reason(config: dict[str, Any], config_id: str) -> str | None:
     if config.get("planner", {}).get("enabled"):
         try:
             from wikiwisata.experiments.stages.planner import plan  # noqa: F401
-        except Exception as exc:
+        except (ImportError, RuntimeError) as exc:
             return f"planner belum tersedia: {exc}"
 
     if config.get("adapter", {}).get("enabled"):
@@ -146,7 +149,13 @@ def predict(
             fallback_reason="empty_question",
         )
 
-    if not _DATE_RE.match(cleaned_date):
+    try:
+        valid_date = bool(_DATE_RE.fullmatch(cleaned_date))
+        if valid_date:
+            date.fromisoformat(cleaned_date)
+    except ValueError:
+        valid_date = False
+    if not valid_date:
         resp = build_fallback_response(
             reason="Format tanggal perjalanan harus YYYY-MM-DD.",
             config_id=selected_id,
@@ -238,50 +247,70 @@ def predict(
             fallback_reason=unready_reason,
         )
 
-    # Eksekusi model nyata (B0/B1 yang sudah siap di repo)
+    # Gunakan pipeline eksperimen yang sama agar config B2-B6 benar-benar
+    # menjalankan retrieval/planner/verifier/tool, bukan sekadar prompt kosong.
     prompt_tokens = 0
     output_tokens = 0
     try:
-        from wikiwisata.experiments.generate import generate
-        from wikiwisata.experiments.pipeline import fill_template
+        from wikiwisata.experiments.pipeline import _retriever_for_config, run_items
 
-        prompt_id = str(exp_config["prompt"])
-        template = read_prompt(PROMPTS_DIR, prompt_id)
-        entry = get_entry(PROMPTS_DIR, prompt_id)
-        repair_template = read_prompt(PROMPTS_DIR, "format_repair")
-
-        prompt = fill_template(
-            template,
-            {
-                "question": cleaned_question,
-                "travel_date": cleaned_date,
-                "passages": "(tidak ada passage)",
-            },
-        )
-
-        t_gen = tracer.start_stage()
-        generation = generate(prompt, exp_config)
-        tracer.end_stage("generation_ms", t_gen)
-        prompt_tokens += generation.prompt_tokens
-        output_tokens += generation.output_tokens
-
-        t_parse = tracer.start_stage()
-        try:
-            parsed, _ = parse_answer_with_normalization(generation.text, SCHEMA_PATH)
-        except Exception as exc:
-            repair_prompt = fill_template(
-                repair_template,
-                {"error": f"{type(exc).__name__}: {exc}", "raw_output": generation.text},
+        queue_started = tracer.start_stage()
+        acquired = _INFERENCE_LOCK.acquire(timeout=float(api_cfg.get("timeout_seconds", 120)))
+        tracer.end_stage("queue_ms", queue_started)
+        if not acquired:
+            response = build_fallback_response(
+                reason="Waktu tunggu inferensi habis. Coba lagi setelah antrean berkurang.",
+                config_id=selected_id,
             )
-            repaired = generate(repair_prompt, exp_config)
-            prompt_tokens += repaired.prompt_tokens
-            output_tokens += repaired.output_tokens
-            parsed, _ = parse_answer_with_normalization(repaired.text, SCHEMA_PATH)
-        tracer.end_stage("parse_ms", t_parse)
-
+            return _finalize_and_trace(
+                response=response,
+                tracer=tracer,
+                force_personal_redaction=False,
+                fallback_used=True,
+                fallback_reason="inference_queue_timeout",
+            )
+        try:
+            pipeline_started = tracer.start_stage()
+            try:
+                retriever = _retriever_for_config(exp_config)
+                result = run_items(
+                    exp_config,
+                    [{"id": tracer.request_id, "question": cleaned_question,
+                      "travel_date": cleaned_date, "slice": "serving", "answerable": None}],
+                    int(exp_config.get("seed", 13)),
+                    retriever=retriever,
+                    split="serving",
+                )
+            finally:
+                tracer.end_stage("pipeline_ms", pipeline_started)
+        finally:
+            _INFERENCE_LOCK.release()
+        (item,) = result["items"]
+        prompt_tokens = item["prompt_tokens"]
+        output_tokens = item["output_tokens"]
+        if item["parse_error"] is not None or item["output"] is None:
+            raise ValueError(item["parse_error"] or "Pipeline tidak mengembalikan output")
+        parsed = item["output"]
         parsed["meta"]["config_id"] = selected_id
-        parsed["meta"]["prompt_id"] = prompt_id
-        parsed["meta"]["prompt_version"] = entry["version"]
+        verification = item.get("claim_verification") or {}
+        if verification.get("status") == "verification_failed":
+            response = build_fallback_response(
+                reason="Verifikasi klaim gagal.",
+                config_id=selected_id,
+                user_message="Verifikasi klaim gagal. Silakan coba lagi.",
+            )
+            response["meta"]["claim_verification"] = {"status": "verification_failed"}
+            return _finalize_and_trace(
+                response=response,
+                tracer=tracer,
+                force_personal_redaction=False,
+                fallback_used=True,
+                fallback_reason="verification_failed",
+                prompt_tokens=prompt_tokens,
+                output_tokens=output_tokens,
+            )
+        if verification.get("status") == "valid" and item.get("abstain_cause") == "no_supported_claims":
+            parsed.update(answer="", claims=[], citations=[])
         parsed["meta"]["fallback"] = False
 
         return _finalize_and_trace(
@@ -293,9 +322,9 @@ def predict(
             prompt_tokens=prompt_tokens,
             output_tokens=output_tokens,
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - batas API menangkap kegagalan model/parse untuk fallback
         err_msg = f"{type(exc).__name__}: {exc}"
-        short_err = f"{type(exc).__name__}: {str(exc).splitlines()[0]}"
+        short_err = err_msg.splitlines()[0].rstrip(": ")
         resp = build_fallback_response(
             reason=f"Inferensi gagal atau output tidak valid ({short_err}).",
             config_id=selected_id,
@@ -337,7 +366,7 @@ class WikiwisataHTTPHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         if self.path == "/health":
             cfg = load_api_config()
             self._send_json(
@@ -354,7 +383,7 @@ class WikiwisataHTTPHandler(BaseHTTPRequestHandler):
             return
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint tidak ditemukan."})
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         if self.path != "/predict":
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint tidak ditemukan."})
             return

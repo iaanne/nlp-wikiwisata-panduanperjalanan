@@ -1,8 +1,8 @@
 id: B6-NOTOOL
 name: guarded_agentic_no_tools_ollama
-extends: b6_no_tools.yaml
+extends: ../historical/b6_no_tools.yaml
 model:
-  id: qwen2.5:7b-instruct-q4_K_M
+  id: qwen3:4b
   backend: ollama
   ollama_format: json
 decoding:

@@ -117,7 +117,7 @@ Setiap run menulis satu `manifest.json`. Isi minimum:
 | Panjang output | maksimum 512 token baru | Jawaban JSON tetap ringkas | Log jumlah token yang terpotong |
 | Tanggal test lock | sepakati di minggu 2 | Setelah lock, tidak ada perubahan prompt dan qrels | Tag git dan hash test set |
 
-Catatan penting: jangan memakai `qwen2.5:7b-instruct-q4_K_M` yang sudah ada di Ollama untuk run terukur. Model itu 7B terkuantisasi, berbeda dari base 1.5B, dan LoRA untuk 7B tidak muat di VRAM 6 GB. Ollama boleh dipakai untuk demo Jimly, bukan untuk angka di laporan.
+Catatan penting: konfigurasi Ollama eksperimen sekarang memakai `qwen3:4b`. Angka run lama yang memakai `qwen2.5:7b-instruct-q4_K_M` tetap merupakan hasil historis model 7B terkuantisasi, bukan hasil model aktif. Jangan campur keduanya dalam satu perbandingan. Adapter LoRA B5 hanya cocok dengan base `Qwen2.5-1.5B`.
 
 ## Langkah 1: siapkan environment (0.5 hari)
 
@@ -557,3 +557,32 @@ Kalau Elias terlambat, hari 4 dan 5 bisa digeser. Jangan mengarang indeks sement
 | OOD | Data di luar distribusi latihan |
 | paired bootstrap | Uji ulang sampel berpasangan untuk selang kepercayaan |
 | ADR | Catatan keputusan arsitektur beserta alasannya |
+
+
+## Verifikasi penutupan canonical dev
+
+`.venv/bin/python -m scripts.audit_canonical_dev --output artifacts/ian/eval/canonical_migration_20261213/completion_verified_recheck.json` mengaudit 11 arm tersimpan tanpa inferensi dan menolak overwrite. Gunakan nama keluaran baru. Bukti terakhir ada di completion_verified_v2.json dan COMPLETION_REPORT.md pada root artefak canonical_migration_20261213. Run lama tetap utuh. Jangan mengulang run valid atau membekukan pipeline hanya dari schema jawaban; verifier q085/q088 serta batas profil/kontrak stage tercantum di laporan.
+
+## Reproduksi verifier canonical · 16 Desember 2026
+
+Konfigurasi canonical B4/B5/B6 memakai `claim_verifier_strict` versi 2.0.0 dan maksimal satu repair verifier. Cap answer dan verifier 512 token. Generasi lama tetap pada manifest aslinya. Hasil sekarang masih `development_validation`.
+
+Jalankan revalidasi pada input dev seed 13 yang sudah disimpan. Pilih direktori keluaran baru. Ulangi perintah yang sama untuk meneruskan prefix dengan fingerprint yang sama setelah interupsi.
+
+```bash
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+for arm in B4 B5 A6 A7 B6 A5; do
+  .venv/bin/python -m scripts.revalidate_canonical_verifier \
+    --arm "$arm" --output "artifacts/ian/eval/dev_verifier_replay/$arm" || break
+done
+```
+
+Runner mencocokkan identitas soal, hash sumber dev, bobot model, konfigurasi adapter, hash passage dan panjang prompt historis sebelum menjalankan verifier baru. Jawaban, tool trace, reranking dan konteks lama dipakai sebagai input beku. Profil CUDA baru hanya mencakup pemuatan generator dan verifier. Untuk profil pipeline utuh gunakan spot check B4/B5 q085, q088, q024 dan direktori keluaran tersendiri. Skrip serta bukti mentah tersedia di [direktori diagnosis](../artifacts/ian/eval/verifier_contract_20261216/README.md).
+
+Simpan status proses verifier terpisah dari raw schema jawaban, verdict dan penilaian manusia. Satu JSON lengkap dalam fence dihitung sebagai format diterima dengan pembungkus. Status `verification_failed` dipisahkan dari `unsupported`. Jangan gunakan kemiripan ID sitasi sebagai penilaian entailment.
+
+Sebelum eksekusi test, sahkan gate dev, parent B6 dan protokol custody. Setelah prasyarat itu terpenuhi, dokumentasikan subset test yang sama, hash model/tokenizer/chat template, NF4, prompt, decoder dan repair, retrieval/index/reranker, adapter, split/qrels serta patch runtime yang disetujui. Jalankan seed 13–15 secara independen dengan checkpoint per soal. Laporkan per seed dan distribusi delta berpasangan. Snapshot qrels yang terpapar tidak memenuhi prasyarat klaim blind.
+
+## Reproduksi canonical update · 17 Desember 2026
+
+Gunakan [panduan reproduksi](CANONICAL_REPRODUCTION.md) untuk replay verifier alias, kontrol B6/A6, snapshot final dan resume. Snapshot pilihan A menunggu keputusan protokol, parent B6 dan freeze. Hak akses qrels lama dan dua alternatif diterangkan dalam [opsi test](TEST_PROTOCOL_OPTIONS.md).

@@ -1,8 +1,10 @@
 # Wikiwisata
 
+
+Canonical saat ini adalah **Qwen/Qwen3-4B-Instruct-2507 NF4**, disetujui melalui [ADR 0007](docs/adr/0007-qwen3-canonical.md). Model dan tokenizer pinned, BGE telah pulih, dan seri dev canonical sedang divalidasi. [Checkpoint](checkpoint.md) menentukan status terkini. Hasil 1.5B, 7B dan diagnosis Qwen3 sebelumnya mengikuti manifest masing-masing.
 Asisten rencana perjalanan berbasis RAG dengan tujuh konfigurasi pembanding B0 sampai B6.
 
-Status: B0 sampai B4 sudah jalan end-to-end di smoke dan dev. Korpus 300+ dokumen, tiga strategi chunk, dan retrieval sudah tersedia. Evaluasi jawaban dan serving (API/UI) sudah ada lewat PR #2. B5 dan B6 sudah di-smoke tetapi belum menunjukkan keunggulan.
+Catatan historis seri 7B. B0 sampai B6 sudah jalan end-to-end di test 125 dengan generator ollama 7B, dan config seri tersebut tiga seed (13, 14, 15). Korpus 300+ dokumen, tiga strategi chunk, dan retrieval sudah tersedia. Evaluasi jawaban dan serving (API/UI) sudah ada. B3 paling seimbang; B5 dan B6 belum menunjukkan keunggulan.
 
 ## Peta pemilik
 
@@ -119,7 +121,7 @@ PYTHONPATH=src .venv/bin/python scripts/check_config_delta.py \
 
 - Base generator dikunci di `configs/base.yaml` dan sama untuk B0 sampai B5.
 - Satu ablation hanya mengubah satu kunci. Tes `test_configs.py` menjaga aturan ini.
-- `data/benchmark/` dilacak git. Qrels test disegel dan hanya dipegang Nad, hash-nya dipublikasikan.
+- Pipeline menjaga locked test di luar tuning. Qrels adjudicated dengan hash yang cocok dengan segel sudah tersedia pada GitHub publik. Jawaban acuan dan anotasi blind mentah tetap berada dalam custody privat. [Telaah akses](artifacts/ian/eval/continuation_20261213/COMMIT_REVIEW.md)
 - Data mentah, indeks, bobot adapter, dan output mentah tidak masuk git.
 - Setelah test lock, tidak ada perubahan prompt, qrels, atau indeks.
 
@@ -198,6 +200,8 @@ Jalankan `uv run python -m pytest -q` untuk pengujian parser, metadata chunk, fi
 - `data/benchmark/` berisi dev 25, test 125, paket anotasi, qrels dev, dan qrels test yang disegel 5 Desember 2026.
 - Indeks v1 dan indeks `combined` sudah dibangun. Hash ada di `data/indexes/index_manifest.json`.
 - `artifacts/ian/adapters/b5/` berisi adapter B5 hasil fine-tuning satu epoch. Adapter ini belum unggul karena dataset 174 contoh terlalu kecil dan seragam, lihat PROGRESS bagian 2f.
-- Metrik A1, A6, dan A7 belum dihitung karena 100 query retrieval belum punya qrels.
-- Run B0 sampai B6 di dev dan test (indeks `combined`) dijalankan dengan generator ollama 7B. B4 sudah tiga seed dan memakai retry jawaban, lihat [ADR 0004](docs/adr/0004-answer-retry-b4.md). B0-B3, B6, dan B6 tanpa tool baru satu seed; seed 14 dan 15 menyusul.
-- Varian tambahan `b4_guard_ollama.yaml` (penjaga destinasi) dan `b4_listing_ollama.yaml` (prompt baca listing) sudah tersedia untuk menyerang sisa false answer dan false refusal. Belum dijalankan penuh di test.
+- Metrik A1, A6, dan A7 belum dihitung karena 100 query retrieval belum punya qrels. A7 sudah dihitung di test 125 dan budget 2K lebih baik dari 6K, lihat `artifacts/ian/eval/a7_context_budget.md`.
+- Run B0 sampai B6 dan B6 tanpa tool di dev dan test (indeks `combined`) dijalankan dengan generator ollama 7B. Semua config utama sudah tiga seed. B4 memakai retry jawaban, lihat [ADR 0004](docs/adr/0004-answer-retry-b4.md). Uji signifikansi tiga seed ada di `artifacts/ian/eval/stats_three_seed.md`.
+- Varian `b4_listing_ollama.yaml` (prompt baca listing) sudah diuji di test seed 13 dan menaikkan akurasi temporal. Varian `b4_guard_ollama.yaml` (penjaga destinasi) menutup dua false answer secara deterministik. B4L masih perlu seed 14 dan 15.
+
+[Progres evaluasi canonical dan skor terverifikasi](docs/CANONICAL_RESULTS.md).

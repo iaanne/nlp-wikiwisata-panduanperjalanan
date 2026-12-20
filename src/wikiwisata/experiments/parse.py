@@ -7,10 +7,15 @@ import re
 from pathlib import Path
 from typing import Any
 
+from jsonschema import ValidationError
+
 from wikiwisata.experiments.schema import validate
 
-PASSAGE_ID_PATTERN = re.compile(
-    r'(?<!["\w])(\d+:\d+:(?:fixed|section|listing):\d+)(?!["\w])'
+# Match whole JSON strings first so repairing bare IDs cannot change answer text.
+_JSON_STRING_OR_BARE_PASSAGE_ID = re.compile(
+    r'(?P<string>"(?:[^"\\]|\\.)*")'
+    r'|(?P<bare>(?<![\w:])\d+:\d+:(?:fixed|section|listing|hierarchical):\d+(?::\d+)?)'
+    r'(?![\w:])'
 )
 
 
@@ -20,25 +25,31 @@ class ParseError(ValueError):
 
 def extract_json(raw: str) -> dict[str, Any]:
     text = raw.strip()
-
     if text.startswith("```"):
-        text = text.split("\n", 1)[1]
-        text = text.rsplit("```", 1)[0].strip()
+        opening, newline, body = text.partition("\n")
+        if not newline:
+            raise ParseError(f"Code fence tanpa isi: {opening}")
+        text = body.rsplit("```", 1)[0].strip()
 
     start = text.find("{")
     if start == -1:
         raise ParseError("Tidak ada objek JSON di output")
 
-    text = PASSAGE_ID_PATTERN.sub(r'"\1"', text)
-
+    candidate = text[start:]
+    decoder = json.JSONDecoder()
     try:
-        data, _ = json.JSONDecoder().raw_decode(text[start:])
-    except json.JSONDecodeError as exc:
-        raise ParseError(f"JSON rusak: {exc}") from exc
-
-    if not isinstance(data, dict):
-        raise ParseError("JSON harus berupa objek")
-
+        data, _ = decoder.raw_decode(candidate)
+    except json.JSONDecodeError as initial_error:
+        repaired = _JSON_STRING_OR_BARE_PASSAGE_ID.sub(
+            lambda match: json.dumps(match["bare"]) if match["bare"] else match[0],
+            candidate,
+        )
+        if repaired == candidate:
+            raise ParseError(f"JSON rusak: {initial_error}") from initial_error
+        try:
+            data, _ = decoder.raw_decode(repaired)
+        except json.JSONDecodeError as exc:
+            raise ParseError(f"JSON rusak: {exc}") from exc
     return data
 
 
@@ -47,6 +58,16 @@ def parse_answer(raw: str, schema_path: str | Path) -> dict[str, Any]:
     validate(data, schema_path)
     return data
 
+
+def raw_schema_valid(raw: Any, schema_path: str | Path) -> bool:
+    """Check the entire original output before extraction, normalization or repair."""
+    if not isinstance(raw, str):
+        return False
+    try:
+        validate(json.loads(raw), schema_path)
+    except (json.JSONDecodeError, ValidationError):
+        return False
+    return True
 
 TOP_LEVEL_FIELDS = (
     "answer",

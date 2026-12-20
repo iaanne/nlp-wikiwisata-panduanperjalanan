@@ -1,0 +1,9 @@
+id: A7-4K
+name: a7_context_4k_ollama
+extends: b4_combined_ollama.yaml
+retrieval:
+  top_k: 20
+budget:
+  max_context_tokens: 4096
+  num_ctx: 6144
+  truncate_context: true

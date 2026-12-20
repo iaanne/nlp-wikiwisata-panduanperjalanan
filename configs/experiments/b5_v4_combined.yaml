@@ -1,0 +1,5 @@
+id: B5V4C
+name: b5_v4_combined
+extends: b5_lora_qlora_v4.yaml
+retrieval:
+  chunking: combined

@@ -7,14 +7,16 @@ from __future__ import annotations
 
 import gc
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import torch
 
+from wikiwisata.evaluation.decision_provenance import decision_provenance
 from wikiwisata.experiments.config import SPLIT_FILES, load_config
 from wikiwisata.experiments.generate import generate
-from wikiwisata.experiments.parse import parse_answer_with_normalization
+from wikiwisata.experiments.parse import parse_answer_with_normalization, raw_schema_valid
 from wikiwisata.experiments.prompt_manager import (
     get_entry,
     read_prompt,
@@ -28,6 +30,7 @@ from wikiwisata.experiments.retrieval import (
     normalize_evidence,
     reranker_from_config,
     search,
+    truncate_passages,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -73,7 +76,7 @@ def _p95(values: list[float]) -> float:
     if not values:
         return 0.0
     ordered = sorted(values)
-    index = min(len(ordered) - 1, int(round(0.95 * (len(ordered) - 1))))
+    index = min(len(ordered) - 1, round(0.95 * (len(ordered) - 1)))
     return ordered[index]
 
 
@@ -117,6 +120,16 @@ def summarize(
         "strict_parsed": len(strict),
         "strict_parse_rate": round(len(strict) / total, 4) if total else 0.0,
         "normalized_items": len(parsed) - len(strict),
+        "raw_answer_schema_valid": sum(
+            raw_schema_valid(row.get("raw_output"), SCHEMA_PATH) for row in results
+        ),
+        "raw_answer_present": sum(isinstance(row.get("raw_output"), str) for row in results),
+        "raw_repair_schema_valid": sum(
+            raw_schema_valid(row.get("repair_raw_output"), SCHEMA_PATH) for row in results
+        ),
+        "raw_repair_present": sum(
+            isinstance(row.get("repair_raw_output"), str) for row in results
+        ),
         "answered": len(answered),
         "abstain": len(abstain),
         "abstain_on_answerable": sum(
@@ -207,11 +220,13 @@ def _retriever_for_config(config: dict[str, Any]):
     return load_retriever(
         str(retrieval.get("chunking", "fixed")),
         reranker_model=(
-            reranker_from_config()
+            (retrieval.get("reranker_model") or reranker_from_config())
             if retrieval.get("backend") == "hybrid_rerank"
             else None
         ),
         reranker_device=retrieval.get("reranker_device"),
+        reranker_batch_size=retrieval.get("reranker_batch_size"),
+        reranker_offload=bool(retrieval.get("reranker_offload")),
     )
 
 
@@ -240,11 +255,14 @@ def run_items(
     retriever: Any = None,
     free_retriever: bool = True,
     split: str = "predict",
+    on_item: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     prompt_id = str(config["prompt"])
     template = read_prompt(PROMPTS_DIR, prompt_id)
     entry = get_entry(PROMPTS_DIR, prompt_id)
-    repair_template = read_prompt(PROMPTS_DIR, "format_repair")
+    repair_template = read_prompt(
+        PROMPTS_DIR, config.get("format_repair_prompt", "format_repair"),
+    )
     config_id = str(config.get("id", "UNKNOWN"))
     seed_value = int(seed)
     examples_text = ""
@@ -256,13 +274,17 @@ def run_items(
             config_id=config_id,
         )
 
-    if config.get("planner", {}).get("enabled"):
+    adaptive_pipeline = bool(config.get("planner", {}).get("enabled")) or bool(
+        config.get("verification", {}).get("enabled")
+    )
+    if adaptive_pipeline:
         if retriever is None:
-            raise ValueError("Konfigurasi planner membutuhkan retrieval")
+            raise ValueError("Konfigurasi adaptive membutuhkan retrieval")
         from wikiwisata.experiments.adaptive import run_item as run_adaptive_item
 
-        results = [
-            run_adaptive_item(
+        results = []
+        for item in items:
+            result = run_adaptive_item(
                 item,
                 config,
                 retriever,
@@ -272,8 +294,9 @@ def run_items(
                 entry["version"],
                 repair_template,
             )
-            for item in items
-        ]
+            results.append(result)
+            if on_item is not None:
+                on_item(result)
         return {
             "items": results,
             "summary": summarize(results, config_id, split, seed_value),
@@ -281,7 +304,20 @@ def run_items(
 
     results: list[dict[str, Any]] = []
     if retriever is not None:
-        retrieved = [search(retriever, config, item) for item in items]
+        retrieved = []
+        retrieval_traces = []
+        for item in items:
+            calls_before = getattr(retriever, "reranker_calls", 0)
+            retrieved.append(search(retriever, config, item))
+            retrieval_traces.append({
+                "backend": config.get("retrieval", {}).get("backend"),
+                "rerank_calls": getattr(retriever, "reranker_calls", 0) - calls_before,
+            })
+        if config.get("budget", {}).get("truncate_context"):
+            budget_tokens = int(config.get("budget", {}).get("max_context_tokens", 0))
+            retrieved = [
+                truncate_passages(passages, budget_tokens) for passages in retrieved
+            ]
         if free_retriever:
             retriever._reranker = None
             retriever._encoder = None
@@ -290,8 +326,9 @@ def run_items(
                 torch.cuda.empty_cache()
     else:
         retrieved = [[] for _ in items]
+        retrieval_traces = [{"backend": None, "rerank_calls": 0} for _ in items]
 
-    for item, passages in zip(items, retrieved):
+    for item, passages, retrieval_trace in zip(items, retrieved, retrieval_traces):
         passages_text = format_passages(passages)
         prompt = fill_template(
             template,
@@ -312,6 +349,7 @@ def run_items(
         repair_prompt_tokens = 0
         repair_output_tokens = 0
         repair_latency_ms = 0.0
+        repair_termination = None
 
         try:
             parsed, normalized = parse_answer_with_normalization(
@@ -320,7 +358,7 @@ def run_items(
             parsed["meta"]["config_id"] = config_id
             parsed["meta"]["prompt_id"] = prompt_id
             parsed["meta"]["prompt_version"] = entry["version"]
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - capture malformed model output
             parse_error = f"{type(exc).__name__}: {exc}"
 
         if parse_error is not None:
@@ -334,6 +372,7 @@ def run_items(
             repair_prompt_tokens = repaired.prompt_tokens
             repair_output_tokens = repaired.output_tokens
             repair_latency_ms = repaired.latency_ms
+            repair_termination = repaired.termination
             try:
                 parsed, normalized = parse_answer_with_normalization(
                     repaired.text, SCHEMA_PATH
@@ -342,7 +381,7 @@ def run_items(
                 parsed["meta"]["prompt_id"] = prompt_id
                 parsed["meta"]["prompt_version"] = entry["version"]
                 parse_error = None
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - capture malformed model output
                 parse_error = (
                     f"{parse_error} | repair: {type(exc).__name__}: {exc}"
                 )
@@ -390,6 +429,8 @@ def run_items(
                 "prompt_id": prompt_id,
                 "prompt_version": entry["version"],
                 "raw_output": generation.text,
+                "answer_termination": generation.termination,
+                "repair_termination": repair_termination,
                 "output": parsed,
                 "parse_error": parse_error,
                 "normalized": normalized,
@@ -401,6 +442,7 @@ def run_items(
                 "retrieved_passage_ids": [
                     str(passage["passage_id"]) for passage in passages
                 ],
+                "retrieval_trace": retrieval_trace,
                 "citations_dropped": citations_dropped,
                 "claims_downgraded": claims_downgraded,
                 "forced_abstain": forced_abstain,
@@ -411,6 +453,10 @@ def run_items(
             }
         )
 
+        result = results[-1]
+        result["decision_provenance"] = decision_provenance(result)
+        if on_item is not None:
+            on_item(result)
     return {
         "items": results,
         "summary": summarize(results, config_id, split, seed_value),

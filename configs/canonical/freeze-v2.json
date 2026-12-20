@@ -1,0 +1,1137 @@
+{
+  "schema_version": 2,
+  "date_wib": "2026-12-17",
+  "decision": "docs/adr/0007-qwen3-canonical.md",
+  "core": {
+    "status": "FROZEN",
+    "arms": {
+      "B0": {
+        "config": {
+          "project": "wikiwisata",
+          "seed": 13,
+          "paths": {
+            "data": "data",
+            "benchmark": "data/benchmark",
+            "registry": "data/registry",
+            "indexes": "data/indexes",
+            "prompts": "prompts",
+            "schemas": "schemas",
+            "artifacts": "artifacts"
+          },
+          "model": {
+            "id": "Qwen/Qwen3-4B-Instruct-2507",
+            "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "dtype": "bfloat16",
+            "quantization": "nf4",
+            "thinking": false,
+            "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+            "registry": "configs/model_registry.json"
+          },
+          "embedder": {
+            "id": "intfloat/multilingual-e5-small",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+          },
+          "decoding": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_new_tokens": 512,
+            "top_k": 20
+          },
+          "budget": {
+            "max_context_tokens": 4096,
+            "max_tool_calls": 4,
+            "timeout_seconds": 120,
+            "truncate_context": true
+          },
+          "logging": {
+            "level": "INFO"
+          },
+          "protocol": {
+            "series": "qwen3-nf4-canonical-v1",
+            "status": "development_validation",
+            "adr": "docs/adr/0007-qwen3-canonical.md"
+          },
+          "id": "B0",
+          "name": "direct_llm_baseline",
+          "parent": null,
+          "prompt": "q3_plain",
+          "prompt_modules": [],
+          "retrieval": {
+            "enabled": false,
+            "backend": null,
+            "top_k": 0
+          },
+          "verification": {
+            "enabled": false,
+            "max_retries": 0
+          },
+          "tools": {
+            "enabled": false
+          },
+          "adapter": {
+            "enabled": false
+          },
+          "abstain": {
+            "enabled": false
+          }
+        },
+        "effective_config_sha256": "a13a9c0ee459fd26f7f5cef937887eca5f69ef15830a655d5a2608e5381c55a2",
+        "resources": [
+          "shared",
+          "generator",
+          "q3_plain",
+          "format_repair"
+        ]
+      },
+      "B1": {
+        "config": {
+          "project": "wikiwisata",
+          "seed": 13,
+          "paths": {
+            "data": "data",
+            "benchmark": "data/benchmark",
+            "registry": "data/registry",
+            "indexes": "data/indexes",
+            "prompts": "prompts",
+            "schemas": "schemas",
+            "artifacts": "artifacts"
+          },
+          "model": {
+            "id": "Qwen/Qwen3-4B-Instruct-2507",
+            "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "dtype": "bfloat16",
+            "quantization": "nf4",
+            "thinking": false,
+            "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+            "registry": "configs/model_registry.json"
+          },
+          "embedder": {
+            "id": "intfloat/multilingual-e5-small",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+          },
+          "decoding": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_new_tokens": 512,
+            "top_k": 20
+          },
+          "budget": {
+            "max_context_tokens": 4096,
+            "max_tool_calls": 4,
+            "timeout_seconds": 120,
+            "truncate_context": true
+          },
+          "logging": {
+            "level": "INFO"
+          },
+          "protocol": {
+            "series": "qwen3-nf4-canonical-v1",
+            "status": "development_validation",
+            "adr": "docs/adr/0007-qwen3-canonical.md"
+          },
+          "id": "B1",
+          "name": "structured_prompted_llm",
+          "parent": "B0",
+          "prompt": "q3_structured",
+          "prompt_modules": [],
+          "retrieval": {
+            "enabled": false,
+            "backend": null,
+            "top_k": 0
+          },
+          "verification": {
+            "enabled": false,
+            "max_retries": 0
+          },
+          "tools": {
+            "enabled": false
+          },
+          "adapter": {
+            "enabled": false
+          },
+          "abstain": {
+            "enabled": true
+          }
+        },
+        "effective_config_sha256": "0b760ff098a83e997a313ef67c6e02a27b4b39621cfbf49626e77d92c97766a3",
+        "resources": [
+          "shared",
+          "generator",
+          "q3_structured",
+          "format_repair"
+        ]
+      },
+      "B2": {
+        "config": {
+          "project": "wikiwisata",
+          "seed": 13,
+          "paths": {
+            "data": "data",
+            "benchmark": "data/benchmark",
+            "registry": "data/registry",
+            "indexes": "data/indexes",
+            "prompts": "prompts",
+            "schemas": "schemas",
+            "artifacts": "artifacts"
+          },
+          "model": {
+            "id": "Qwen/Qwen3-4B-Instruct-2507",
+            "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "dtype": "bfloat16",
+            "quantization": "nf4",
+            "thinking": false,
+            "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+            "registry": "configs/model_registry.json"
+          },
+          "embedder": {
+            "id": "intfloat/multilingual-e5-small",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+          },
+          "decoding": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_new_tokens": 512,
+            "top_k": 20
+          },
+          "budget": {
+            "max_context_tokens": 4096,
+            "max_tool_calls": 4,
+            "timeout_seconds": 120,
+            "truncate_context": true
+          },
+          "logging": {
+            "level": "INFO"
+          },
+          "protocol": {
+            "series": "qwen3-nf4-canonical-v1",
+            "status": "development_validation",
+            "adr": "docs/adr/0007-qwen3-canonical.md"
+          },
+          "id": "B2",
+          "name": "naive_rag",
+          "parent": "B1",
+          "prompt": "q3_structured",
+          "prompt_modules": [],
+          "retrieval": {
+            "enabled": true,
+            "backend": "dense",
+            "chunking": "fixed",
+            "top_k": 5,
+            "metadata_filter": false,
+            "use_cache": false
+          },
+          "verification": {
+            "enabled": false,
+            "max_retries": 0
+          },
+          "tools": {
+            "enabled": false
+          },
+          "adapter": {
+            "enabled": false
+          },
+          "abstain": {
+            "enabled": true
+          }
+        },
+        "effective_config_sha256": "5455308b9b2a5eb86d7cee6c9927d24c383739829486d7da00e77217a7997438",
+        "resources": [
+          "shared",
+          "generator",
+          "q3_structured",
+          "format_repair",
+          "retrieval",
+          "embedder"
+        ]
+      },
+      "B3": {
+        "config": {
+          "project": "wikiwisata",
+          "seed": 13,
+          "paths": {
+            "data": "data",
+            "benchmark": "data/benchmark",
+            "registry": "data/registry",
+            "indexes": "data/indexes",
+            "prompts": "prompts",
+            "schemas": "schemas",
+            "artifacts": "artifacts"
+          },
+          "model": {
+            "id": "Qwen/Qwen3-4B-Instruct-2507",
+            "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "dtype": "bfloat16",
+            "quantization": "nf4",
+            "thinking": false,
+            "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+            "registry": "configs/model_registry.json"
+          },
+          "embedder": {
+            "id": "intfloat/multilingual-e5-small",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+          },
+          "decoding": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_new_tokens": 512,
+            "top_k": 20
+          },
+          "budget": {
+            "max_context_tokens": 4096,
+            "max_tool_calls": 4,
+            "timeout_seconds": 120,
+            "truncate_context": true
+          },
+          "logging": {
+            "level": "INFO"
+          },
+          "protocol": {
+            "series": "qwen3-nf4-canonical-v1",
+            "status": "development_validation",
+            "adr": "docs/adr/0007-qwen3-canonical.md"
+          },
+          "id": "B3",
+          "name": "hybrid_rag",
+          "parent": "B2",
+          "prompt": "q3_structured",
+          "prompt_modules": [],
+          "retrieval": {
+            "enabled": true,
+            "backend": "hybrid_rerank",
+            "chunking": "fixed",
+            "top_k": 5,
+            "metadata_filter": true,
+            "reranker_model": "/home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+            "rerank_adaptive": true,
+            "reranker_device": "cuda",
+            "reranker_batch_size": 2,
+            "reranker_offload": true,
+            "use_cache": false
+          },
+          "verification": {
+            "enabled": false,
+            "max_retries": 0,
+            "answer_retry": false
+          },
+          "tools": {
+            "enabled": false
+          },
+          "adapter": {
+            "enabled": false
+          },
+          "abstain": {
+            "enabled": true
+          }
+        },
+        "effective_config_sha256": "f7379513f6f6aeff25a3230de80586f881c5923f569d56bcfdb5f6392bc81e5e",
+        "resources": [
+          "shared",
+          "generator",
+          "q3_structured",
+          "format_repair",
+          "retrieval",
+          "embedder",
+          "reranker"
+        ]
+      },
+      "B4": {
+        "config": {
+          "project": "wikiwisata",
+          "seed": 13,
+          "paths": {
+            "data": "data",
+            "benchmark": "data/benchmark",
+            "registry": "data/registry",
+            "indexes": "data/indexes",
+            "prompts": "prompts",
+            "schemas": "schemas",
+            "artifacts": "artifacts"
+          },
+          "model": {
+            "id": "Qwen/Qwen3-4B-Instruct-2507",
+            "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "dtype": "bfloat16",
+            "quantization": "nf4",
+            "thinking": false,
+            "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+            "registry": "configs/model_registry.json"
+          },
+          "embedder": {
+            "id": "intfloat/multilingual-e5-small",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+          },
+          "decoding": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_new_tokens": 512,
+            "top_k": 20
+          },
+          "budget": {
+            "max_context_tokens": 4096,
+            "max_tool_calls": 4,
+            "timeout_seconds": 120,
+            "truncate_context": true
+          },
+          "logging": {
+            "level": "INFO"
+          },
+          "protocol": {
+            "series": "qwen3-nf4-canonical-v1",
+            "status": "development_validation",
+            "adr": "docs/adr/0007-qwen3-canonical.md"
+          },
+          "id": "B4",
+          "name": "adaptive_rag",
+          "parent": "B3",
+          "prompt": "q3_structured",
+          "prompt_modules": [
+            "query_planner",
+            "evidence_check"
+          ],
+          "retrieval": {
+            "enabled": true,
+            "backend": "hybrid_rerank",
+            "chunking": "fixed",
+            "top_k": 5,
+            "metadata_filter": true,
+            "reranker_model": "/home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+            "rerank_adaptive": true,
+            "reranker_device": "cuda",
+            "reranker_batch_size": 2,
+            "reranker_offload": true,
+            "use_cache": false
+          },
+          "planner": {
+            "enabled": true
+          },
+          "verification": {
+            "enabled": true,
+            "max_retries": 1,
+            "max_repair": 1,
+            "answer_retry": false
+          },
+          "tools": {
+            "enabled": false
+          },
+          "adapter": {
+            "enabled": false
+          },
+          "abstain": {
+            "enabled": true
+          }
+        },
+        "effective_config_sha256": "0b0f567db81b2e33fb8f8cd7745c613da03bceb46bfd0a38114ad1ebda4e4196",
+        "resources": [
+          "shared",
+          "generator",
+          "q3_structured",
+          "format_repair",
+          "retrieval",
+          "embedder",
+          "reranker",
+          "adaptive",
+          "query_planner",
+          "evidence_check"
+        ]
+      },
+      "B5": {
+        "config": {
+          "project": "wikiwisata",
+          "seed": 13,
+          "paths": {
+            "data": "data",
+            "benchmark": "data/benchmark",
+            "registry": "data/registry",
+            "indexes": "data/indexes",
+            "prompts": "prompts",
+            "schemas": "schemas",
+            "artifacts": "artifacts"
+          },
+          "model": {
+            "id": "Qwen/Qwen3-4B-Instruct-2507",
+            "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "dtype": "bfloat16",
+            "quantization": "nf4",
+            "thinking": false,
+            "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+            "registry": "configs/model_registry.json"
+          },
+          "embedder": {
+            "id": "intfloat/multilingual-e5-small",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+          },
+          "decoding": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_new_tokens": 512,
+            "top_k": 20
+          },
+          "budget": {
+            "max_context_tokens": 4096,
+            "max_tool_calls": 4,
+            "timeout_seconds": 120,
+            "truncate_context": true
+          },
+          "logging": {
+            "level": "INFO"
+          },
+          "protocol": {
+            "series": "qwen3-nf4-canonical-v1",
+            "status": "development_validation",
+            "adr": "docs/adr/0007-qwen3-canonical.md"
+          },
+          "id": "B5",
+          "name": "b4_plus_qlora",
+          "parent": "B4",
+          "prompt": "q3_structured",
+          "prompt_modules": [
+            "query_planner",
+            "evidence_check"
+          ],
+          "retrieval": {
+            "enabled": true,
+            "backend": "hybrid_rerank",
+            "chunking": "fixed",
+            "top_k": 5,
+            "metadata_filter": true,
+            "reranker_model": "/home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+            "rerank_adaptive": true,
+            "reranker_device": "cuda",
+            "reranker_batch_size": 2,
+            "reranker_offload": true,
+            "use_cache": false
+          },
+          "planner": {
+            "enabled": true
+          },
+          "verification": {
+            "enabled": true,
+            "max_retries": 1,
+            "max_repair": 1,
+            "answer_retry": false
+          },
+          "tools": {
+            "enabled": false
+          },
+          "adapter": {
+            "enabled": true,
+            "path": "artifacts/ian/adapters/b5-qwen3-4b-v4-512"
+          },
+          "training": {
+            "data": "data/training/b5_sft_qwen3_v4_512.jsonl",
+            "epochs": 1,
+            "lr": 0.0002,
+            "max_length": 512,
+            "train_max_sequence": 512,
+            "gpu_max_memory_gib": 4,
+            "grad_accum": 32,
+            "lora_r": 4,
+            "lora_alpha": 8,
+            "lora_dropout": 0.05
+          },
+          "abstain": {
+            "enabled": true
+          }
+        },
+        "effective_config_sha256": "94e9d56fba793acf103543caaa44e999bb09d8afe4696fe351e54215c4fb8236",
+        "resources": [
+          "shared",
+          "generator",
+          "q3_structured",
+          "format_repair",
+          "retrieval",
+          "embedder",
+          "reranker",
+          "adapter",
+          "adaptive",
+          "query_planner",
+          "evidence_check"
+        ]
+      },
+      "A3": {
+        "config": {
+          "project": "wikiwisata",
+          "seed": 13,
+          "paths": {
+            "data": "data",
+            "benchmark": "data/benchmark",
+            "registry": "data/registry",
+            "indexes": "data/indexes",
+            "prompts": "prompts",
+            "schemas": "schemas",
+            "artifacts": "artifacts"
+          },
+          "model": {
+            "id": "Qwen/Qwen3-4B-Instruct-2507",
+            "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "dtype": "bfloat16",
+            "quantization": "nf4",
+            "thinking": false,
+            "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+            "registry": "configs/model_registry.json"
+          },
+          "embedder": {
+            "id": "intfloat/multilingual-e5-small",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+          },
+          "decoding": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_new_tokens": 512,
+            "top_k": 20
+          },
+          "budget": {
+            "max_context_tokens": 4096,
+            "max_tool_calls": 4,
+            "timeout_seconds": 120,
+            "truncate_context": true
+          },
+          "logging": {
+            "level": "INFO"
+          },
+          "protocol": {
+            "series": "qwen3-nf4-canonical-v1",
+            "status": "development_validation",
+            "adr": "docs/adr/0007-qwen3-canonical.md"
+          },
+          "id": "Q3-A3-NOVERIFY",
+          "name": "adaptive_rag",
+          "parent": "B3",
+          "prompt": "q3_structured",
+          "prompt_modules": [
+            "query_planner",
+            "evidence_check"
+          ],
+          "retrieval": {
+            "enabled": true,
+            "backend": "hybrid_rerank",
+            "chunking": "fixed",
+            "top_k": 5,
+            "metadata_filter": true,
+            "reranker_model": "/home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+            "rerank_adaptive": true,
+            "reranker_device": "cuda",
+            "reranker_batch_size": 2,
+            "reranker_offload": true,
+            "use_cache": false
+          },
+          "planner": {
+            "enabled": true
+          },
+          "verification": {
+            "enabled": false,
+            "max_retries": 1,
+            "max_repair": 1,
+            "answer_retry": false
+          },
+          "tools": {
+            "enabled": false
+          },
+          "adapter": {
+            "enabled": false
+          },
+          "abstain": {
+            "enabled": true
+          }
+        },
+        "effective_config_sha256": "b0b9168cd1e943f98d60d4c6dfbb754b382e7e96951835ef008aa79c28a9416e",
+        "resources": [
+          "shared",
+          "generator",
+          "q3_structured",
+          "format_repair",
+          "retrieval",
+          "embedder",
+          "reranker",
+          "adaptive",
+          "query_planner",
+          "evidence_check"
+        ]
+      },
+      "A6": {
+        "config": {
+          "project": "wikiwisata",
+          "seed": 13,
+          "paths": {
+            "data": "data",
+            "benchmark": "data/benchmark",
+            "registry": "data/registry",
+            "indexes": "data/indexes",
+            "prompts": "prompts",
+            "schemas": "schemas",
+            "artifacts": "artifacts"
+          },
+          "model": {
+            "id": "Qwen/Qwen3-4B-Instruct-2507",
+            "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "dtype": "bfloat16",
+            "quantization": "nf4",
+            "thinking": false,
+            "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+            "registry": "configs/model_registry.json"
+          },
+          "embedder": {
+            "id": "intfloat/multilingual-e5-small",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+          },
+          "decoding": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_new_tokens": 512,
+            "top_k": 20
+          },
+          "budget": {
+            "max_context_tokens": 4096,
+            "max_tool_calls": 4,
+            "timeout_seconds": 120,
+            "truncate_context": true
+          },
+          "logging": {
+            "level": "INFO"
+          },
+          "protocol": {
+            "series": "qwen3-nf4-canonical-v1",
+            "status": "development_validation",
+            "adr": "docs/adr/0007-qwen3-canonical.md"
+          },
+          "id": "Q3-A6-FIXED-NORETRY",
+          "name": "adaptive_rag",
+          "parent": "B3",
+          "prompt": "q3_structured",
+          "prompt_modules": [
+            "query_planner",
+            "evidence_check"
+          ],
+          "retrieval": {
+            "enabled": true,
+            "backend": "hybrid_rerank",
+            "chunking": "fixed",
+            "top_k": 5,
+            "metadata_filter": true,
+            "reranker_model": "/home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+            "rerank_adaptive": true,
+            "reranker_device": "cuda",
+            "reranker_batch_size": 2,
+            "reranker_offload": true,
+            "use_cache": false
+          },
+          "planner": {
+            "enabled": false
+          },
+          "verification": {
+            "enabled": true,
+            "max_retries": 0,
+            "max_repair": 1,
+            "answer_retry": false
+          },
+          "tools": {
+            "enabled": false
+          },
+          "adapter": {
+            "enabled": false
+          },
+          "abstain": {
+            "enabled": true
+          }
+        },
+        "effective_config_sha256": "c218e5af0b8bb242c98e38bbe2247534c50f82a294e810dc4a0ed64232c590de",
+        "resources": [
+          "shared",
+          "generator",
+          "q3_structured",
+          "format_repair",
+          "retrieval",
+          "embedder",
+          "reranker",
+          "adaptive",
+          "query_planner",
+          "evidence_check"
+        ]
+      },
+      "A7": {
+        "config": {
+          "project": "wikiwisata",
+          "seed": 13,
+          "paths": {
+            "data": "data",
+            "benchmark": "data/benchmark",
+            "registry": "data/registry",
+            "indexes": "data/indexes",
+            "prompts": "prompts",
+            "schemas": "schemas",
+            "artifacts": "artifacts"
+          },
+          "model": {
+            "id": "Qwen/Qwen3-4B-Instruct-2507",
+            "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "dtype": "bfloat16",
+            "quantization": "nf4",
+            "thinking": false,
+            "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+            "registry": "configs/model_registry.json"
+          },
+          "embedder": {
+            "id": "intfloat/multilingual-e5-small",
+            "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+          },
+          "decoding": {
+            "temperature": 0.2,
+            "top_p": 0.95,
+            "max_new_tokens": 512,
+            "top_k": 20
+          },
+          "budget": {
+            "max_context_tokens": 2048,
+            "max_tool_calls": 4,
+            "timeout_seconds": 120,
+            "truncate_context": true
+          },
+          "logging": {
+            "level": "INFO"
+          },
+          "protocol": {
+            "series": "qwen3-nf4-canonical-v1",
+            "status": "development_validation",
+            "adr": "docs/adr/0007-qwen3-canonical.md"
+          },
+          "id": "Q3-A7-2K",
+          "name": "adaptive_rag",
+          "parent": "B3",
+          "prompt": "q3_structured",
+          "prompt_modules": [
+            "query_planner",
+            "evidence_check"
+          ],
+          "retrieval": {
+            "enabled": true,
+            "backend": "hybrid_rerank",
+            "chunking": "fixed",
+            "top_k": 5,
+            "metadata_filter": true,
+            "reranker_model": "/home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+            "rerank_adaptive": true,
+            "reranker_device": "cuda",
+            "reranker_batch_size": 2,
+            "reranker_offload": true,
+            "use_cache": false
+          },
+          "planner": {
+            "enabled": true
+          },
+          "verification": {
+            "enabled": true,
+            "max_retries": 1,
+            "max_repair": 1,
+            "answer_retry": false
+          },
+          "tools": {
+            "enabled": false
+          },
+          "adapter": {
+            "enabled": false
+          },
+          "abstain": {
+            "enabled": true
+          }
+        },
+        "effective_config_sha256": "2bac713fb969719bda55c080bb3d292325a9d3395c0f8210885ef377221df878",
+        "resources": [
+          "shared",
+          "generator",
+          "q3_structured",
+          "format_repair",
+          "retrieval",
+          "embedder",
+          "reranker",
+          "adaptive",
+          "query_planner",
+          "evidence_check"
+        ]
+      }
+    },
+    "resources": {
+      "shared": {
+        "root": ".",
+        "sha256": {
+          "uv.lock": "967a3360005655ecbe14bd8c8d157b94fcf796747debab208c0dec5c9211d3e2",
+          "configs/model_registry.json": "5c1429e942732a27e159a52a7cd85bb05b427918ac0b4b55f7f2d22033c6f32a",
+          "schemas/answer.schema.json": "611cb08d0f62704b3db37a93ffb81164d5dd8b558ce3771fc9e676c4522e59ce",
+          "schemas/manifest.schema.json": "03db5f23fdc7a9ea841ea875a9b28edcdfcf14a808af5dd8b4f17799ac2e09dd",
+          "data/benchmark/split.json": "e3a1e0c1df4f0c4564a75d3f6684053d529385b103ee06d279fd5f79689defc0",
+          "data/benchmark/questions_dev.jsonl": "ea483caeec62ac36b1ffd406a3fcc44634e668049dc9b8267fe823ab51123cb3",
+          "data/benchmark/qrels_dev.jsonl": "5d56d12e5675dd10d77adb47d1557a3ca034d83f0781c00d36d65491ec8608eb",
+          "src/wikiwisata/evaluation/answer_metrics.py": "496c7f5cc0e5ee09117ce6044ecce325f6a0d379effe703cc21bb03b6c331090",
+          "src/wikiwisata/evaluation/decision_provenance.py": "dea553e74850119df7612dfe46f7e177215e0cb2530be00507611d26e71d989c",
+          "src/wikiwisata/experiments/config.py": "9ecf319164f47a667955bc9e3974a751819dac808f4f8a899e75226907d13cc8",
+          "src/wikiwisata/experiments/generate.py": "39654f73762035ad0dd62956cae61b829464e040bf586235e99c04de9f67d7ad",
+          "src/wikiwisata/experiments/model_registry.py": "d308de14a588cc6354b019f86055f3069fd3f0a3b7d1ead6a8c9f93e2134dce7",
+          "src/wikiwisata/experiments/parse.py": "54a3de92fda53e856ddbd58a0b74dc9a6671d4fd6d3c631fc603fa164957f66e",
+          "src/wikiwisata/experiments/schema.py": "b6c64e4da76daec5ad921d683c3b14ae5b3c6dca3ee5dc039ab1fbc76a08c34c",
+          "src/wikiwisata/experiments/pipeline.py": "f9646a23f45d550776e6e7342ab912a88620ca9ccabb31fa609a8451737c4a09",
+          "src/wikiwisata/experiments/prompt_manager.py": "81ca43d0948a613aad1fbdd37ab1280b73cd50475d899edaf6d34b7daa8470c2",
+          "src/wikiwisata/experiments/harness.py": "0528fcdf98d2a205052d8f616f464495162790746d097fe249f153b46d03f473",
+          "src/wikiwisata/experiments/manifest.py": "3086b617099c379fe63c36fea66dacc7e4e355131f76933e86436d2f39064463",
+          "src/wikiwisata/experiments/retrieval.py": "4cd87ec2cf6eedfab5950aa129e4a0c12a2626902d8a2156d424ca5670a0d09c"
+        }
+      },
+      "generator": {
+        "root": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+        "sha256": {
+          "config.json": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+          "generation_config.json": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48",
+          "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+          "model-00001-of-00003.safetensors": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6",
+          "model-00002-of-00003.safetensors": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1",
+          "model-00003-of-00003.safetensors": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d",
+          "model.safetensors.index.json": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c",
+          "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+          "tokenizer_config.json": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3",
+          "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        }
+      },
+      "retrieval": {
+        "root": ".",
+        "sha256": {
+          "configs/pipeline.yaml": "6182fa1b5ad8d5bffdf5822d612ceac51a08a067ff22839e248ebfdba87a434f",
+          "data/source_register.jsonl": "be81d46d898265776003cbc052df836166ef21562c403a61932422d0bc5d4ffc",
+          "data/articles.jsonl": "044d3ec222ac1c16ca3aa4f496d6840402b50d1ae8aafffd22f0473f52cb821e",
+          "data/indexes/index_manifest.json": "4a844d207ae30ffa2547ddeed1d9d80a0751f423b4bc95fb0b732e257d356b03",
+          "data/indexes/fixed_index.json": "cb3063a7e9fcfb48e579b1ac50254efc1a33a3724895c496701a415588f33b04",
+          "data/indexes/fixed_chunks.jsonl": "466e6cd915c5df95549cc5be8488ceb5096f4bfa7392dce17928952a38869635",
+          "data/indexes/fixed_dense.npy": "2c7c962db42f2728b9a722f7aa2273d2d40470c1876fe27943e66a359cecf063",
+          "src/wikiwisata/retrieval/__init__.py": "55831fe0360b2a9a5ae84dc50608618f982bb0f132d630f8e1c06f5e24d9c558",
+          "src/wikiwisata/retrieval/base.py": "9db7985f23a4b79ddba5916860d8a1efa35c8784e202c30dd033025539cbc2d3",
+          "src/wikiwisata/retrieval/retriever.py": "fa675105a8a826a8c1148a780970ee258f7e4c0cdab05370f269b3dce11bcea9"
+        }
+      },
+      "embedder": {
+        "root": "/home/archian/.cache/huggingface/hub/models--intfloat--multilingual-e5-small/snapshots/614241f622f53c4eeff9890bdc4f31cfecc418b3",
+        "sha256": {
+          "config.json": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959",
+          "model.safetensors": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+          "modules.json": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04",
+          "sentence_bert_config.json": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529",
+          "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+          "special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+          "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+          "tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+          "1_Pooling/config.json": "987f7a67a38fa564c849bb5d277c52ab9088a84368fc0be31a354125aebb12a0"
+        }
+      },
+      "reranker": {
+        "root": "/home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+        "sha256": {
+          "config.json": "13dcd6c31d9fec9d1d8e158702072f62d7fa7d312a64b9fe057bec9a08cfe41a",
+          "model.safetensors": "d9e3e081faff1eefb84019509b2f5558fd74c1a05a2c7db22f74174fcedb5286",
+          "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+          "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+          "tokenizer.json": "69564b696052886ed0ac63fa393e928384e0f8caada38c1f4864a9bfbf379c15",
+          "tokenizer_config.json": "7e4c1cc848840aeccdd763458c18dd525eb0f795c992e00ebe9c28554e7db2d4"
+        }
+      },
+      "adapter": {
+        "root": ".",
+        "sha256": {
+          "artifacts/ian/adapters/b5-qwen3-4b-v4-512/adapter_model.safetensors": "277afa592e52b844e3ad32d2a7c2ed79d9041f2800dde8cd1e014bd845517224",
+          "artifacts/ian/adapters/b5-qwen3-4b-v4-512/adapter_config.json": "13c3a2859b6476ac1a65e69ebbb5c67fa90d27de8c6fb9a99c77ac4e1c445740",
+          "artifacts/ian/adapters/b5-qwen3-4b-v4-512/adapter_manifest.json": "f56ae91c223eb0af6bc5b7cb24582139db368f1ee5ddeccd49fa6a5f2c81a465",
+          "data/training/b5_sft_qwen3_v4_512.jsonl": "e8c040da4b7de044a4fe9ff58f19442398e00fa439aa0559f4cb222c0bd58515"
+        }
+      },
+      "adaptive": {
+        "root": ".",
+        "sha256": {
+          "src/wikiwisata/experiments/adaptive.py": "f2bbcd1d3dc5a72fdb51d5642bd9e5c9cf5976ac441411b76c44681d10956199",
+          "src/wikiwisata/experiments/destination_guard.py": "04e763dcfde70d654bc9255f882e2b63defb43368f2cf76a517aee71ff276d37",
+          "src/wikiwisata/experiments/stages/planner.py": "79a010df2e14f8eba0cc292e7ecd673bea2e4f3b6547916468a6ec5279356308"
+        }
+      },
+      "q3_plain": {
+        "root": ".",
+        "sha256": {
+          "prompts/system/q3_plain_v1.0.txt": "92e2d4aa9fe9e610d64e9275ba3d09f6f9b18906b2eee8c7e70974bbde8e1fc8"
+        },
+        "prompt_entry": {
+          "id": "q3_plain",
+          "version": "1.0.0",
+          "file": "system/q3_plain_v1.0.txt",
+          "created_at": "2026-12-13",
+          "author": "ian",
+          "change_note": "canonical Qwen3 dev compact schema candidate under ADR 0007",
+          "few_shot": null,
+          "sha256": "92e2d4aa9fe9e610d64e9275ba3d09f6f9b18906b2eee8c7e70974bbde8e1fc8"
+        }
+      },
+      "q3_structured": {
+        "root": ".",
+        "sha256": {
+          "prompts/system/q3_structured_v1.0.txt": "f7c0a3f6ed4a7b849668983f414ecb5152df2fba28a4c100d4eb66b1ba2f7cb2",
+          "prompts/few_shot/b1_examples.jsonl": "0d3d7829a1dd19c819a0dd9292d749add56d4c3ff7da4b313bef263cddb7f1f5"
+        },
+        "prompt_entry": {
+          "id": "q3_structured",
+          "version": "1.0.0",
+          "file": "system/q3_structured_v1.0.txt",
+          "created_at": "2026-12-13",
+          "author": "ian",
+          "change_note": "canonical Qwen3 dev compact schema candidate under ADR 0007",
+          "few_shot": "few_shot/b1_examples.jsonl",
+          "sha256": "f7c0a3f6ed4a7b849668983f414ecb5152df2fba28a4c100d4eb66b1ba2f7cb2"
+        }
+      },
+      "format_repair": {
+        "root": ".",
+        "sha256": {
+          "prompts/modules/format_repair_v1.0.txt": "78fa4a603e534b8a971845b205c8e8c63818bbdbadb40b0e6db9bdb48398afee"
+        },
+        "prompt_entry": {
+          "id": "format_repair",
+          "version": "1.0.0",
+          "file": "modules/format_repair_v1.0.txt",
+          "created_at": "2026-11-22",
+          "author": "ian",
+          "change_note": "perbaikan format satu kali",
+          "few_shot": null,
+          "sha256": "78fa4a603e534b8a971845b205c8e8c63818bbdbadb40b0e6db9bdb48398afee"
+        }
+      },
+      "query_planner": {
+        "root": ".",
+        "sha256": {
+          "prompts/modules/query_planner_v1.0.txt": "37bb5cf9e8ca0a6e68c3ce81dbd4edaa5dd662b8f782f92298ef42d93bd9f14e"
+        },
+        "prompt_entry": {
+          "id": "query_planner",
+          "version": "1.0.0",
+          "file": "modules/query_planner_v1.0.txt",
+          "created_at": "2026-11-21",
+          "author": "ian",
+          "change_note": "versi awal",
+          "few_shot": null,
+          "sha256": "37bb5cf9e8ca0a6e68c3ce81dbd4edaa5dd662b8f782f92298ef42d93bd9f14e"
+        }
+      },
+      "evidence_check": {
+        "root": ".",
+        "sha256": {
+          "prompts/modules/evidence_check_v1.0.txt": "4acefb7d2f080fb3a4d0a8ef8de1fb37fc0c6cd2bd882ba58b49d7e241f6d670"
+        },
+        "prompt_entry": {
+          "id": "evidence_check",
+          "version": "1.0.0",
+          "file": "modules/evidence_check_v1.0.txt",
+          "created_at": "2026-11-21",
+          "author": "ian",
+          "change_note": "versi awal",
+          "few_shot": null,
+          "sha256": "4acefb7d2f080fb3a4d0a8ef8de1fb37fc0c6cd2bd882ba58b49d7e241f6d670"
+        }
+      }
+    },
+    "package_versions": {
+      "torch": "2.15.0",
+      "transformers": "5.24.0",
+      "peft": "0.22.0",
+      "trl": "1.18.2",
+      "datasets": "5.2.0",
+      "accelerate": "1.16.0",
+      "bitsandbytes": "0.50.2",
+      "sentence-transformers": "6.3.0",
+      "rank-bm25": "0.2.2",
+      "jsonschema": "4.26.0",
+      "pyyaml": "6.0.4"
+    },
+    "canonical_model": {
+      "id": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "dtype": "bfloat16",
+      "quantization": "nf4",
+      "thinking": false,
+      "local_path": "/home/archian/models/Qwen3-4B-Instruct-2507-Transformers",
+      "registry": "configs/model_registry.json"
+    },
+    "decoding": {
+      "temperature": 0.2,
+      "top_p": 0.95,
+      "max_new_tokens": 512,
+      "top_k": 20
+    },
+    "tokenizer": {
+      "chat_template_sha256": "64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326",
+      "chat_template_probe_sha256": "76478209fb5dd7286138e6faef0ab1e3baee01bdab1f8c588d7a8420e32e7faf",
+      "eos_token_id": 151645,
+      "pad_token_id": 151643
+    },
+    "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "index_hash": "f8746ab771d295976e3406d0fe3d4146e1c90457d6e6a8442d1425415e93956d",
+    "corpus_hash_recorded_by_index": "044d3ec222ac1c16ca3aa4f496d6840402b50d1ae8aafffd22f0473f52cb821e",
+    "evidence_sha256": {
+      "artifacts/ian/eval/verifier_optimization_20261217/final_plan.candidate.v2.json": "53b92f3c7bc9fe8d680be5ef01cbc759fbcab8df2cd0492299777623617da1c0",
+      "artifacts/ian/eval/verifier_optimization_20261217/verification.json": "4e316bbd5e549265c41db93b544903a5ff00ec9770ccd1c453fc6f823df1d16a"
+    }
+  },
+  "verifier": {
+    "status": "FROZEN",
+    "arms": [
+      "B4",
+      "B5",
+      "A6",
+      "A7"
+    ],
+    "settings": {
+      "claim_prompt": "claim_verifier_strict",
+      "short_evidence_ids": true,
+      "claim_max_repair": 1
+    },
+    "contract": "EOS, one complete JSON payload, exact claim and evidence IDs, one bounded repair, fail closed",
+    "resources": {
+      "root": ".",
+      "sha256": {
+        "src/wikiwisata/experiments/stages/verifier.py": "fbb8e317b9f395b6040675ff33ef19787f8ab5446258ee255a78bdb06a4a05fd",
+        "src/wikiwisata/experiments/adaptive.py": "f2bbcd1d3dc5a72fdb51d5642bd9e5c9cf5976ac441411b76c44681d10956199",
+        "prompts/modules/claim_verifier_v2.0.txt": "437db2b4a821723340f7da1cb49281cae316698216364280912fb99b0f2b818b"
+      },
+      "prompt_entry": {
+        "id": "claim_verifier_strict",
+        "version": "2.0.0",
+        "file": "modules/claim_verifier_v2.0.txt",
+        "created_at": "2026-12-16",
+        "author": "OpenBot",
+        "change_note": "satu JSON lengkap; dukungan parsial eksplisit dan bukti harus merujuk passage yang tersedia",
+        "few_shot": null,
+        "sha256": "437db2b4a821723340f7da1cb49281cae316698216364280912fb99b0f2b818b"
+      }
+    },
+    "residual_dev_failures": {
+      "B4": [
+        "q085",
+        "q108"
+      ],
+      "B5": [
+        "q056"
+      ]
+    },
+    "evidence_sha256": {
+      "artifacts/ian/eval/staged_freeze_20261217/citation_audit.json": "463d01757871227a5ef3888be95ece8fed53e206ccb9f84950c2aa92ba382f24",
+      "artifacts/ian/eval/verifier_optimization_20261217/verification.json": "4e316bbd5e549265c41db93b544903a5ff00ec9770ccd1c453fc6f823df1d16a"
+    }
+  },
+  "status_exclusions": {
+    "B6/A5": {
+      "parent": "BLOCKED_HUMAN",
+      "currency_fixture": "BLOCKED_TECH"
+    },
+    "test_execution": "BLOCKED_PROTOCOL",
+    "independent_human_assessment": "BLOCKED_HUMAN"
+  }
+}

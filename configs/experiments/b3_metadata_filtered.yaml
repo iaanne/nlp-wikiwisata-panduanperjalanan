@@ -2,7 +2,7 @@ id: B3
 name: hybrid_rag
 extends: ../base.yaml
 parent: B2
-prompt: b1_structured_abstain
+prompt: q3_structured
 prompt_modules: []
 retrieval:
   enabled: true
@@ -10,9 +10,15 @@ retrieval:
   chunking: fixed
   top_k: 5
   metadata_filter: true
+  reranker_model: /home/archian/.cache/huggingface/hub/models--BAAI--bge-reranker-v2-m3/snapshots/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+  rerank_adaptive: true
+  reranker_device: cuda
+  reranker_batch_size: 2
+  reranker_offload: true
 verification:
   enabled: false
   max_retries: 0
+  answer_retry: false
 tools:
   enabled: false
 adapter:

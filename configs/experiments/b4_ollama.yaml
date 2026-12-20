@@ -1,8 +1,8 @@
 id: B4
 name: adaptive_rag_ollama
-extends: b4_planner_verifier.yaml
+extends: ../historical/b4_planner_verifier.yaml
 model:
-  id: qwen2.5:7b-instruct-q4_K_M
+  id: qwen3:4b
   backend: ollama
   ollama_format: json
 decoding:

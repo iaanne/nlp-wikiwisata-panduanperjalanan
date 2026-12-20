@@ -1,0 +1,10 @@
+id: B5V4-4B
+name: b5_v4_4b_control_unadapted
+extends: b4_combined.yaml
+model:
+  id: /home/archian/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+  backend: llama_cpp
+  ollama_format: json
+  num_ctx: 4096
+retrieval:
+  chunking: combined

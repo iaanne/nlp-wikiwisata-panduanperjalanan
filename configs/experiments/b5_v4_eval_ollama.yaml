@@ -1,0 +1,15 @@
+id: B5V4C
+name: b5_v4_combined_ollama_eval
+extends: b5_v4_combined.yaml
+model:
+  id: qwen2.5:1.5b-instruct-q4_K_M
+  backend: ollama
+  ollama_format: json
+decoding:
+  max_new_tokens: 512
+budget:
+  max_context_tokens: 2048
+  num_ctx: 4096
+  timeout_seconds: 300
+retrieval:
+  reranker_device: cpu

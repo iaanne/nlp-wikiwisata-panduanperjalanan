@@ -145,3 +145,33 @@ def test_unknown_tool():
     result = tools.call_tool("tidak_ada", {})
     assert result["ok"] is False
     assert result["error"] == "unknown_tool"
+
+
+@pytest.mark.parametrize("amount", [float("nan"), float("inf"), float("-inf"), 10**400])
+def test_rejects_non_finite_numeric_input_before_execution(monkeypatch, amount):
+    def forbidden(arguments):
+        pytest.fail("Argumen invalid tidak boleh mencapai implementasi tool")
+    monkeypatch.setitem(tools.TOOL_FUNCTIONS, "convert_currency", forbidden)
+    result = tools.call_tool("convert_currency", {"amount": amount, "from_currency": "USD",
+                                                 "to_currency": "IDR", "date": "2026-12-01"})
+    assert result["ok"] is False and result["error"] == "invalid_args"
+
+
+@pytest.mark.parametrize("bad_date", ["2026-02-30", "20261201", "2026-W01-1"])
+def test_rejects_impossible_date_before_tool_execution(monkeypatch, bad_date):
+    def forbidden(arguments):
+        pytest.fail("Tanggal invalid tidak boleh mencapai implementasi tool")
+    monkeypatch.setitem(tools.TOOL_FUNCTIONS, "convert_currency", forbidden)
+    result = tools.call_tool("convert_currency", {"amount": 10, "from_currency": "USD",
+                                                 "to_currency": "IDR", "date": bad_date})
+    assert result["ok"] is False and result["error"] == "invalid_args"
+
+
+def test_search_category_alias_preserves_original_args_and_result_scope(listing_fixture):
+    config = {"tools": {"search_category_policy": "canonical"}}
+    args = {"city": "Yogyakarta", "category": "accommodation"}
+    outcome = tools.call_tool("search_places", args, config)
+    assert args["category"] == "accommodation"
+    assert outcome["effective_arguments"] == {"city": "Yogyakarta", "category": "sleep"}
+    assert outcome["ok"] and outcome["result"] == {"count": 0, "places": []}
+    assert tools.call_tool("search_places", {**args, "category": "any"}, config)["error"] == "invalid_args"

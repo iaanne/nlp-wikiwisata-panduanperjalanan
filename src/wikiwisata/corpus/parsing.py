@@ -2,7 +2,6 @@ import html
 import re
 from typing import Any
 
-
 LISTING_TEMPLATES = {
     "listing",
     "listing2",
@@ -82,8 +81,8 @@ def _templates(wikitext: str):
 
 
 def clean_wikitext(value: str) -> str:
-    value = re.sub(r"<ref\b[^>]*>.*?</ref\s*>", " ", value, flags=re.I | re.S)
-    value = re.sub(r"<ref\b[^>]*/\s*>", " ", value, flags=re.I)
+    value = re.sub(r"<ref\b[^>]*>.*?</ref\s*>", " ", value, flags=re.IGNORECASE | re.DOTALL)
+    value = re.sub(r"<ref\b[^>]*/\s*>", " ", value, flags=re.IGNORECASE)
     value = re.sub(r"\{\{[^{}]*\}\}", " ", value)
     value = re.sub(r"\[\[([^|\]]+)\|([^\]]+)\]\]", r"\2", value)
     value = re.sub(r"\[\[([^\]]+)\]\]", r"\1", value)
@@ -178,17 +177,28 @@ def _templates_with_positions(wikitext: str):
         index += 1
 
 
-def split_sections(wikitext: str) -> list[tuple[str, str]]:
+def section_tree(wikitext: str) -> list[tuple[str, str, list[str]]]:
+    """Return section title, original body and ancestry from Wikitext heading levels."""
     matches = list(re.finditer(r"(?m)^(={2,6})\s*(.*?)\s*\1\s*$", wikitext))
     if not matches:
-        return [("Introduction", wikitext)]
-    sections: list[tuple[str, str]] = []
+        return [("Introduction", wikitext, ["Introduction"])]
+    sections: list[tuple[str, str, list[str]]] = []
     if matches[0].start() > 0:
-        sections.append(("Introduction", wikitext[: matches[0].start()]))
+        sections.append(("Introduction", wikitext[:matches[0].start()], ["Introduction"]))
+    ancestors: list[tuple[int, str]] = []
     for index, match in enumerate(matches):
         end = matches[index + 1].start() if index + 1 < len(matches) else len(wikitext)
-        sections.append((clean_wikitext(match.group(2)), wikitext[match.end() : end]))
+        level = len(match.group(1))
+        title = clean_wikitext(match.group(2))
+        while ancestors and ancestors[-1][0] >= level:
+            ancestors.pop()
+        ancestors.append((level, title))
+        sections.append((title, wikitext[match.end():end], [name for _, name in ancestors]))
     return sections
+
+
+def split_sections(wikitext: str) -> list[tuple[str, str]]:
+    return [(title, body) for title, body, _ in section_tree(wikitext)]
 
 
 def parse_article(snapshot: dict[str, Any]) -> dict[str, Any]:

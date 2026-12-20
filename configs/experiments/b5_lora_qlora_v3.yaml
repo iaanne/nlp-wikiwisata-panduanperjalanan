@@ -1,0 +1,37 @@
+id: B5
+name: b4_plus_qlora_v3
+extends: ../historical/base_qwen25.yaml
+parent: B4
+prompt: b4_answer
+prompt_modules:
+- query_planner
+- evidence_check
+- claim_verifier
+retrieval:
+  enabled: true
+  backend: hybrid_rerank
+  chunking: fixed
+  top_k: 5
+  metadata_filter: true
+planner:
+  enabled: true
+verification:
+  enabled: true
+  max_retries: 1
+  max_repair: 1
+tools:
+  enabled: false
+adapter:
+  enabled: true
+  path: artifacts/ian/adapters/b5-v3
+training:
+  data: data/training/b5_sft_v3.jsonl
+  epochs: 1
+  lr: 0.0002
+  max_length: 1536
+  grad_accum: 8
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+abstain:
+  enabled: true

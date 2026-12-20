@@ -1,0 +1,6 @@
+decoding:
+  max_new_tokens: 192
+extends: b5_qwen3_4b_qlora_v4_512.yaml
+id: B5-Q3-NF4-PAIRED
+retrieval:
+  reranker_device: cpu

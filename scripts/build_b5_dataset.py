@@ -163,7 +163,7 @@ def main() -> int:
         ],
     )
     parser.add_argument("--template", default="b4_answer")
-    parser.add_argument("--model", default="qwen2.5:7b-instruct-q4_K_M")
+    parser.add_argument("--model", default="qwen3:4b")
     parser.add_argument("--url", default="http://127.0.0.1:11434/api/generate")
     parser.add_argument("--per-article", type=int, default=2)
     parser.add_argument("--max-articles", type=int, default=200)

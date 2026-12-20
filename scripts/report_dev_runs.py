@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from wikiwisata.evaluation import stats_tests  # noqa: E402
+from wikiwisata.evaluation import stats_tests
 
 COUNT_FIELDS = (
     "items",
@@ -24,10 +24,12 @@ COUNT_FIELDS = (
     "unanswerable",
     "answered",
     "abstain",
-    "correct_answer",
+    "answerable_answered",
     "correct_abstain",
     "false_refusal",
     "false_answer",
+    "parse_failures",
+    "invalid_verdict",
 )
 RATE_FIELDS = (
     "evidence_recall",
@@ -66,10 +68,15 @@ ALLOWED_METRICS = {
 def load_runs(runs_dir: Path) -> dict[str, dict]:
     runs: dict[str, dict] = {}
     for path in sorted(runs_dir.glob("*-dev-*")):
-        metrics_path = path / "answer_metrics.json"
+        metrics_path = path / "answer_metrics.v2.json"
+        if not metrics_path.exists():
+            metrics_path = path / "answer_metrics.json"
         if not metrics_path.exists():
             continue
         data = json.loads(metrics_path.read_text(encoding="utf-8"))
+        for values in [data["overall"], *data["per_slice"].values()]:
+            if "answerable_answered" not in values:
+                values["answerable_answered"] = values.get("correct_answer")
         runs[str(data["config_id"])] = data
     return dict(sorted(runs.items()))
 
@@ -79,7 +86,7 @@ def write_metrics_csv(runs: dict[str, dict], path: Path) -> None:
     for config_id, data in runs.items():
         for slice_name, values in {"all": data["overall"], **data["per_slice"]}.items():
             rows.append(
-                {"config": config_id, "run": data["run"], "slice": slice_name, **values}
+                {"config": config_id, "run": data["run"], "slice": slice_name, **{key: values.get(key) for key in (*COUNT_FIELDS, *RATE_FIELDS)}}
             )
     fields = ["config", "run", "slice", *COUNT_FIELDS, *RATE_FIELDS]
     with path.open("w", newline="", encoding="utf-8") as file:
@@ -132,7 +139,7 @@ def write_slice_table(runs: dict[str, dict], path: Path) -> None:
             lines.append(
                 "| {config} | {answered}/{answerable} | {fa} | {fr} | {ca} | {ev} | {cp} | {cr} | {cs} |".format(
                     config=config_id,
-                    answered=values["correct_answer"],
+                    answered=values["answerable_answered"],
                     answerable=values["answerable"],
                     fa=values["false_answer"],
                     fr=values["false_refusal"],
@@ -242,7 +249,7 @@ def write_error_report(
     for config_id, data in runs.items():
         overall = data["overall"]
         lines.append(
-            f"- **{config_id}**: dijawab {overall['correct_answer']}/"
+            f"- **{config_id}**: dijawab {overall['answerable_answered']}/"
             f"{overall['answerable']} soal berjawab, menolak "
             f"{overall['false_refusal']} soal berjawab, menjawab "
             f"{overall['false_answer']}/{overall['unanswerable']} soal tanpa bukti, "

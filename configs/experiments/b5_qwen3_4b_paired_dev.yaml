@@ -1,0 +1,4 @@
+id: B5-Q3-NF4-DEV
+extends: b5_qwen3_4b_paired_pilot.yaml
+retrieval:
+  chunking: fixed

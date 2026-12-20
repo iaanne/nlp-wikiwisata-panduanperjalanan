@@ -1,5 +1,7 @@
 # ADR 0004: Retry jawaban adaptif di B4
 
+**Catatan audit 13 Desember 2026:** angka/keputusan di bawah adalah catatan historis, bukan validasi correctness faktual atau controlled A6. Key config absen dan selection flag retry pada beberapa run seed 13 bertentangan; biaya retry dibuang tidak tercatat. Istilah “jawaban benar” dan “efek kausal” belum didukung penilaian isi/kontrol lengkap. Lihat `../../artifacts/ian/eval/critical_path_20261213.md` untuk bukti dan review Sol. Tidak mengubah hasil historis.
+
 Status: accepted
 Tanggal: 2026-12-07
 Pemilik: Ian

@@ -1,0 +1,4 @@
+extends: ../experiments/b6_agentic_tool.yaml
+id: Q3-B6-B4-DEV
+parent: B4
+parent_policy: provisional_b4_for_local_tool_verification

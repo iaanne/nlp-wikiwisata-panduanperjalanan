@@ -27,9 +27,6 @@ def render_ui_html(default_config: str = "B4") -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Wikiwisata — Asisten Rencana Perjalanan</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {{
       --nav-bg: #A2B575;
@@ -57,7 +54,7 @@ def render_ui_html(default_config: str = "B4") -> str:
       margin: 0;
       padding: 0;
       height: 100%;
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background-color: var(--canvas-bg);
       color: var(--text-dark);
       -webkit-font-smoothing: antialiased;
@@ -527,7 +524,7 @@ def render_ui_html(default_config: str = "B4") -> str:
           <path d="M24 10C19.5 10 16 13.6 16 18.1C16 23.6 24 30.5 24 30.5C24 30.5 32 23.6 32 18.1C32 13.6 28.5 10 24 10Z" stroke="#53623C" stroke-width="1.6" stroke-linejoin="round"/>
           <path d="M24 13.5C21.5 15.8 21.5 20.5 24 23C26.5 20.5 26.5 15.8 24 13.5Z" stroke="#53623C" stroke-width="1.3"/>
           <circle cx="24" cy="18" r="5" stroke="#53623C" stroke-width="1.2"/>
-          <text x="24" y="38" text-anchor="middle" fill="#4D5B37" font-size="5.3" font-weight="600" font-family="Inter, sans-serif">Wikiwisata</text>
+          <text x="24" y="38" text-anchor="middle" fill="#4D5B37" font-size="5.3" font-weight="600" font-family="system-ui, sans-serif">Wikiwisata</text>
         </svg>
       </div>
       <span class="brand-name">Wikiwisata</span>
@@ -639,6 +636,8 @@ def render_ui_html(default_config: str = "B4") -> str:
     const customDateInput = document.getElementById("travel_date");
     const configSelect = document.getElementById("config_id");
     const clearChatBtn = document.getElementById("clear-chat-btn");
+    const chipButtons = document.querySelectorAll(".chip-btn");
+    let requestPending = false;
 
     function escapeHtml(str) {{
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({{
@@ -698,7 +697,7 @@ def render_ui_html(default_config: str = "B4") -> str:
       return row;
     }}
 
-    function appendAssistantResponse(data) {{
+    function appendAssistantResponse(data, {{configId, travelDate}}) {{
       const verdict = data.verdict || "abstain";
       const meta = data.meta || {{}};
       const citations = Array.isArray(data.citations) ? data.citations : [];
@@ -750,7 +749,7 @@ def render_ui_html(default_config: str = "B4") -> str:
 
       const traceHtml = `
         <div class="trace-footer">
-          ${{escapeHtml(meta.config_id || configSelect.value)}} · tanggal jalan ${{escapeHtml(getTravelDate())}} · ${{escapeHtml(meta.latency_ms ?? "-")}} ms · trace ${{escapeHtml(meta.request_id || "-")}}
+          ${{escapeHtml(meta.config_id || configId)}} · tanggal jalan ${{escapeHtml(travelDate)}} · ${{escapeHtml(meta.latency_ms ?? "-")}} ms · trace ${{escapeHtml(meta.request_id || "-")}}
         </div>
       `;
 
@@ -771,8 +770,12 @@ def render_ui_html(default_config: str = "B4") -> str:
 
     async function sendQuestion(questionText) {{
       const trimmed = questionText.trim();
-      if (!trimmed) return;
+      if (!trimmed || requestPending) return;
 
+      const requestContext = {{configId: configSelect.value, travelDate: getTravelDate()}};
+      requestPending = true;
+      clearChatBtn.disabled = true;
+      chipButtons.forEach((btn) => {{ btn.disabled = true; }});
       appendUserBubble(trimmed);
       questionInput.value = "";
       submitBtn.disabled = true;
@@ -784,14 +787,15 @@ def render_ui_html(default_config: str = "B4") -> str:
           headers: {{ "Content-Type": "application/json" }},
           body: JSON.stringify({{
             question: trimmed,
-            travel_date: getTravelDate(),
-            config_id: configSelect.value,
+            travel_date: requestContext.travelDate,
+            config_id: requestContext.configId,
             source: "ui"
           }})
         }});
+        if (!res.ok) throw new Error(`HTTP ${{res.status}}`);
         const data = await res.json();
         typingRow.remove();
-        appendAssistantResponse(data);
+        appendAssistantResponse(data, requestContext);
       }} catch (err) {{
         typingRow.remove();
         appendAssistantResponse({{
@@ -800,9 +804,12 @@ def render_ui_html(default_config: str = "B4") -> str:
           abstain_reason: String(err),
           citations: [],
           claims: [],
-          meta: {{ config_id: configSelect.value }}
-        }});
+          meta: {{ config_id: requestContext.configId }}
+        }}, requestContext);
       }} finally {{
+        requestPending = false;
+        clearChatBtn.disabled = false;
+        chipButtons.forEach((btn) => {{ btn.disabled = false; }});
         submitBtn.disabled = false;
         questionInput.focus();
       }}
@@ -813,7 +820,7 @@ def render_ui_html(default_config: str = "B4") -> str:
       sendQuestion(questionInput.value);
     }});
 
-    document.querySelectorAll(".chip-btn").forEach((btn) => {{
+    chipButtons.forEach((btn) => {{
       btn.addEventListener("click", () => {{
         const prompt = btn.getAttribute("data-prompt") || "";
         sendQuestion(prompt);

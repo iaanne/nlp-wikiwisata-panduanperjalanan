@@ -1,0 +1,17 @@
+id: B5V4
+name: b4_plus_qlora_v4
+extends: b5_lora_qlora_v3.yaml
+adapter:
+  enabled: true
+  path: artifacts/ian/adapters/b5-v4
+training:
+  data: data/training/b5_sft_v4.jsonl
+  epochs: 1
+  lr: 0.0002
+  max_length: 1536
+  train_max_sequence: 768
+  gpu_max_memory_gib: 4
+  grad_accum: 16
+  lora_r: 4
+  lora_alpha: 8
+  lora_dropout: 0.05

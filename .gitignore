@@ -26,10 +26,20 @@ data/retrieval_runs.jsonl
 # Hasil run besar, manifest dan output per item tetap dilacak
 artifacts/**/runs/*/raw/*
 artifacts/**/runs/*/*.log
-artifacts/**/adapters/*.safetensors
-artifacts/**/adapters/*.bin
-artifacts/**/adapters/*.pt
+artifacts/**/adapters/**/*.safetensors
+artifacts/**/adapters/**/*.bin
+artifacts/**/adapters/**/*.pt
 artifacts/**/demo_recording/*
 
 # OS
 .DS_Store
+
+# Data evaluasi dan bobot lokal yang dapat ada di bawah direktori run baru
+.env.*
+!.env.example
+data/annotations/a3_claim_labels*.jsonl
+data/benchmark/*reference_answers*.jsonl
+data/benchmark/a3_claim_packet.meta.jsonl
+artifacts/**/*-test-*/outputs*.jsonl
+artifacts/**/outputs.checkpoint.jsonl
+artifacts/**/adapters/**/*.gguf

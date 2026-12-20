@@ -156,3 +156,28 @@ def test_normalized_output_passes_schema():
     data, _ = parse_answer_with_normalization(raw, SCHEMA)
     assert data["verdict"] == "abstain"
     assert data["abstain_reason"]
+
+
+def test_repair_bare_passage_id_preserves_quoted_answer_verbatim():
+    from wikiwisata.experiments.parse import extract_json
+
+    raw = '{"answer":"Rujukan: 12:34:fixed:0","citations":[12:34:fixed:0]}'
+    assert extract_json(raw) == {
+        "answer": "Rujukan: 12:34:fixed:0", "citations": ["12:34:fixed:0"]
+    }
+
+
+def test_empty_fence_is_reported_as_parse_error():
+    from wikiwisata.experiments.parse import extract_json
+
+    with pytest.raises(ParseError, match="Code fence"):
+        extract_json("```json")
+
+
+def test_raw_schema_compliance_excludes_wrapping_and_repairs():
+    from wikiwisata.experiments.parse import raw_schema_valid
+
+    raw = json.dumps(VALID)
+    assert raw_schema_valid(raw, SCHEMA)
+    assert not raw_schema_valid("Here's the answer: " + raw, SCHEMA)
+    assert not raw_schema_valid(raw[:-1], SCHEMA)

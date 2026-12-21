@@ -13,6 +13,7 @@ dependencies = [
   "pandas",
   "peft",
   "pyyaml",
+  "qdrant-client>=1.15,<2",
   "rank-bm25",
   "scikit-learn",
   "sentence-transformers",

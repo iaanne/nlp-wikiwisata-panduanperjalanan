@@ -176,6 +176,38 @@ if __name__ == "__main__":
     unittest.main()
 
 
+def test_local_qdrant_preserves_dense_and_hybrid_retrieval(tmp_path, monkeypatch):
+    import numpy as np
+
+    chunks = [
+        {"chunk_id": "a", "text": "rute bus", "city": "Bihoro", "category": "get in"},
+        {"chunk_id": "b", "text": "terminal", "city": "Bihoro", "category": "do"},
+        {"chunk_id": "c", "text": "bus cepat", "city": "Memanbetsu", "category": "get in"},
+        {"chunk_id": "d", "text": "rute bus", "city": "Bihoro", "category": "get in"},
+    ]
+    vectors = np.array([[0.8, 0.6], [0.6, 0.8], [1, 0], [0.8, 0.6]], dtype="float32")
+    options = {"chunks": chunks, "dense_vectors": vectors, "cache_path": tmp_path / "cache.jsonl"}
+    original = Retriever(**options)
+    qdrant = Retriever(**options, dense_store="qdrant")
+    monkeypatch.setattr(
+        Retriever, "_query_vector", lambda self, query: np.array([1, 0], dtype="float32")
+    )
+
+    for method in ("dense", "hybrid"):
+        for filters in ({"city": "BIHORO"}, {"category": "get in"}, {}):
+            params = {"method": method, "filters": filters, "candidate_k": 2, "k": 1}
+            expected = original.search("bus", **params)
+            actual = qdrant.search("bus", **params)
+            assert actual == expected
+
+    # Each store must have exercised its own search before writing cache entries.
+    cache = options["cache_path"].read_text().splitlines()
+    assert len(cache) == 12
+    assert not qdrant.search("bus", city="Unknown")
+    tied = qdrant.search("bus", method="dense", city="Bihoro", candidate_k=1, k=1, use_cache=False)
+    assert [row["passage_id"] for row in tied] == ["a"]
+
+
 def test_rerank_cache_does_not_cross_models(tmp_path, monkeypatch):
     class Ranker:
         def __init__(self, predictions):

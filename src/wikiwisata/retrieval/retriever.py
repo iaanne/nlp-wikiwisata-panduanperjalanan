@@ -55,6 +55,7 @@ class Retriever:
         reranker_batch_size: int | None = None,
         reranker_offload: bool = False,
         cache_path: str | Path = "data/retrieval_cache.jsonl",
+        dense_store: str = "numpy",
     ) -> None:
         self.chunks = chunks
         self.embedding_model = embedding_model
@@ -84,6 +85,25 @@ class Retriever:
             )
             for token, frequency in document_frequency.items()
         }
+        self._qdrant = None
+        if dense_store == "qdrant":
+            from qdrant_client import QdrantClient, models
+
+            if dense_vectors is None or len(dense_vectors) != len(chunks):
+                raise ValueError("Qdrant needs one prebuilt vector per chunk.")
+            client = QdrantClient(":memory:")
+            client.create_collection(
+                "chunks",
+                vectors_config=models.VectorParams(
+                    size=dense_vectors.shape[1], distance=models.Distance.DOT
+                ),
+            )
+            client.upload_collection(
+                "chunks", vectors=dense_vectors, ids=range(len(chunks)), wait=True
+            )
+            self._qdrant = client
+        elif dense_store != "numpy":
+            raise ValueError(f"Unknown dense vector store: {dense_store}")
 
     def index_hash(self) -> str:
         return self._hash
@@ -132,6 +152,13 @@ class Retriever:
             dtype="float32",
         )
 
+    def _query_vector(self, query: str):
+        return self._model().encode(
+            [f"query: {query}"],
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+        )[0]
+
     def _dense_scores(self, query: str) -> list[float]:
         import numpy as np
 
@@ -139,12 +166,30 @@ class Retriever:
         if vectors is None:
             vectors = self.encode_chunks()
             self.dense_vectors = vectors
-        query_vector = self._model().encode(
-            [f"query: {query}"],
-            normalize_embeddings=True,
-            convert_to_numpy=True,
-        )[0]
-        return np.asarray(vectors @ query_vector, dtype="float32").tolist()
+        return np.asarray(vectors @ self._query_vector(query), dtype="float32").tolist()
+
+    def _dense_ranking(self, query: str, eligible: list[int], limit: int) -> dict[int, float]:
+        if self._qdrant is None:
+            scores = self._dense_scores(query)
+            ranked = sorted(eligible, key=scores.__getitem__, reverse=True)[:limit]
+            return {index: scores[index] for index in ranked}
+
+        from qdrant_client import models
+
+        point_filter = None
+        if len(eligible) < len(self.chunks):
+            point_filter = models.Filter(must=models.HasIdCondition(has_id=eligible))
+        options = {
+            "query": self._query_vector(query),
+            "query_filter": point_filter,
+            "with_payload": False,
+        }
+        points = self._qdrant.query_points("chunks", limit=limit + 1, **options).points
+        if len(points) > limit and points[limit - 1].score == points[limit].score:
+            points = self._qdrant.query_points("chunks", limit=len(eligible), **options).points
+        # Keep source order for ties, including repeated passages at the cutoff.
+        ranked = sorted(points, key=lambda point: (-point.score, int(point.id)))[:limit]
+        return {int(point.id): point.score for point in ranked}
 
     def _bm25_scores(self, query: str) -> list[float]:
         query_tokens = _tokens(query)
@@ -222,6 +267,8 @@ class Retriever:
             "rerank": rerank,
             "candidate_k": candidate_k,
         }
+        if self._qdrant is not None:
+            cache_payload["dense_store"] = "qdrant"
         if rerank:
             if not self.reranker_model:
                 raise ValueError("Set a reranker_model before requesting reranking.")
@@ -245,31 +292,24 @@ class Retriever:
         ]
         if not eligible:
             return []
-        score_by_method: dict[str, list[float]] = {}
+        rankings: list[dict[int, float]] = []
         if method in {"bm25", "hybrid"}:
-            score_by_method["bm25"] = self._bm25_scores(query)
+            scores = self._bm25_scores(query)
+            ranked = sorted(eligible, key=scores.__getitem__, reverse=True)[:candidate_k]
+            rankings.append({index: scores[index] for index in ranked})
         if method in {"dense", "hybrid"}:
-            score_by_method["dense"] = self._dense_scores(query)
+            rankings.append(self._dense_ranking(query, eligible, candidate_k))
 
         if method == "hybrid":
-            rankings = {
-                name: sorted(
-                    eligible, key=lambda index: scores[index], reverse=True
-                )[:candidate_k]
-                for name, scores in score_by_method.items()
-            }
             fused: dict[int, float] = {}
-            for ranking in rankings.values():
+            for ranking in rankings:
                 for rank, index in enumerate(ranking, start=1):
                     fused[index] = fused.get(index, 0.0) + 1 / (60 + rank)
             ranked = sorted(fused, key=fused.get, reverse=True)
             final_scores = fused
         else:
-            scores = score_by_method[method]
-            ranked = sorted(eligible, key=lambda index: scores[index], reverse=True)[
-                :candidate_k
-            ]
-            final_scores = {index: scores[index] for index in ranked}
+            final_scores = rankings[0]
+            ranked = list(final_scores)
 
         ranked = ranked[:candidate_k]
         if rerank:

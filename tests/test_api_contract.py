@@ -75,6 +75,20 @@ def test_ui_html_contains_required_elements() -> None:
     assert 'id="config_id"' in html_doc
     assert 'id="chat-thread"' in html_doc
     assert 'value="B4" selected' in html_doc
+    assert 'href="/evaluasi"' in html_doc
+
+
+def test_evaluation_page_contains_required_metrics():
+    from wikiwisata.serving.evaluation_ui import render_evaluation_html
+
+    page = render_evaluation_html()
+    for label in (
+        "Dense retrieval", "BM25", "Hybrid retrieval", "reranking", "Metadata filtering",
+        "Recall@5", "Recall@10", "nDCG@10", "MRR@10", "Human annotation",
+        "adjudication", "Repeatability", "0,4818", "27/27", "3.375 keluaran",
+        "55/59 klaim", "0,8451", "253 pasangan",
+    ):
+        assert label in page
 
 
 def test_predict_b2_uses_real_pipeline_retrieval_wiring(tmp_path, monkeypatch):
@@ -94,6 +108,7 @@ def test_predict_b2_uses_real_pipeline_retrieval_wiring(tmp_path, monkeypatch):
     called = []
     def retriever_for_config(config):
         assert config["retrieval"]["enabled"]
+        assert config["retrieval"]["dense_store"] == "qdrant"
         called.append(config["id"])
         return Retriever()
 
@@ -258,3 +273,96 @@ def test_predict_verifier_failure_hides_unverified_answer_and_records_cause(tmp_
     record = json.loads(path.read_text())
     assert record["fallback_reason"] == "verification_failed"
     assert record["output_tokens"] == 60
+
+
+def test_web_cache_reuses_answer_with_fresh_metadata_and_skips_b4(tmp_path, monkeypatch):
+    from collections import OrderedDict
+
+    from wikiwisata.experiments import pipeline
+    from wikiwisata.serving import api
+
+    calls = []
+    clock = [1.0]
+
+    def run_items(config, items, seed, **kwargs):
+        config_id = config["id"]
+        date = items[0]["travel_date"]
+        calls.append((config_id, date))
+        if config_id == "B2":
+            assert config["retrieval"]["use_cache"] is False
+        output = build_fallback_response(reason="fixture", config_id=config_id)
+        output.update(answer="Keraton Yogyakarta berada di Kota Yogyakarta.", verdict="answered", abstain_reason=None)
+        return {"items": [{"parse_error": None, "output": output, "prompt_tokens": 30, "output_tokens": 9}]}
+
+    monkeypatch.setattr(api, "_WEB_ANSWER_CACHE", OrderedDict())
+    monkeypatch.setattr(api, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(api, "load_api_config", lambda: {"timeout_seconds": 0.01})
+    monkeypatch.setattr(pipeline, "_retriever_for_config", lambda config: None)
+    monkeypatch.setattr(pipeline, "run_items", run_items)
+    trace_path = tmp_path / "web-cache.jsonl"
+
+    def request(config_id, date="2026-12-01"):
+        return api.predict("Di mana Keraton Yogyakarta?", date, config_id, source="ui", trace_log_path=trace_path)
+
+    first = request("B2")
+    original_answer = first["answer"]
+    first["answer"] = "Mutasi pada hasil pemanggil"
+    with api._INFERENCE_LOCK:
+        repeated = request("B2")
+    assert repeated["answer"] == original_answer
+    assert repeated["meta"]["request_id"] != first["meta"]["request_id"]
+    assert repeated["meta"]["cache_hit"] is True
+    assert calls == [("B2", "2026-12-01")]
+
+    request("B2", "2026-12-15")
+    request("B0")
+    clock[0] += api._WEB_ANSWER_CACHE_SECONDS
+    assert not request("B2")["meta"].get("cache_hit")
+    assert not request("B4")["meta"].get("cache_hit")
+    assert not request("B4")["meta"].get("cache_hit")
+    assert calls == [
+        ("B2", "2026-12-01"), ("B2", "2026-12-15"), ("B0", "2026-12-01"),
+        ("B2", "2026-12-01"), ("B4", "2026-12-01"), ("B4", "2026-12-01"),
+    ]
+    traces = list(map(json.loads, trace_path.read_text().splitlines()))
+    assert set(traces[1]["stages_ms"]) == {"answer_cache_hit_ms"}
+    assert traces[1]["prompt_tokens"] == traces[1]["output_tokens"] == 0
+
+
+def test_web_b6_reuses_reranking_only_inside_one_request(tmp_path, monkeypatch):
+    from collections import OrderedDict
+
+    from wikiwisata.experiments import pipeline
+    from wikiwisata.serving import api
+
+    class Retriever:
+        reranker_calls = 0
+
+        def search(self, query, **options):
+            assert options["rerank"]
+            self.reranker_calls += 1
+            return [{"passage_id": query}]
+
+    real_retriever = Retriever()
+    tool = {"tool": "search_places", "arguments": {}, "status": "ok", "result": {"count": 0}}
+
+    def run_items(config, items, seed, *, retriever, **kwargs):
+        original = retriever.search("tempat", rerank=True, k=5)
+        assert retriever.search("tempat", k=5, rerank=True) == original
+        assert retriever.search("lokasi", rerank=True, k=5) != original
+        output = build_fallback_response(reason="fixture", config_id=config["id"])
+        output.update(answer="Tempat ditemukan dari passage.", verdict="answered", abstain_reason=None)
+        return {"items": [{
+            "parse_error": None, "output": output, "prompt_tokens": 30, "output_tokens": 9, "tool_calls": [tool],
+        }]}
+
+    monkeypatch.setattr(api, "_WEB_ANSWER_CACHE", OrderedDict())
+    monkeypatch.setattr(pipeline, "_retriever_for_config", lambda config: real_retriever)
+    monkeypatch.setattr(pipeline, "run_items", run_items)
+    for _ in range(2):
+        response = api.predict(
+            "Cari tempat wisata.", "2026-12-01", "B6", source="ui", trace_log_path=tmp_path / "tools.jsonl",
+        )
+        assert not response["meta"]["fallback"]
+        assert not response["meta"].get("cache_hit")
+    assert real_retriever.reranker_calls == 4

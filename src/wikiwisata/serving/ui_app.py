@@ -211,6 +211,14 @@ def render_ui_html(default_config: str = "B4") -> str:
       background-color: #FAF0DF;
     }}
 
+    .evaluation-link {{
+      color: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      text-underline-offset: 4px;
+      white-space: nowrap;
+    }}
+
     .nav-config-pill:focus {{
       outline: 2px solid rgba(42, 40, 30, 0.3);
       outline-offset: 1px;
@@ -592,6 +600,7 @@ def render_ui_html(default_config: str = "B4") -> str:
               aria-describedby="config-description">
         {options}
       </select>
+      <a class="evaluation-link" href="/evaluasi">Hasil evaluasi</a>
     </div>
   </header>
 

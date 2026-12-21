@@ -227,6 +227,7 @@ def _retriever_for_config(config: dict[str, Any]):
         reranker_device=retrieval.get("reranker_device"),
         reranker_batch_size=retrieval.get("reranker_batch_size"),
         reranker_offload=bool(retrieval.get("reranker_offload")),
+        dense_store=retrieval.get("dense_store", "numpy"),
     )
 
 

@@ -25,9 +25,12 @@ def load_retriever(
     reranker_device: str | None = None,
     reranker_batch_size: int | None = None,
     reranker_offload: bool = False,
+    dense_store: str = "numpy",
 ) -> Retriever:
     """Muat indeks dari disk dan periksa hash-nya."""
-    cache_key = (strategy, reranker_model, reranker_device, reranker_batch_size, reranker_offload)
+    cache_key = (
+        strategy, reranker_model, reranker_device, reranker_batch_size, reranker_offload, dense_store,
+    )
     if cache_key in _RETRIEVER_CACHE:
         return _RETRIEVER_CACHE[cache_key]
 
@@ -55,6 +58,7 @@ def load_retriever(
         reranker_batch_size=reranker_batch_size,
         reranker_offload=reranker_offload,
         cache_path=CACHE_PATH,
+        dense_store=dense_store,
     )
     if retriever.index_hash() != metadata["index_hash"]:
         raise ValueError(f"Hash indeks tidak cocok untuk strategi {strategy}")

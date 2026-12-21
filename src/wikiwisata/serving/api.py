@@ -5,17 +5,21 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from collections import OrderedDict
+from copy import deepcopy
 from datetime import date
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
+from time import monotonic
 from typing import Any
 
 import yaml
 
 from wikiwisata.experiments.config import load_config
 from wikiwisata.experiments.schema import validate
+from wikiwisata.serving.evaluation_ui import render_evaluation_html
 from wikiwisata.serving.fallback import (
     build_fallback_response,
     is_personal_pii_request,
@@ -32,6 +36,12 @@ SCHEMA_PATH = REPO_ROOT / "schemas" / "answer.schema.json"
 
 # Local inference shares the model cache, GPU and global sampling seed.
 _INFERENCE_LOCK = Lock()
+_WEB_CACHE_CONFIGS = frozenset({"B0", "B1", "B2", "B3", "B5", "B5-NOVERIFY", "B6"})
+_WEB_RETRIEVAL_REUSE_CONFIGS = frozenset({"B5", "B5-NOVERIFY", "B6"})
+_WEB_ANSWER_CACHE_SIZE = 32
+_WEB_ANSWER_CACHE_SECONDS = 300
+_WEB_ANSWER_CACHE_LOCK = Lock()
+_WEB_ANSWER_CACHE: OrderedDict[tuple[str, str, str], tuple[float, dict[str, Any]]] = OrderedDict()
 
 CONFIG_FILES: dict[str, Path] = {
     "B0": REPO_ROOT / "configs" / "experiments" / "b0_baseline.yaml",
@@ -46,6 +56,24 @@ CONFIG_FILES: dict[str, Path] = {
 }
 
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+class _RequestRetriever:
+    """Reuse identical searches while the current request's index is fixed."""
+
+    def __init__(self, retriever: Any) -> None:
+        self._retriever = retriever
+        self._results: dict[tuple[str, str], list[dict[str, Any]]] = {}
+
+    @property
+    def reranker_calls(self) -> int:
+        return self._retriever.reranker_calls
+
+    def search(self, query: str, **options: Any) -> list[dict[str, Any]]:
+        key = (query, json.dumps(options, sort_keys=True))
+        if key not in self._results:
+            self._results[key] = self._retriever.search(query, **options)
+        return self._results[key]
 
 
 def load_api_config(path: str | Path = API_CONFIG_PATH) -> dict[str, Any]:
@@ -247,11 +275,44 @@ def predict(
             fallback_reason=unready_reason,
         )
 
+    if exp_config.get("retrieval", {}).get("enabled"):
+        exp_config["retrieval"]["dense_store"] = api_cfg.get("dense_store", "numpy")
+
+    optimize_web = source == "ui" and selected_id in _WEB_CACHE_CONFIGS and (
+        exp_config["model"].get("backend", "transformers") == "transformers"
+    )
+    if optimize_web and selected_id == "B2":
+        # The shared JSONL cache scans the entire file on a miss.
+        exp_config["retrieval"]["use_cache"] = False
+    cache_key = None
+    if optimize_web and not tracer.question_redacted and len(cleaned_question) <= 4096:
+        cache_key = (cleaned_question, cleaned_date, json.dumps(exp_config, sort_keys=True, default=str))
+
     # Gunakan pipeline eksperimen yang sama agar config B2-B6 benar-benar
     # menjalankan retrieval/planner/verifier/tool, bukan sekadar prompt kosong.
     prompt_tokens = 0
     output_tokens = 0
     try:
+        if cache_key is not None:
+            cache_started = tracer.start_stage()
+            with _WEB_ANSWER_CACHE_LOCK:
+                cached = _WEB_ANSWER_CACHE.pop(cache_key, None)
+                if cached is not None and cached[0] > monotonic():
+                    _WEB_ANSWER_CACHE[cache_key] = cached
+                else:
+                    cached = None
+            if cached is not None:
+                tracer.end_stage("answer_cache_hit_ms", cache_started)
+                response = _finalize_and_trace(
+                    response=cached[1],
+                    tracer=tracer,
+                    force_personal_redaction=False,
+                    fallback_used=False,
+                    fallback_reason=None,
+                )
+                response["meta"]["cache_hit"] = True
+                return response
+
         from wikiwisata.experiments.pipeline import _retriever_for_config, run_items
 
         queue_started = tracer.start_stage()
@@ -273,6 +334,8 @@ def predict(
             pipeline_started = tracer.start_stage()
             try:
                 retriever = _retriever_for_config(exp_config)
+                if optimize_web and selected_id in _WEB_RETRIEVAL_REUSE_CONFIGS and retriever is not None:
+                    retriever = _RequestRetriever(retriever)
                 result = run_items(
                     exp_config,
                     [{"id": tracer.request_id, "question": cleaned_question,
@@ -313,7 +376,7 @@ def predict(
             parsed.update(answer="", claims=[], citations=[])
         parsed["meta"]["fallback"] = False
 
-        return _finalize_and_trace(
+        response = _finalize_and_trace(
             response=parsed,
             tracer=tracer,
             force_personal_redaction=False,
@@ -322,6 +385,19 @@ def predict(
             prompt_tokens=prompt_tokens,
             output_tokens=output_tokens,
         )
+        if cache_key is not None and (
+            response["verdict"] == "answered"
+            and not response["meta"]["pii_redacted"]
+            and not response["tool_calls"]
+            and not item.get("tool_calls")
+        ):
+            snapshot = deepcopy(response)
+            with _WEB_ANSWER_CACHE_LOCK:
+                _WEB_ANSWER_CACHE[cache_key] = (monotonic() + _WEB_ANSWER_CACHE_SECONDS, snapshot)
+                _WEB_ANSWER_CACHE.move_to_end(cache_key)
+                if len(_WEB_ANSWER_CACHE) > _WEB_ANSWER_CACHE_SIZE:
+                    _WEB_ANSWER_CACHE.popitem(last=False)
+        return response
     except Exception as exc:  # noqa: BLE001 - batas API menangkap kegagalan model/parse untuk fallback
         err_msg = f"{type(exc).__name__}: {exc}"
         short_err = err_msg.splitlines()[0].rstrip(": ")
@@ -367,6 +443,9 @@ class WikiwisataHTTPHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
+        if self.path == "/evaluasi":
+            self._send_html(HTTPStatus.OK, render_evaluation_html())
+            return
         if self.path == "/health":
             cfg = load_api_config()
             self._send_json(

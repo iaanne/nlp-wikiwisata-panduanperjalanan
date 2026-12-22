@@ -1,9 +1,82 @@
 """Ringkasan evaluasi yang ditampilkan pada demo Wikiwisata."""
 
+import json
+from html import escape
+from pathlib import Path
+from statistics import mean
 
-def render_evaluation_html() -> str:
-    """Tampilkan metrik dari snapshot hasil evaluasi, 21 Desember 2026."""
-    return """<!doctype html>
+RAGAS_REPORT = Path(__file__).resolve().parents[3] / "artifacts/ian/eval/ragas_faithfulness.json"
+
+
+def _render_ragas_section(path: Path) -> str:
+    if path.is_file():
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            report = {}
+    else:
+        report = {}
+    if not isinstance(report, dict) or report.get("metric") != "ragas_faithfulness":
+        report = {}
+
+    runs = report.get("runs", [])
+    rows = [
+        f'<tr><th scope="row">{config}</th><td>—</td>'
+        '<td>N/A · tanpa retrieval</td><td>—</td></tr>'
+        for config in ("B0", "B1")
+    ]
+    for config in ("B2", "B3", "B4", "B5", "B6"):
+        matching = [run for run in runs if run["config"] == config]
+        if not matching:
+            rows.append(
+                f'<tr><th scope="row">{config}</th><td>—</td>'
+                '<td>Belum dinilai</td><td>—</td></tr>'
+            )
+            continue
+        for split in sorted({run["split"] for run in matching}):
+            group = [run for run in matching if run["split"] == split]
+            values = [
+                case["score"] for run in group for case in run["cases"] if case["score"] is not None
+            ]
+            score = f"{mean(values):.1%}".replace(".", ",") if values else "Belum ada skor"
+            seeds = ", ".join(str(value) for value in sorted({int(run["seed"]) for run in group}))
+            scope = f"{escape(split)} · seed {seeds}"
+            chosen = sum(int(run["selected"]) for run in group)
+            rows.append(
+                f'<tr><th scope="row">{config}</th><td>{scope}</td>'
+                f'<td>{score}</td><td>{len(values)} / {chosen}</td></tr>'
+            )
+    judge = ""
+    if report:
+        judge = (
+            f'<p class="context">Penilai lokal {escape(str(report["judge"]))} '
+            f'· RAGAS {escape(str(report["ragas_version"]))}.</p>'
+        )
+    sampling = ""
+    if report.get("sampling") == "paired_by_split_and_seed":
+        sampling = (
+            '<p class="context">Hasil pilot dari subset soal. Dalam split dan seed yang sama, '
+            'konfigurasi dinilai pada soal yang sama. Hasil B6 dev dibaca terpisah dari test.</p>'
+        )
+    return f"""<section aria-labelledby="ragas-faithfulness">
+      <h2 id="ragas-faithfulness">RAGAS faithfulness per konfigurasi</h2>
+      <p>Rata-rata dukungan klaim oleh passage yang diambil sistem, dihitung dari jawaban arsip
+        yang berstatus menjawab dan memiliki konteks.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Konfigurasi</th><th scope="col">Cakupan</th>
+            <th scope="col">Faithfulness</th><th scope="col">Dinilai / dipilih</th></tr></thead>
+          <tbody>{''.join(rows)}</tbody>
+        </table>
+      </div>
+      {sampling}
+      {judge}
+    </section>"""
+
+
+def render_evaluation_html(ragas_report: Path = RAGAS_REPORT) -> str:
+    """Tampilkan metrik evaluasi Wikiwisata dan ringkasan RAGAS yang tersedia."""
+    page = """<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
@@ -82,6 +155,8 @@ def render_evaluation_html() -> str:
       <p class="context"><a href="https://github.com/iaanne/nlp-wikiwisata-panduanperjalanan/tree/main/artifacts/nad">Artefak anotasi</a></p>
     </section>
 
+    <!-- RAGAS_FAITHFULNESS -->
+
     <section aria-labelledby="repeatability">
       <h2 id="repeatability">Repeatability</h2>
       <p><strong>27/27 run</strong> terverifikasi. Sembilan konfigurasi × tiga seed (13, 14, 15) ×
@@ -95,3 +170,4 @@ def render_evaluation_html() -> str:
 </body>
 </html>
 """
+    return page.replace("<!-- RAGAS_FAITHFULNESS -->", _render_ragas_section(ragas_report))

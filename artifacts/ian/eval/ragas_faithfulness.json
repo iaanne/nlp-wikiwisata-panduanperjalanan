@@ -1,0 +1,169 @@
+{
+  "metric": "ragas_faithfulness",
+  "ragas_version": "0.4.4",
+  "judge": "qwen2.5:7b-instruct-q4_K_M",
+  "sampling": "paired_by_split_and_seed",
+  "limit": 3,
+  "runs": [
+    {
+      "config": "B2",
+      "split": "test",
+      "seed": 13,
+      "run_id": "B2-test-13-20261219T081225Z",
+      "outputs_sha256": "b92f1003fc98d453e6c47b9d1c71794e75cb0af0eb66fa4fce37ee1eb7fc5abb",
+      "items": 125,
+      "eligible": 75,
+      "selected": 3,
+      "scored": 3,
+      "mean": 0.8055555555555556,
+      "cases": [
+        {
+          "id": "q111",
+          "score": 0.6666666666666666,
+          "status": null,
+          "seconds": 13.34
+        },
+        {
+          "id": "q114",
+          "score": 0.75,
+          "status": null,
+          "seconds": 31.33
+        },
+        {
+          "id": "q101",
+          "score": 1.0,
+          "status": null,
+          "seconds": 21.74
+        }
+      ]
+    },
+    {
+      "config": "B3",
+      "split": "test",
+      "seed": 13,
+      "run_id": "B3-test-13-20261219T083104Z",
+      "outputs_sha256": "d41f1e03fe01631b1a1a36d6a5b29992ad7c8e7f826234f8b622c7e5d2de5991",
+      "items": 125,
+      "eligible": 71,
+      "selected": 3,
+      "scored": 3,
+      "mean": 1.0,
+      "cases": [
+        {
+          "id": "q111",
+          "score": 1.0,
+          "status": null,
+          "seconds": 30.1
+        },
+        {
+          "id": "q114",
+          "score": 1.0,
+          "status": null,
+          "seconds": 17.62
+        },
+        {
+          "id": "q101",
+          "score": 1.0,
+          "status": null,
+          "seconds": 23.26
+        }
+      ]
+    },
+    {
+      "config": "B4",
+      "split": "test",
+      "seed": 13,
+      "run_id": "B4-test-13-20261219T085414Z",
+      "outputs_sha256": "e6877e3f99e6401a867ec8e34d76624914f670cad1e24056f765f0a18ba19ce4",
+      "items": 125,
+      "eligible": 55,
+      "selected": 3,
+      "scored": 3,
+      "mean": 0.8968253968253969,
+      "cases": [
+        {
+          "id": "q111",
+          "score": 1.0,
+          "status": null,
+          "seconds": 13.09
+        },
+        {
+          "id": "q114",
+          "score": 0.8571428571428571,
+          "status": null,
+          "seconds": 27.68
+        },
+        {
+          "id": "q101",
+          "score": 0.8333333333333334,
+          "status": null,
+          "seconds": 19.1
+        }
+      ]
+    },
+    {
+      "config": "B5",
+      "split": "test",
+      "seed": 13,
+      "run_id": "B5-test-13-20261219T102443Z",
+      "outputs_sha256": "8518b921b9fb24ab4b802b63996fb034b86a7a8218710a0225f02fd8a786d76e",
+      "items": 125,
+      "eligible": 46,
+      "selected": 3,
+      "scored": 3,
+      "mean": 0.9333333333333333,
+      "cases": [
+        {
+          "id": "q111",
+          "score": 1.0,
+          "status": null,
+          "seconds": 9.41
+        },
+        {
+          "id": "q114",
+          "score": 1.0,
+          "status": null,
+          "seconds": 21.53
+        },
+        {
+          "id": "q101",
+          "score": 0.8,
+          "status": null,
+          "seconds": 18.52
+        }
+      ]
+    },
+    {
+      "config": "B6",
+      "split": "dev",
+      "seed": 13,
+      "run_id": "B6-B5-DEV22-dev-13-20261220T233606Z",
+      "outputs_sha256": "6e16596eced26cb84aa8c1826e6bc7623e0926b01cd6597afe0455743fa7ad4b",
+      "items": 25,
+      "eligible": 20,
+      "selected": 3,
+      "scored": 3,
+      "mean": 1.0,
+      "cases": [
+        {
+          "id": "q061",
+          "score": 1.0,
+          "status": null,
+          "seconds": 4.88
+        },
+        {
+          "id": "q064",
+          "score": 1.0,
+          "status": null,
+          "seconds": 4.81
+        },
+        {
+          "id": "q052",
+          "score": 1.0,
+          "status": null,
+          "seconds": 6.34
+        }
+      ]
+    }
+  ]
+}

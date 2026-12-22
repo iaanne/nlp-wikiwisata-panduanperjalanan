@@ -150,10 +150,6 @@ def warmup_serving(default_config: str = "B4") -> None:
         local_path = exp_cfg.get("model", {}).get("local_path")
 
         if local_path and not Path(str(local_path)).exists():
-            try:
-                _retriever_for_config(exp_cfg)
-            except Exception:  # noqa: BLE001
-                pass
             hist_path = HISTORICAL_CONFIG_FILES.get(cfg_id, HISTORICAL_CONFIG_FILES["B4"])
             active_cfg = load_config(hist_path)
         else:
@@ -465,8 +461,9 @@ def predict(
                             hist_path is not None
                             and hist_path.exists()
                             and (
-                                "Resource canonical tidak ada" in str(exc)
-                                or "/home/archian/" in str(exc)
+                                isinstance(exc, FileNotFoundError)
+                                or "Resource canonical tidak ada" in str(exc)
+                                or "Incorrect path_or_model_id" in str(exc)
                             )
                         ):
                             hist_config = _optimize_historical_serving_config(

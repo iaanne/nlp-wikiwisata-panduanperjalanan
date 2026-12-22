@@ -76,7 +76,8 @@ def render_evaluation_html() -> str:
           Arsip mentah penilai test kedua belum ditemukan, sehingga agreement test belum terverifikasi.</li>
         <li><strong>Faithfulness A3 dev.</strong> Dua set label mencakup semua 59 klaim.
           Keduanya sepakat pada 55/59 klaim (93,2%, Cohen’s κ 0,8451).
-          Ian menilai 41 klaim didukung penuh dan Jim 43. Empat perbedaan menunggu adjudikasi manusia.</li>
+          Ian menilai 41 klaim didukung penuh dan Jim 43; adjudikasi 4 perbedaan telah selesai
+          (hasil final: 42 didukung penuh, 4 didukung sebagian, 13 tidak didukung).</li>
       </ul>
       <p class="context"><a href="https://github.com/iaanne/nlp-wikiwisata-panduanperjalanan/tree/main/artifacts/nad">Artefak anotasi</a></p>
     </section>

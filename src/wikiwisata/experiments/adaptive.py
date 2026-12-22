@@ -187,7 +187,9 @@ def _answer_attempt(
         parsed, first_downgrade = normalize_evidence(parsed, passages)
         claims_downgraded = first_downgrade
         verification = config.get("verification", {})
-        if verification.get("enabled", True):
+        if verification.get("enabled", True) and not verification.get(
+            "fast_deterministic_only", False
+        ):
             if verification.get("claim_prompt"):
                 claim_verification, generations = verify_claims_in_context(
                     str(item.get("question", "")), parsed["claims"], passages, config, seed,
@@ -256,10 +258,19 @@ def run_item(
         )
     passages_text = format_passages(passages)
 
-    evidence, evidence_generation = check_evidence(
-        question, passages_text, config, seed
-    )
-    evidence_generations = [evidence_generation]
+    if config.get("verification", {}).get("skip_evidence_check", False):
+        evidence = {
+            "sufficient": bool(passages),
+            "missing": [],
+            "reason": "fast_serving",
+        }
+        evidence_generation = None
+        evidence_generations = []
+    else:
+        evidence, evidence_generation = check_evidence(
+            question, passages_text, config, seed
+        )
+        evidence_generations = [evidence_generation]
     retry_count = 0
     max_retries = int(config.get("verification", {}).get("max_retries", 1))
 
@@ -462,7 +473,7 @@ def run_item(
         "tool_plan_trace": tool_plan_trace,
         "sub_questions": sub_questions,
         "planner_raw": planner_generation.text if planner_generation else None,
-        "evidence_raw": evidence_generation.text,
+        "evidence_raw": evidence_generation.text if evidence_generation else "",
         "verifier_raw": verifier_generation.text if verifier_generation else None,
         "claim_verification": claim_verification,
         "evidence": evidence,

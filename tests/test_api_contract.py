@@ -366,3 +366,59 @@ def test_web_b6_reuses_reranking_only_inside_one_request(tmp_path, monkeypatch):
         assert not response["meta"]["fallback"]
         assert not response["meta"].get("cache_hit")
     assert real_retriever.reranker_calls == 4
+
+
+def test_optimize_historical_serving_config_trims_budget_and_planner() -> None:
+    from wikiwisata.serving.api import _optimize_historical_serving_config
+
+    base = {
+        "retrieval": {"enabled": True, "top_k": 5, "backend": "hybrid_rerank"},
+        "budget": {"truncate_context": False, "max_context_tokens": 4096},
+        "decoding": {"temperature": 0.2, "max_new_tokens": 512},
+        "verification": {"enabled": True, "max_retries": 1},
+        "planner": {"enabled": True},
+    }
+    simple = _optimize_historical_serving_config(json.loads(json.dumps(base)), "Di mana Keraton Yogyakarta?")
+    assert simple["retrieval"]["top_k"] == 2
+    assert simple["retrieval"]["backend"] == "hybrid"
+    assert simple["budget"]["max_context_tokens"] == 600
+    assert simple["decoding"]["temperature"] == 0.0
+    assert simple["decoding"]["max_new_tokens"] == 150
+    assert simple["verification"]["skip_evidence_check"] is True
+    assert simple["verification"]["fast_deterministic_only"] is True
+    assert simple["planner"]["enabled"] is False
+
+    multi = _optimize_historical_serving_config(
+        json.loads(json.dumps(base)),
+        "Jam buka Keraton Yogyakarta dan harga tiket masuknya berapa?",
+    )
+    assert multi["planner"]["enabled"] is True
+
+
+def test_warmup_serving_uses_historical_when_local_model_missing(tmp_path, monkeypatch) -> None:
+    from wikiwisata.experiments import generate as gen_mod
+    from wikiwisata.experiments import pipeline as pipe_mod
+    from wikiwisata.serving import api
+
+    loaded_models = []
+    searches = []
+
+    class DummyRetriever:
+        def search(self, query, **kwargs):
+            searches.append((query, kwargs))
+            return []
+
+    monkeypatch.setattr(
+        api,
+        "load_config",
+        lambda path: {
+            "id": "B4",
+            "model": {"local_path": str(tmp_path / "missing_model")},
+        },
+    )
+    monkeypatch.setattr(pipe_mod, "_retriever_for_config", lambda cfg: DummyRetriever())
+    monkeypatch.setattr(gen_mod, "load_model", lambda cfg: loaded_models.append(cfg["id"]))
+
+    api.warmup_serving("B4")
+    assert len(searches) == 1
+    assert loaded_models == ["B4"]

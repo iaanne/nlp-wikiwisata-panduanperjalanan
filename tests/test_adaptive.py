@@ -229,3 +229,61 @@ def test_short_evidence_ids_resolve_within_the_current_context(monkeypatch) -> N
     assert passages[0]["passage_id"] == "source:2"
     bad, generations = verifier.verify_claims_in_context("q", claims, [passages[0]] * 2, cfg, 13)
     assert bad["status"] == "verification_failed" and not generations
+
+
+def test_adaptive_fast_serving_flags_skip_evidence_check_and_llm_verifier(monkeypatch) -> None:
+    from wikiwisata.experiments import adaptive
+    from wikiwisata.experiments.generate import Generation
+
+    answer_payload = {
+        "answer": "Keraton berada di Yogyakarta.",
+        "claims": [{"claim_id": "c1", "text": "Keraton di Yogyakarta", "status": "supported", "evidence_ids": ["1:1:fixed:0"]}],
+        "citations": [{"passage_id": "1:1:fixed:0", "doc_id": "1", "rev_id": 1, "title": "Yogyakarta", "section": "Lihat"}],
+        "verdict": "answered",
+        "abstain_reason": None,
+        "tool_calls": [],
+        "meta": {"config_id": "B4", "prompt_id": "b4_answer", "prompt_version": "1.4"},
+    }
+
+    class DummyRetriever:
+        reranker_calls = 0
+
+        def search(self, *args, **kwargs):
+            return [{"passage_id": "1:1:fixed:0", "doc_id": "1", "revision_id": 1, "title": "Yogyakarta", "section": "Lihat", "text": "Keraton di Yogyakarta"}]
+
+    calls = []
+
+    def fake_generate(prompt, config, seed=13):
+        calls.append(prompt)
+        return Generation(json.dumps(answer_payload), 20, 10, 1.0)
+
+    monkeypatch.setattr(adaptive, "generate", fake_generate)
+    monkeypatch.setattr(adaptive, "check_evidence", lambda *a, **k: (_ for _ in ()).throw(AssertionError("check_evidence should be skipped")))
+    monkeypatch.setattr(adaptive, "verify_claims", lambda *a, **k: (_ for _ in ()).throw(AssertionError("verify_claims should be skipped")))
+
+    cfg = {
+        "id": "B4",
+        "prompt": "b4_answer",
+        "retrieval": {"enabled": True, "backend": "hybrid", "top_k": 2},
+        "planner": {"enabled": False},
+        "verification": {
+            "enabled": True,
+            "max_retries": 0,
+            "skip_evidence_check": True,
+            "fast_deterministic_only": True,
+        },
+        "budget": {"truncate_context": True, "max_context_tokens": 600},
+    }
+    res = adaptive.run_item(
+        {"id": "q1", "question": "Di mana Keraton?", "travel_date": "2026-12-01", "slice": "serving", "answerable": None},
+        cfg,
+        DummyRetriever(),
+        13,
+        "B4",
+        "b4_answer",
+        "1.4",
+        "repair: {error}",
+    )
+    assert len(calls) == 1
+    assert res["output"]["verdict"] == "answered"
+    assert res["evidence_raw"] == ""

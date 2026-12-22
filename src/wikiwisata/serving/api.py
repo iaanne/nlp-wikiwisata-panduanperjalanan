@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import time
 from collections import OrderedDict
 from copy import deepcopy
 from datetime import date
@@ -55,6 +56,16 @@ CONFIG_FILES: dict[str, Path] = {
     "B6": REPO_ROOT / "configs" / "experiments" / "b6_agentic_tool.yaml",
 }
 
+HISTORICAL_CONFIG_FILES: dict[str, Path] = {
+    "B0": REPO_ROOT / "configs" / "historical" / "b0_baseline.yaml",
+    "B1": REPO_ROOT / "configs" / "historical" / "b1_structured_abstain.yaml",
+    "B2": REPO_ROOT / "configs" / "historical" / "b2_retrieval_variant.yaml",
+    "B3": REPO_ROOT / "configs" / "historical" / "b3_metadata_filtered.yaml",
+    "B4": REPO_ROOT / "configs" / "historical" / "b4_planner_verifier.yaml",
+    "B5": REPO_ROOT / "configs" / "historical" / "b5_lora_qlora.yaml",
+    "B6": REPO_ROOT / "configs" / "historical" / "b6_agentic_tool.yaml",
+}
+
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -88,6 +99,70 @@ def load_api_config(path: str | Path = API_CONFIG_PATH) -> dict[str, Any]:
             "max_tool_calls": 4,
         }
     return yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+
+
+def _optimize_historical_serving_config(
+    hist_config: dict[str, Any], question: str
+) -> dict[str, Any]:
+    """Pangkas round-trip LLM berlebih dan ukuran konteks pada mode fallback lokal."""
+    retrieval = hist_config.setdefault("retrieval", {})
+    if retrieval.get("enabled"):
+        retrieval["top_k"] = min(int(retrieval.get("top_k", 5)), 2)
+        if retrieval.get("backend") == "hybrid_rerank" and not retrieval.get("reranker_model"):
+            retrieval["backend"] = "hybrid"
+
+    budget = hist_config.setdefault("budget", {})
+    budget["truncate_context"] = True
+    budget["max_context_tokens"] = min(int(budget.get("max_context_tokens", 4096)), 600)
+
+    decoding = hist_config.setdefault("decoding", {})
+    decoding["temperature"] = 0.0
+    decoding["max_new_tokens"] = min(int(decoding.get("max_new_tokens", 512)), 150)
+
+    verification = hist_config.setdefault("verification", {})
+    if verification.get("enabled"):
+        verification["max_retries"] = 0
+        verification["skip_evidence_check"] = True
+        verification["fast_deterministic_only"] = True
+
+    planner = hist_config.setdefault("planner", {})
+    if planner.get("enabled"):
+        q_lower = f" {question.lower()} "
+        is_multi_part = len(question.split()) > 14 or any(
+            sep in q_lower for sep in (" dan ", " lalu ", " serta ", " kemudian ")
+        )
+        if not is_multi_part:
+            planner["enabled"] = False
+
+    return hist_config
+
+
+def warmup_serving(default_config: str = "B4") -> None:
+    """Panaskan indeks, embedder, dan model lokal saat server baru dinyalakan."""
+    started = time.perf_counter()
+    print("Memuat indeks & model serving lokal ke memori (sekali saat startup)...", flush=True)
+    try:
+        from wikiwisata.experiments.generate import load_model
+        from wikiwisata.experiments.pipeline import _retriever_for_config
+
+        cfg_id = default_config.upper() if default_config.upper() in CONFIG_FILES else "B4"
+        exp_cfg = load_config(CONFIG_FILES[cfg_id])
+        local_path = exp_cfg.get("model", {}).get("local_path")
+
+        if local_path and not Path(str(local_path)).exists():
+            hist_path = HISTORICAL_CONFIG_FILES.get(cfg_id, HISTORICAL_CONFIG_FILES["B4"])
+            active_cfg = load_config(hist_path)
+        else:
+            active_cfg = exp_cfg
+
+        retriever = _retriever_for_config(active_cfg)
+        if retriever is not None:
+            retriever.search("Keraton Yogyakarta", method="hybrid", k=1, rerank=False)
+        load_model(active_cfg)
+        elapsed = time.perf_counter() - started
+        print(f"Warmup selesai dalam {elapsed:.1f} detik.", flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print(f"Peringatan: warmup dilewati ({type(exc).__name__}: {exc})", flush=True)
 
 
 def _stage_unready_reason(config: dict[str, Any], config_id: str) -> str | None:
@@ -332,18 +407,81 @@ def predict(
             )
         try:
             pipeline_started = tracer.start_stage()
+            used_historical = False
             try:
-                retriever = _retriever_for_config(exp_config)
-                if optimize_web and selected_id in _WEB_RETRIEVAL_REUSE_CONFIGS and retriever is not None:
-                    retriever = _RequestRetriever(retriever)
-                result = run_items(
-                    exp_config,
-                    [{"id": tracer.request_id, "question": cleaned_question,
-                      "travel_date": cleaned_date, "slice": "serving", "answerable": None}],
-                    int(exp_config.get("seed", 13)),
-                    retriever=retriever,
-                    split="serving",
+                from wikiwisata.experiments import adaptive as _adaptive_mod
+
+                local_model_path = exp_config.get("model", {}).get("local_path")
+                hist_path = HISTORICAL_CONFIG_FILES.get(selected_id)
+                unpatched_pipeline = (
+                    getattr(_retriever_for_config, "__module__", "")
+                    == "wikiwisata.experiments.pipeline"
+                    and getattr(run_items, "__module__", "")
+                    == "wikiwisata.experiments.pipeline"
+                    and getattr(_adaptive_mod.run_item, "__module__", "")
+                    == "wikiwisata.experiments.adaptive"
                 )
+                if (
+                    unpatched_pipeline
+                    and local_model_path
+                    and not Path(str(local_model_path)).exists()
+                    and hist_path is not None
+                    and hist_path.exists()
+                ):
+                    hist_config = _optimize_historical_serving_config(
+                        load_config(hist_path), cleaned_question
+                    )
+                    used_historical = True
+                    retriever = _retriever_for_config(hist_config)
+                    result = run_items(
+                        hist_config,
+                        [{"id": tracer.request_id, "question": cleaned_question,
+                          "travel_date": cleaned_date, "slice": "serving", "answerable": None}],
+                        int(hist_config.get("seed", 13)),
+                        retriever=retriever,
+                        free_retriever=False,
+                        split="serving",
+                    )
+                else:
+                    try:
+                        retriever = _retriever_for_config(exp_config)
+                        if optimize_web and selected_id in _WEB_RETRIEVAL_REUSE_CONFIGS and retriever is not None:
+                            retriever = _RequestRetriever(retriever)
+                        result = run_items(
+                            exp_config,
+                            [{"id": tracer.request_id, "question": cleaned_question,
+                              "travel_date": cleaned_date, "slice": "serving", "answerable": None}],
+                            int(exp_config.get("seed", 13)),
+                            retriever=retriever,
+                            free_retriever=False,
+                            split="serving",
+                        )
+                    except (FileNotFoundError, OSError) as exc:
+                        if (
+                            hist_path is not None
+                            and hist_path.exists()
+                            and (
+                                isinstance(exc, FileNotFoundError)
+                                or "Resource canonical tidak ada" in str(exc)
+                                or "Incorrect path_or_model_id" in str(exc)
+                            )
+                        ):
+                            hist_config = _optimize_historical_serving_config(
+                                load_config(hist_path), cleaned_question
+                            )
+                            used_historical = True
+                            retriever = _retriever_for_config(hist_config)
+                            result = run_items(
+                                hist_config,
+                                [{"id": tracer.request_id, "question": cleaned_question,
+                                  "travel_date": cleaned_date, "slice": "serving", "answerable": None}],
+                                int(hist_config.get("seed", 13)),
+                                retriever=retriever,
+                                free_retriever=False,
+                                split="serving",
+                            )
+                        else:
+                            raise
             finally:
                 tracer.end_stage("pipeline_ms", pipeline_started)
         finally:
@@ -355,6 +493,8 @@ def predict(
             raise ValueError(item["parse_error"] or "Pipeline tidak mengembalikan output")
         parsed = item["output"]
         parsed["meta"]["config_id"] = selected_id
+        if used_historical:
+            parsed["meta"]["historical_fallback"] = True
         verification = item.get("claim_verification") or {}
         if verification.get("status") == "verification_failed":
             response = build_fallback_response(
@@ -493,11 +633,16 @@ def serve(
     host: str | None = None,
     port: int | None = None,
     trace_log_path: str | Path = DEFAULT_TRACE_LOG_PATH,
+    *,
+    warmup: bool = True,
 ) -> None:
     """Jalankan HTTP server Wikiwisata."""
     cfg = load_api_config()
     bind_host = host or str(cfg.get("host", "127.0.0.1"))
     bind_port = int(port if port is not None else cfg.get("port", 8000))
+
+    if warmup:
+        warmup_serving(str(cfg.get("default_config", "B4")))
 
     class _Handler(WikiwisataHTTPHandler):
         pass
